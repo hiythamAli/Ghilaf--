@@ -19,6 +19,7 @@ export function Home() {
           <div className="tile-copy">
             <p className="eyebrow">كفرات</p>
             <h2>ستايل يثبت</h2>
+            <p className="tile-sub">ستة ألوان، مقاس جهازك بالضبط.</p>
             <span className="tile-cta">تسوّق الكفرات ‹</span>
           </div>
           <div className="tile-art">
@@ -31,6 +32,7 @@ export function Home() {
           <div className="tile-copy">
             <p className="eyebrow">باتشات</p>
             <h2>احكِ قصتك</h2>
+            <p className="tile-sub">باتشات مخيطة على كل مزاج.</p>
             <span className="tile-cta">تسوّق الباتشات ‹</span>
           </div>
           <div className="tile-patches-art">
