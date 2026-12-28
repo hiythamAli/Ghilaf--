@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core'
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox']})
+const p=await b.newPage(); await p.setViewport({width:1440,height:900})
+await p.goto('https://anzrout.com/',{waitUntil:'networkidle2',timeout:45000}); await new Promise(r=>setTimeout(r,2500))
+await p.screenshot({path:'/tmp/walk-A-top.png'})
+const info=await p.evaluate(()=>{const l=document.querySelector('#land'); const st=document.querySelector('#stage'); const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {y:Math.round(b.y+scrollY),h:Math.round(b.height),disp:getComputedStyle(e).display,pos:getComputedStyle(e).position}};return {land:r(l),stage:r(st),scrollH:document.documentElement.scrollHeight,bodyOverflow:getComputedStyle(document.body).overflow}})
+console.log(JSON.stringify(info))
+await p.evaluate(()=>window.scrollTo(0, document.querySelector('#land').getBoundingClientRect().top+scrollY)); await new Promise(r=>setTimeout(r,1200))
+await p.screenshot({path:'/tmp/walk-B-land.png'})
+await b.close()
