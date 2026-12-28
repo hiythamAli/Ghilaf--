@@ -6,7 +6,7 @@ import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
 import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
 import { SearchPage } from './pages/Search'
 import { AdminPage } from './pages/Admin'
-import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage } from './pages/Static'
+import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
 function Footer() {
   return (
@@ -34,6 +34,14 @@ export default function App() {
 
   let view = <Home />
   if (first === 'cases') view = <CasesPage />
+  // مسارات الأصل
+  else if (first === 'collections') view = second === 'shop-patches' ? <PatchesPage /> : <CasesPage />
+  else if (first === 'policies') {
+    const map: Record<string, string> = {
+      'privacy-policy': 'privacy', 'refund-policy': 'refund', 'shipping-policy': 'shipping', 'terms-of-service': 'terms',
+    }
+    view = <PolicyPage kind={map[second || 'privacy-policy'] || 'privacy'} />
+  }
   else if (first === 'patches') view = <PatchesPage />
   else if (first === 'p' && second) view = <ProductPage id={second} />
   else if (first === 'search') view = <SearchPage />
@@ -42,10 +50,10 @@ export default function App() {
   else if (first === 'order' && second) view = <OrderPage id={second} />
   else if (first === 'admin') view = <AdminPage />
   else if (first === 'pages') {
-    view = second === 'about' ? <AboutPage />
-      : second === 'shipping' ? <ShippingPage />
-      : second === 'returns' ? <ReturnsPage />
-      : second === 'faq' ? <FaqPage />
+    view = second === 'about' || second === 'about-us-1' ? <AboutPage />
+      : second === 'shipping' || second === 'shipping-delivery' ? <ShippingPage />
+      : second === 'returns' || second === 'returns-refunds' ? <ReturnsPage />
+      : second === 'faq' || second === 'faqs' ? <FaqPage />
       : <ContactPage />
   }
 
