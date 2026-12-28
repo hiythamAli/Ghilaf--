@@ -491,8 +491,8 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .landing-btn { margin-block-start: 14px; display: inline-flex; align-items: center; padding: 12px 26px; border-radius: 999px; background: var(--wine, #7A2433); color: #FFF0D6; font-weight: 600; font-size: clamp(13px, 1.2vw, 15px); transition: transform .2s var(--ease, ease); }
 .landing-half:hover .landing-btn { transform: translateY(-2px); }
 .landing-art { position: relative; flex: 1 0 auto; width: 100%; display: flex; align-items: flex-end; justify-content: center; margin-block-start: clamp(18px, 4vh, 42px); }
-.landing-art img { width: min(96%, 820px); height: auto; object-fit: contain; display: block; margin-block-end: -6%; }
-.landing-art-patches img { width: min(84%, 620px); margin-block-end: 4%; }
+.landing-art img { width: min(122%, 940px); height: auto; object-fit: contain; display: block; margin-block-end: -10%; }
+.landing-art-patches img { width: min(104%, 720px); margin-block-end: -2%; }
 @media (max-width: 720px) {
   .landing { grid-template-columns: 1fr; min-height: 0; }
   .landing-half { min-height: 46svh; padding-block: 26px 0; }
