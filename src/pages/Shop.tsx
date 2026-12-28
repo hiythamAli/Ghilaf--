@@ -6,26 +6,60 @@ import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { ModelPicker } from '../components/ModelPicker'
 import { navigate } from '../lib/router'
+import casesHero from '../assets/landing-cases.webp'
+import patchesHero from '../assets/landing-patches.webp'
+
+// هيرو غامق full-bleed متل صفحات الكولكشن بالأصل
+function CollectionHero({ title, sub, img, wide }: { title: string; sub: string; img: string; wide?: boolean }) {
+  return (
+    <section className={`coll-hero ${wide ? 'coll-hero-wide' : ''}`}>
+      <img className="coll-hero-img" src={img} alt="" />
+      <div className="coll-hero-inner">
+        <h1 className="coll-hero-title">{title}</h1>
+      </div>
+      <p className="coll-hero-sub">{sub}</p>
+    </section>
+  )
+}
+
+function FilterBar({ sort, setSort }: { sort: string; setSort: (v: string) => void }) {
+  const opts = [['', 'الكل'], ['low', 'الأرخص أولاً'], ['high', 'الأغلى أولاً']]
+  return (
+    <div className="filter-bar">
+      <div className="filter-group">
+        <span className="filter-label">الترتيب</span>
+        {opts.map(([v, l]) => (
+          <button key={v} className={`filter-chip ${sort === v ? 'on' : ''}`} onClick={() => setSort(v)}>{l}</button>
+        ))}
+      </div>
+      <span className="filter-count">دفع عند الاستلام · توصيل لكل غزة</span>
+    </div>
+  )
+}
 
 export function CasesPage() {
   const s = useStore()
   const model = findModel(s, s.modelId)
   const [picker, setPicker] = useState(false)
+  const [sort, setSort] = useState('')
+  const colors = [...s.colors].sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0)
   return (
-    <main className="page">
-      <header className="page-head">
-        <p className="eyebrow">الكفرات</p>
-        <h1>ستة ألوان، مقاس واحد بيخصك</h1>
-        <p className="lede">
-          كل كفر بينزل مظبوط على موبايلك — نفس الفتحات ونفس أماكن الأزرار.
-          {model ? ` بنعرض لك مقاس ${model.name}.` : ' اختار موبايلك أول عشان نعرض المقاس الصحيح.'}
-        </p>
-        <button className="btn ghost" onClick={() => setPicker(true)}>
-          {model ? `تغيير الموبايل (${model.name})` : 'شو موبايلك؟'}
-        </button>
-      </header>
-      <div className="case-grid">
-        {s.colors.map((c) => (
+    <main className="collection">
+      <CollectionHero
+        title="كفرات"
+        sub={`كفر مخملي، فتحات كاميرا مظبوطة على موبايلك، وباتشات بتخيّطها على ذوقك.${model ? ` بنعرض لك مقاس ${model.name}.` : ''}`}
+        img={casesHero}
+        wide
+      />
+      <div className="collection-body">
+        <div className="collection-intro">
+          <button className="btn ghost" onClick={() => setPicker(true)}>
+            {model ? `موبايلك: ${model.name}` : 'شو موبايلك؟ ابحث هنا'}
+          </button>
+        </div>
+        <FilterBar sort={sort} setSort={setSort} />
+        <div className="case-grid">
+        {colors.map((c) => (
           <article key={c.id} className="case-card">
             <a href={`#/p/${c.id}`} className="case-card-visual" style={{ background: c.panel }} aria-label={`كفر ${c.name}`}>
               <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
@@ -48,6 +82,7 @@ export function CasesPage() {
             </div>
           </article>
         ))}
+        </div>
       </div>
       <ModelPicker open={picker} onClose={() => setPicker(false)} />
     </main>
@@ -64,12 +99,13 @@ export function PatchesPage() {
   }, [s.patches, cat, q])
 
   return (
-    <main className="page">
-      <header className="page-head">
-        <p className="eyebrow">الباتشات</p>
-        <h1>باتشات تخيّطها على كفرك</h1>
-        <p className="lede">قماش مخملي بحدود مخيطة، بتلزق أو بتتركّب مع الكفر. اختار من ٧ تصنيفات.</p>
-      </header>
+    <main className="collection">
+      <CollectionHero
+        title="باتشات"
+        sub="قماش مخملي بحدود مخيطة، بتلزق أو بتتركّب مع الكفر. اختار من ٧ تصنيفات."
+        img={patchesHero}
+      />
+      <div className="collection-body">
       <div className="toolbar">
         <div className="field">
           <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" className="field-icon">
@@ -103,6 +139,7 @@ export function PatchesPage() {
             </div>
           </article>
         ))}
+      </div>
       </div>
     </main>
   )

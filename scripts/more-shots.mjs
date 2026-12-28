@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox']})
+const d = await b.newPage(); await d.setViewport({width:1440,height:1000})
+await d.goto('https://hiythamali.github.io/Ghilaf--/#/p/burgundy', {waitUntil:'networkidle2', timeout:60000}); await new Promise(r=>setTimeout(r,2000))
+await d.screenshot({path:'/tmp/shots2/pages-product.png'})
+console.log('product title', await d.evaluate(()=>document.querySelector('h1')?.textContent))
+const m = await b.newPage(); await m.setViewport({width:390,height:844,deviceScaleFactor:3,isMobile:true,hasTouch:true})
+await m.goto('https://anzrout.com/collections/f', {waitUntil:'networkidle2', timeout:60000}); await new Promise(r=>setTimeout(r,2500))
+await m.screenshot({path:'/tmp/shots2/orig-cases-mobile.png'})
+await b.close()
