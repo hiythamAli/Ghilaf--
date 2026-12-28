@@ -1,0 +1,249 @@
+import { useMemo, useState } from 'react'
+import { zones, pickupPoint } from '../data/catalog'
+import { money, timeAr } from '../lib/format'
+import { cartTotal, findColor, placeOrder, removeLine, setQty, useStore, type Order } from '../lib/store'
+import { CaseArt } from '../components/CaseArt'
+import { PatchSVG } from '../components/PatchArt'
+import { navigate } from '../lib/router'
+
+function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
+  const s = useStore()
+  if (kind === 'case') {
+    const c = findColor(s, refId)
+    if (!c) return null
+    return <CaseArt color={c} layout="applePro" placed={[]} patches={s.patches} showLogo={false} />
+  }
+  const p = s.patches.find((x) => x.id === refId)
+  if (!p) return null
+  return <PatchSVG art={p.art} />
+}
+
+export function CartPage() {
+  const s = useStore()
+  const total = cartTotal(s)
+  const free = s.settings.freeOver > 0 && total >= s.settings.freeOver
+  return (
+    <main className="page">
+      <header className="page-head">
+        <p className="eyebrow">السلة</p>
+        <h1>{s.cart.length ? `${s.cart.length} عنصر بالسلة` : 'السلة فاضية'}</h1>
+      </header>
+
+      {s.cart.length === 0 ? (
+        <div className="empty">
+          <p>لسا ما حطيت شي. ابدأ من الكفرات أو ركّب باتشات على كفرك.</p>
+          <div className="hero-actions center">
+            <a className="btn primary" href="#/">صمّم كفرك</a>
+            <a className="btn ghost" href="#/patches">الباتشات</a>
+          </div>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-lines">
+            {s.cart.map((l) => (
+              <article key={l.id} className="cart-line">
+                <div className="cart-line-art">
+                  <LineArt kind={l.kind} refId={l.refId} />
+                </div>
+                <div className="cart-line-body">
+                  <h3>{l.name}</h3>
+                  {!!l.patchNames?.length && <p className="muted small">باتشات: {l.patchNames.join(' · ')}</p>}
+                  {l.kind === 'case' && !l.modelName && <p className="warn small">ما اخترت الموبايل — بنتصل نتأكد.</p>}
+                  <div className="qty">
+                    <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="قلّل">−</button>
+                    <span>{l.qty}</span>
+                    <button onClick={() => setQty(l.id, l.qty + 1)} aria-label="زيد">+</button>
+                  </div>
+                </div>
+                <div className="cart-line-side">
+                  <span className="price">{money(l.price * l.qty)}</span>
+                  <button className="link-btn" onClick={() => removeLine(l.id)}>شيل</button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <aside className="cart-summary">
+            <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
+            <div className="sum-row muted"><span>التوصيل</span><span>{free ? 'مجاني' : 'من ١٠ ₪'}</span></div>
+            <div className="sum-row total"><span>الإجمالي</span><span>{money(total)}</span></div>
+            <button className="btn primary wide" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
+            <p className="muted small">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
+          </aside>
+        </div>
+      )}
+    </main>
+  )
+}
+
+export function CheckoutPage() {
+  const s = useStore()
+  const subtotal = cartTotal(s)
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [zoneId, setZoneId] = useState('gaza')
+  const [address, setAddress] = useState('')
+  const [notes, setNotes] = useState('')
+  const [pickup, setPickup] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+
+  const zone = zones.find((z) => z.id === zoneId) || zones[0]
+  const delivery = pickup ? pickupPoint.fee : subtotal >= s.settings.freeOver ? 0 : zone.fee
+  const total = subtotal + delivery
+
+  const submit = async () => {
+    if (!s.cart.length) { setErr('السلة فاضية.'); return }
+    if (name.trim().length < 3) { setErr('اكتب اسمك كامل.'); return }
+    if (!/^0?5\d{8}$/.test(phone.replace(/\s/g, ''))) { setErr('رقم الموبايل مش مظبوط — ١٠ أرقام تبدأ بـ ٠٥.'); return }
+    if (!pickup && address.trim().length < 6) { setErr('اكتب عنوانك أو أقرب علامة مميزة.'); return }
+    setErr(''); setBusy(true)
+    const order = await placeOrder({
+      name: name.trim(),
+      phone: phone.trim(),
+      zone: pickup ? 'pickup' : zone.id,
+      zoneName: pickup ? s.settings.pickupNote : zone.name,
+      address: pickup ? s.settings.pickupNote : address.trim(),
+      notes: notes.trim(),
+      items: s.cart.map((l) => ({ name: l.name, price: l.price, qty: l.qty })),
+      subtotal, delivery, total,
+    })
+    setBusy(false)
+    navigate(`/order/${order.id}`)
+  }
+
+  if (!s.cart.length) {
+    return <main className="page"><div className="empty"><p>السلة فاضية.</p><a className="btn" href="#/">صمّم كفرك</a></div></main>
+  }
+
+  return (
+    <main className="page">
+      <header className="page-head">
+        <p className="eyebrow">الطلب</p>
+        <h1>وين بنوصّل؟</h1>
+        <p className="lede">دفع عند الاستلام. الطلب بينحفظ عندك حتى لو النت قطع، وبينبعت أول ما يرجع.</p>
+      </header>
+
+      <div className="checkout-layout">
+        <form className="checkout-form" onSubmit={(e) => { e.preventDefault(); submit() }}>
+          <label className="label">الاسم الكامل
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="مثال: هيثم البنا" autoComplete="name" />
+          </label>
+          <label className="label">رقم الواتساب
+            <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="05xxxxxxxx" inputMode="tel" autoComplete="tel" dir="ltr" />
+          </label>
+
+          <div className="switch-row">
+            <button type="button" className={`seg ${!pickup ? 'on' : ''}`} onClick={() => setPickup(false)}>توصيل لعندي</button>
+            <button type="button" className={`seg ${pickup ? 'on' : ''}`} onClick={() => setPickup(true)}>استلام من نقطة</button>
+          </div>
+
+          {!pickup ? (
+            <>
+              <label className="label">المنطقة
+                <select value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
+                  {zones.map((z) => <option key={z.id} value={z.id}>{z.name} — {z.days} — {money(z.fee)}</option>)}
+                </select>
+              </label>
+              <label className="label">العنوان / أقرب علامة
+                <textarea value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="الحي، الشارع، وأقرب علامة مميزة" />
+              </label>
+            </>
+          ) : (
+            <p className="note-box">{s.settings.pickupNote}<br /><span className="muted small">بنتواصل معك لتحديد وقت الاستلام.</span></p>
+          )}
+
+          <label className="label">ملاحظات (اختياري)
+            <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="مثلاً: بعد العصر، أو غلاف هدية" />
+          </label>
+
+          {err && <p className="err">{err}</p>}
+          <button className="btn primary wide" disabled={busy}>{busy ? 'عمّال...' : `أكّد الطلب — ${money(total)}`}</button>
+          <p className="muted small center">بالضغط على «أكّد الطلب» بنسجّل طلبك وبنرسله للتاجر على الواتساب.</p>
+        </form>
+
+        <aside className="cart-summary">
+          {s.cart.map((l) => (
+            <div key={l.id} className="sum-item">
+              <span>{l.name} × {l.qty}</span>
+              <span>{money(l.price * l.qty)}</span>
+            </div>
+          ))}
+          <div className="sum-row"><span>المجموع</span><span>{money(subtotal)}</span></div>
+          <div className="sum-row"><span>التوصيل</span><span>{delivery === 0 ? 'مجاني' : money(delivery)}</span></div>
+          <div className="sum-row total"><span>الإجمالي</span><span>{money(total)}</span></div>
+        </aside>
+      </div>
+    </main>
+  )
+}
+
+export function OrderPage({ id }: { id: string }) {
+  const s = useStore()
+  const order: Order | undefined = s.orders.find((o) => o.id === id)
+  const [copied, setCopied] = useState(false)
+
+  const text = useMemo(() => {
+    if (!order) return ''
+    const lines = order.items.map((i) => `• ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`)
+    return [
+      `طلب جديد من غلاف — ${order.id}`,
+      `الاسم: ${order.name}`,
+      `الموبايل: ${order.phone}`,
+      `المنطقة: ${order.zoneName}`,
+      `العنوان: ${order.address}`,
+      order.notes ? `ملاحظات: ${order.notes}` : '',
+      '',
+      ...lines,
+      '',
+      `التوصيل: ${order.delivery === 0 ? 'مجاني' : money(order.delivery)}`,
+      `الإجمالي: ${money(order.total)}`,
+    ].filter(Boolean).join('\n')
+  }, [order])
+
+  if (!order) return <main className="page"><div className="empty"><p>ما لقينا هالطلب.</p><a className="btn" href="#/">الرئيسية</a></div></main>
+
+  const wa = s.settings.whatsapp
+    ? `https://wa.me/${s.settings.whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent(text)}`
+    : ''
+
+  return (
+    <main className="page narrow">
+      <div className="ok-badge">✓</div>
+      <h1 className="center">وصلنا طلبك</h1>
+      <p className="lede center">
+        رقم الطلب <strong>{order.id}</strong> — {timeAr(order.at)}.
+        بنتصل عليك على {order.phone} نتأكد من العنوان قبل التوصيل.
+      </p>
+
+      {order.unsent && (
+        <p className="note-box warn">
+          النت كان قاطع وقت الطلب، فحفظناه عندك. ابعتلنا نفس الطلب على الواتساب من الزر تحت وبكون وصل.
+        </p>
+      )}
+
+      <div className="order-card">
+        <div className="sum-row"><span>الاسم</span><span>{order.name}</span></div>
+        <div className="sum-row"><span>المنطقة</span><span>{order.zoneName}</span></div>
+        <div className="sum-row"><span>العنوان</span><span>{order.address}</span></div>
+        {order.items.map((i, n) => (
+          <div key={n} className="sum-row"><span>{i.name} × {i.qty}</span><span>{money(i.price * i.qty)}</span></div>
+        ))}
+        <div className="sum-row"><span>التوصيل</span><span>{order.delivery === 0 ? 'مجاني' : money(order.delivery)}</span></div>
+        <div className="sum-row total"><span>الإجمالي</span><span>{money(order.total)}</span></div>
+      </div>
+
+      <div className="hero-actions center">
+        {wa && <a className="btn primary" href={wa} target="_blank" rel="noreferrer">ابعت الطلب على الواتساب</a>}
+        <button
+          className="btn ghost"
+          onClick={async () => {
+            try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { setCopied(false) }
+          }}
+        >{copied ? 'انتسخ ✓' : 'انسخ نص الطلب'}</button>
+      </div>
+      <pre className="order-text">{text}</pre>
+      <p className="center"><a className="link-btn" href="#/">رجوع للمتجر</a></p>
+    </main>
+  )
+}

@@ -1,0 +1,191 @@
+import { useEffect, useState } from 'react'
+import {
+  caseColors as seedColors, patches as seedPatches, phoneModels as seedModels,
+  store as seedStore, type CaseColor, type Patch, type PhoneModel,
+} from '../data/catalog'
+import { uid } from './format'
+
+export type CartLine = {
+  id: string
+  kind: 'case' | 'patch'
+  refId: string
+  name: string
+  price: number
+  qty: number
+  modelId?: string
+  modelName?: string
+  colorHex?: string
+  patchIds?: string[]
+  patchNames?: string[]
+}
+
+export type OrderItem = { name: string; price: number; qty: number }
+
+export type Order = {
+  id: string
+  at: string
+  name: string
+  phone: string
+  zone: string
+  zoneName: string
+  address: string
+  notes: string
+  items: OrderItem[]
+  subtotal: number
+  delivery: number
+  total: number
+  status: 'new' | 'confirmed' | 'done'
+  unsent?: boolean
+}
+
+export type Settings = { whatsapp: string; pickupNote: string; announcement: string; freeOver: number }
+
+type Persisted = {
+  cart: CartLine[]
+  orders: Order[]
+  models: PhoneModel[]
+  patches: Patch[]
+  colors: CaseColor[]
+  settings: Settings
+  modelId: string | null
+  adminPin: string
+}
+
+const KEY = 'ghilaf.v1'
+
+const initial: Persisted = {
+  cart: [],
+  orders: [],
+  models: seedModels,
+  patches: seedPatches,
+  colors: seedColors,
+  settings: {
+    whatsapp: seedStore.whatsapp,
+    pickupNote: 'استلام من نقطة — شارع عمر المختار، غزة',
+    announcement: seedStore.notice,
+    freeOver: seedStore.freeOver,
+  },
+  modelId: null,
+  adminPin: '1234',
+}
+
+function load(): Persisted {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return { ...initial }
+    const parsed = JSON.parse(raw)
+    return {
+      ...initial,
+      ...parsed,
+      models: parsed.models?.length ? parsed.models : initial.models,
+      patches: parsed.patches?.length ? parsed.patches : initial.patches,
+      colors: parsed.colors?.length ? parsed.colors : initial.colors,
+      settings: { ...initial.settings, ...(parsed.settings || {}) },
+    }
+  } catch {
+    return { ...initial }
+  }
+}
+
+let state: Persisted = typeof localStorage === 'undefined' ? { ...initial } : load()
+const listeners = new Set<() => void>()
+function emit() { listeners.forEach((l) => l()) }
+
+function commit(next: Persisted) {
+  state = next
+  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* الوضع الخاص أو الذاكرة ممتلئة */ }
+  emit()
+}
+
+export function getState() { return state }
+export function subscribe(fn: () => void) {
+  listeners.add(fn)
+  return () => { listeners.delete(fn) }
+}
+export function useStore(): Persisted {
+  const [, force] = useState(0)
+  useEffect(() => subscribe(() => force((n) => n + 1)), [])
+  return state
+}
+
+export const findColor = (s: Persisted, id: string) => s.colors.find((c) => c.id === id)
+export const findPatch = (s: Persisted, id: string) => s.patches.find((p) => p.id === id)
+export const findModel = (s: Persisted, id: string | null | undefined) => (id ? s.models.find((m) => m.id === id) : undefined)
+export const cartCount = (s: Persisted) => s.cart.reduce((n, l) => n + l.qty, 0)
+export const cartTotal = (s: Persisted) => s.cart.reduce((n, l) => n + l.price * l.qty, 0)
+
+export function addLine(line: Omit<CartLine, 'id'>) {
+  const same = state.cart.find(
+    (l) => l.kind === line.kind && l.refId === line.refId &&
+      (l.modelId || '') === (line.modelId || '') &&
+      JSON.stringify(l.patchIds || []) === JSON.stringify(line.patchIds || []),
+  )
+  if (same) commit({ ...state, cart: state.cart.map((l) => (l.id === same.id ? { ...l, qty: l.qty + line.qty } : l)) })
+  else commit({ ...state, cart: [...state.cart, { ...line, id: uid('line') }] })
+}
+
+export function setQty(id: string, qty: number) {
+  commit({
+    ...state,
+    cart: qty <= 0 ? state.cart.filter((l) => l.id !== id) : state.cart.map((l) => (l.id === id ? { ...l, qty } : l)),
+  })
+}
+
+export function removeLine(id: string) { commit({ ...state, cart: state.cart.filter((l) => l.id !== id) }) }
+export function clearCart() { commit({ ...state, cart: [] }) }
+export function selectModel(id: string | null) { commit({ ...state, modelId: id }) }
+
+export async function placeOrder(input: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>): Promise<Order> {
+  const order: Order = { ...input, id: 'G-' + Date.now().toString(36).toUpperCase().slice(-6), at: new Date().toISOString(), status: 'new' }
+  let unsent = false
+  try {
+    const r = await fetch('api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(order),
+    })
+    if (!r.ok) unsent = true
+  } catch {
+    unsent = true // النت قطع — الطلب بينحفظ عند الزبون وبينبعت لما يرجع
+  }
+  const saved: Order = { ...order, unsent }
+  commit({ ...state, orders: [saved, ...state.orders], cart: [] })
+  return saved
+}
+
+export function setOrderStatus(id: string, status: Order['status']) {
+  commit({ ...state, orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)) })
+}
+
+export function addModel(m: Omit<PhoneModel, 'id'>) {
+  const id = `${m.brand}-${m.name}`.toLowerCase().replace(/\s+/g, '-')
+  if (state.models.some((x) => x.id === id)) return false
+  commit({ ...state, models: [...state.models, { ...m, id }] })
+  return true
+}
+
+export function addPatchProduct(p: Omit<Patch, 'id'>) {
+  const id = uid('p')
+  commit({ ...state, patches: [{ ...p, id }, ...state.patches] })
+  return id
+}
+
+export function updatePatch(id: string, patch: Partial<Patch>) {
+  commit({ ...state, patches: state.patches.map((p) => (p.id === id ? { ...p, ...patch } : p)) })
+}
+
+export function updateColor(id: string, patch: Partial<CaseColor>) {
+  commit({ ...state, colors: state.colors.map((c) => (c.id === id ? { ...c, ...patch } : c)) })
+}
+
+export function setSettings(patch: Partial<Settings>) {
+  commit({ ...state, settings: { ...state.settings, ...patch } })
+}
+
+export function setAdminPin(pin: string) { commit({ ...state, adminPin: pin }) }
+
+export function importOrders(orders: Order[]) {
+  const known = new Set(state.orders.map((o) => o.id))
+  const fresh = orders.filter((o) => !known.has(o.id))
+  if (fresh.length) commit({ ...state, orders: [...fresh, ...state.orders] })
+}
