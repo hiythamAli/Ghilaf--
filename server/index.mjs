@@ -2,7 +2,7 @@
 // شغّله بـ: npm run build && npm run serve
 import { createServer } from 'node:http'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import { extname, join, normalize } from 'node:path'
 
 const PORT = process.env.PORT || 8080
@@ -62,6 +62,7 @@ const server = createServer(async (req, res) => {
 
   let path = normalize(join(ROOT, decodeURIComponent(url.pathname)))
   if (!path.startsWith(ROOT)) return send(403, 'forbidden', 'text/plain; charset=utf-8')
+  if (existsSync(path) && statSync(path).isDirectory()) path = join(path, 'index.html')
   if (url.pathname === '/' || !existsSync(path)) path = join(ROOT, 'index.html')
   try {
     const body = await readFile(path)
