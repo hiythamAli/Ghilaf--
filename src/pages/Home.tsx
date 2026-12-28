@@ -1,7 +1,7 @@
 import { useStore, addLine, findModel } from '../lib/store'
 import { money } from '../lib/format'
 import { Builder } from '../components/Builder'
-import { CaseArt } from '../components/CaseArt'
+import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 
 export function Home() {
@@ -23,9 +23,9 @@ export function Home() {
             <span className="tile-cta">تسوّق الكفرات ‹</span>
           </div>
           <div className="tile-art">
-            <CaseArt color={s.colors[0]} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} showLogo={false} />
-            <CaseArt color={s.colors[1]} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} showLogo={false} />
-            <CaseArt color={s.colors[2]} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} showLogo={false} />
+            <CasePhoto color={s.colors[0]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
+            <CasePhoto color={s.colors[1]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
+            <CasePhoto color={s.colors[2]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
           </div>
         </a>
         <a className="tile tile-patches" href="#/patches">
@@ -70,7 +70,7 @@ export function Home() {
           {topCases.map((c) => (
             <article key={c.id} className="case-card">
               <a className="case-card-visual" href={`#/p/${c.id}`} style={{ background: c.panel }}>
-                <CaseArt color={c} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} />
+                <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
               </a>
               <div className="case-card-body">
                 <div>

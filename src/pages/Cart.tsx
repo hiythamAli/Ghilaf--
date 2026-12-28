@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { zones, pickupPoint } from '../data/catalog'
 import { money, timeAr } from '../lib/format'
 import { cartTotal, findColor, placeOrder, removeLine, setQty, useStore, type Order } from '../lib/store'
-import { CaseArt } from '../components/CaseArt'
+import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
 
@@ -11,7 +11,7 @@ function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
   if (kind === 'case') {
     const c = findColor(s, refId)
     if (!c) return null
-    return <CaseArt color={c} layout="applePro" placed={[]} patches={s.patches} showLogo={false} />
+    return <CasePhoto color={c} patches={s.patches} showLogo={false} />
   }
   const p = s.patches.find((x) => x.id === refId)
   if (!p) return null

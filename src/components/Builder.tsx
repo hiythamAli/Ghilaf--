@@ -2,7 +2,8 @@ import { useRef, useState } from 'react'
 import { caseColors } from '../data/catalog'
 import { money } from '../lib/format'
 import { addLine, findModel, useStore } from '../lib/store'
-import { CaseArt, type Placed } from './CaseArt'
+import { type Placed } from './CaseArt'
+import { CasePhoto } from './CasePhoto'
 import { ModelPicker } from './ModelPicker'
 import { PatchSheet } from './PatchSheet'
 
@@ -118,7 +119,7 @@ export function Builder() {
           onPointerLeave={onPointerUp}
         >
           <div className="hero-case-inner" ref={wrapRef}>
-            <CaseArt color={color} layout={model?.layout || 'applePro'} placed={placed} patches={s.patches} />
+            <CasePhoto color={color} layout={model?.layout || 'applePro'} placed={placed} patches={s.patches} />
             <svg className="hero-hit" viewBox="0 0 320 640" onPointerMove={onPointerMove} onPointerUp={onPointerUp}>
               {placed.map((p) => {
                 const patch = s.patches.find((x) => x.id === p.patchId)

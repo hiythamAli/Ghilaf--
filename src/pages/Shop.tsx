@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { patchCategories } from '../data/catalog'
 import { money, norm } from '../lib/format'
 import { addLine, findModel, useStore } from '../lib/store'
-import { CaseArt } from '../components/CaseArt'
+import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { ModelPicker } from '../components/ModelPicker'
 import { navigate } from '../lib/router'
@@ -28,7 +28,7 @@ export function CasesPage() {
         {s.colors.map((c) => (
           <article key={c.id} className="case-card">
             <a href={`#/p/${c.id}`} className="case-card-visual" style={{ background: c.panel }} aria-label={`كفر ${c.name}`}>
-              <CaseArt color={c} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} />
+              <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
             </a>
             <div className="case-card-body">
               <div>
@@ -120,7 +120,7 @@ export function ProductPage({ id }: { id: string }) {
     return (
       <main className="page product">
         <div className="product-visual" style={{ background: color.panel }}>
-          <CaseArt color={color} layout={model?.layout || 'applePro'} placed={[]} patches={s.patches} />
+          <CasePhoto color={color} layout={model?.layout || 'applePro'} patches={s.patches} />
         </div>
         <div className="product-copy">
           <p className="eyebrow">كفر</p>
