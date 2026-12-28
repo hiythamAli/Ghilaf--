@@ -3,7 +3,7 @@ import { caseColors } from '../data/catalog'
 import { money } from '../lib/format'
 import { addLine, findModel, useStore } from '../lib/store'
 import { type Placed } from './CaseArt'
-import { CasePhoto } from './CasePhoto'
+import { CasePhoto, BODY } from './CasePhoto'
 import { ModelPicker } from './ModelPicker'
 import { PatchSheet } from './PatchSheet'
 
@@ -39,7 +39,12 @@ export function Builder() {
     const el = wrapRef.current
     if (!el) return { x: 0, y: 0 }
     const r = el.getBoundingClientRect()
-    return { x: ((clientX - r.left) / r.width) * 320, y: ((clientY - r.top) / r.height) * 640 }
+    const fx = (clientX - r.left) / r.width
+    const fy = (clientY - r.top) / r.height
+    return {
+      x: Math.max(0, Math.min(320, ((fx - BODY.x) / BODY.w) * 320)),
+      y: Math.max(0, Math.min(640, ((fy - BODY.y) / BODY.h) * 640)),
+    }
   }
 
   const togglePatch = (id: string) => {

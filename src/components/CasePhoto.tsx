@@ -4,6 +4,8 @@ import { PatchSVG } from './PatchArt'
 import { CaseArt, type Placed } from './CaseArt'
 
 const SIZE: Record<Patch['size'], number> = { s: 52, m: 70, l: 92 }
+// موقع جسم الكفر داخل الصورة (نسب) — منه تُحسب إحداثيات الباتشات
+export const BODY = { x: 0.22, y: 0.07, w: 0.64, h: 0.88 }
 
 export function CasePhoto({
   color, placed = [], patches, layout = 'applePro', showLogo = true,
@@ -27,9 +29,9 @@ export function CasePhoto({
             key={p.id}
             className="casephoto-patch"
             style={{
-              left: `${(p.x / 320) * 100}%`,
-              top: `${(p.y / 640) * 100}%`,
-              width: `${(SIZE[patch.size] / 320) * 100}%`,
+              left: `${(BODY.x + (p.x / 320) * BODY.w) * 100}%`,
+              top: `${(BODY.y + (p.y / 640) * BODY.h) * 100}%`,
+              width: `${(SIZE[patch.size] / 320) * BODY.w * 100}%`,
               transform: `translate(-50%, -50%) rotate(${p.rot}deg)`,
             }}
           >
