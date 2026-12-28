@@ -1,0 +1,84 @@
+<section class="hero" data-builder>
+  <div class="hero-visual">
+    <div class="hero-panel" data-panel style="background: {{ section.blocks.first.settings.panel }}">
+      <span class="hero-letter" data-letter>{{ section.blocks.first.settings.letter }}</span>
+    </div>
+    <div class="hero-case" data-case>
+      <div class="hero-case-inner">
+        {% render 'case-art', color_hex: section.blocks.first.settings.hex, layout: 'applePro', uid: section.id %}
+      </div>
+    </div>
+    <div class="hero-controls">
+      <div class="swatches">
+        {% for block in section.blocks %}
+          <button class="swatch {% if forloop.first %}on{% endif %}" style="background: {{ block.settings.hex }}"
+            data-color data-name="{{ block.settings.name }}" data-hex="{{ block.settings.hex }}"
+            data-panel="{{ block.settings.panel }}" data-letter="{{ block.settings.letter }}"
+            data-price="{{ block.settings.price }}" aria-label="{{ block.settings.name }}"></button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <h1 class="hero-title">{{ section.settings.title }} <span class="hero-word" data-word>{{ section.blocks.first.settings.name }}</span></h1>
+    <p class="hero-sub">{{ section.settings.sub }}</p>
+    <a class="model-chip" href="/pages/search">شو موبايلك؟ ابحث هنا <span class="model-chip-arrow">‹</span></a>
+    <div class="hero-actions">
+      <button class="btn primary" data-add-to-cart>أضف للسلة — <span data-total>{{ section.blocks.first.settings.price }}</span> ₪</button>
+      <button class="btn ghost" data-open-patches>أضف باتشات</button>
+    </div>
+    <p class="hero-note">{{ section.settings.note }}</p>
+  </div>
+
+  <div class="sheet-wrap" data-sheet hidden>
+    <button class="sheet-scrim" data-close-sheet aria-label="إغلاق"></button>
+    <div class="sheet is-wide">
+      <header class="sheet-head"><h2>باتشات</h2><button class="icon-btn" data-close-sheet aria-label="إغلاق">×</button></header>
+      <div class="sheet-body">
+        <div class="patch-grid" data-patch-grid>
+          {% assign patches = collections.patches.products %}
+          {% for product in patches %}
+            <button class="patch-tile" data-patch data-id="{{ product.selected_or_first_available_variant.id }}"
+              data-name="{{ product.title | escape }}" data-price="{{ product.price | divided_by: 100.0 }}">
+              <span class="patch-tile-art">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 160 }}" alt="{{ product.title | escape }}" width="62" height="62" loading="lazy">
+                {% endif %}
+              </span>
+              <span class="patch-tile-name">{{ product.title }}</span>
+              <span class="patch-tile-price">{{ product.price | money }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "مصمّم الكفر",
+  "settings": [
+    { "type": "text", "id": "title", "label": "العنوان", "default": "مغرم" },
+    { "type": "textarea", "id": "sub", "label": "الوصف", "default": "كفر مخملي، فتحات كاميرا مظبوطة على موبايلك، وباتشات بتخيّطها على ذوقك." },
+    { "type": "text", "id": "note", "label": "ملاحظة تحت", "default": "الباتش من ١٠ ₪ — بيوصل مركّب على الكفر وجاهز." }
+  ],
+  "blocks": [
+    { "type": "color", "name": "لون كفر", "settings": [
+      { "type": "text", "id": "name", "label": "الاسم", "default": "خمري" },
+      { "type": "color", "id": "hex", "label": "لون الكفر", "default": "#6E2231" },
+      { "type": "color", "id": "panel", "label": "لون اللوحة", "default": "#EBCFD2" },
+      { "type": "text", "id": "letter", "label": "حرف المجموعة", "default": "A" },
+      { "type": "number", "id": "price", "label": "السعر", "default": 45 },
+      { "type": "product", "id": "product", "label": "منتج الكفر في شوبيفاي" }
+    ]}
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "مصمّم الكفر", "blocks": [
+    { "type": "color", "settings": { "name": "خمري", "hex": "#6E2231", "panel": "#EBCFD2", "letter": "A" } },
+    { "type": "color", "settings": { "name": "فحمي", "hex": "#2C2A28", "panel": "#DEDCD8", "letter": "B" } },
+    { "type": "color", "settings": { "name": "رملي", "hex": "#C6B096", "panel": "#F1E7D4", "letter": "C" } }
+  ]}]
+}
+{% endschema %}

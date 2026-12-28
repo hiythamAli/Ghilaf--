@@ -1,0 +1,13 @@
+<header class="nav">
+  <a class="logo" href="{{ routes.root_url }}">{{ shop.name }}<span class="logo-dot">.</span></a>
+  <nav class="nav-links">
+    <a href="/collections/cases">الكفرات</a>
+    <a href="/collections/patches">الباتشات</a>
+    <a href="/pages/search">شو موبايلك؟</a>
+    <button type="button" data-menu-open>القائمة</button>
+  </nav>
+  <a class="bag" href="{{ routes.cart_url }}">السلة ({{ cart.item_count }})</a>
+</header>
+{% schema %}
+{ "name": "الهيدر", "settings": [] }
+{% endschema %}

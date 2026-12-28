@@ -1,0 +1,19 @@
+<footer class="footer">
+  <div class="footer-brand">
+    <span class="logo">{{ shop.name }}<span class="logo-dot">.</span></span>
+    <p class="muted small">{{ section.settings.tagline }}</p>
+  </div>
+  <nav class="footer-links">
+    {% for link in linklists[section.settings.menu].links %}
+      <a href="{{ link.url }}">{{ link.title }}</a>
+    {% endfor %}
+  </nav>
+  <p class="muted small footer-note">{{ section.settings.note }}</p>
+</footer>
+{% schema %}
+{ "name": "الفوتر", "settings": [
+  { "type": "text", "id": "tagline", "label": "سطر تعريفي", "default": "كفرات وباتشات على ذوقك — غزة." },
+  { "type": "text", "id": "note", "label": "ملاحظة", "default": "دفع عند الاستلام · توصيل لكل مناطق غزة" },
+  { "type": "link_list", "id": "menu", "label": "قائمة الفوتر" }
+]}
+{% endschema %}

@@ -1,0 +1,33 @@
+<section class="page">
+  <header class="page-head"><p class="eyebrow">السلة</p><h1>{{ cart.item_count }} عنصر</h1></header>
+  {% if cart.item_count == 0 %}
+    <div class="empty"><p>السلة فاضية.</p><a class="btn primary" href="/collections/cases">شوف الكفرات</a></div>
+  {% else %}
+    <form action="{{ routes.cart_url }}" method="post" class="cart-layout">
+      <div class="cart-lines">
+        {% for item in cart.items %}
+          <article class="cart-line">
+            <div class="cart-line-art">
+              {% if item.image %}<img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" width="80" height="80" loading="lazy">{% endif %}
+            </div>
+            <div class="cart-line-body">
+              <h3>{{ item.product.title }}</h3>
+              <p class="muted small">{{ item.variant.title }}</p>
+              <div class="qty"><input class="inline-input num" type="number" name="updates[]" value="{{ item.quantity }}" min="0"></div>
+            </div>
+            <div class="cart-line-side"><span class="price">{{ item.final_line_price | money }}</span></div>
+          </article>
+        {% endfor %}
+      </div>
+      <aside class="cart-summary">
+        <div class="sum-row total"><span>الإجمالي</span><span>{{ cart.total_price | money }}</span></div>
+        <button class="btn primary wide" type="submit" name="update">حدّث السلة</button>
+        <a class="btn ghost wide" href="/checkout">إتمام الطلب</a>
+        <p class="muted small">دفع عند الاستلام — بنتصل نتأكد من العنوان.</p>
+      </aside>
+    </form>
+  {% endif %}
+</section>
+{% schema %}
+{ "name": "السلة", "settings": [] }
+{% endschema %}

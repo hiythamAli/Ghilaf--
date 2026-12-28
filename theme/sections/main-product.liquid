@@ -1,0 +1,32 @@
+<section class="page product">
+  <div class="product-visual" style="background:#F7F5F1">
+    {% if product.featured_image %}
+      <img src="{{ product.featured_image | image_url: width: 700 }}" alt="{{ product.title | escape }}" width="320" height="640">
+    {% endif %}
+  </div>
+  <div class="product-copy">
+    <p class="eyebrow">{{ product.type }}</p>
+    <h1>{{ product.title }}</h1>
+    <p class="price big">{{ product.price | money }}</p>
+    <div class="prose">{{ product.description }}</div>
+    {% form 'product', product %}
+      {% unless product.has_only_default_variant %}
+        <label class="label">المقاس
+          <select name="id">
+            {% for variant in product.variants %}
+              <option value="{{ variant.id }}" {% unless variant.available %}disabled{% endunless %}>{{ variant.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% else %}
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+      {% endunless %}
+      <button class="btn primary wide" type="submit" {% unless product.available %}disabled{% endunless %}>
+        {% if product.available %}أضف للسلة{% else %}خلص{% endif %}
+      </button>
+    {% endform %}
+  </div>
+</section>
+{% schema %}
+{ "name": "صفحة المنتج", "settings": [] }
+{% endschema %}

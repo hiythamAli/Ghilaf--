@@ -1,0 +1,30 @@
+{%- assign col = collections[section.settings.collection] -%}
+<section class="page">
+  <header class="page-head">
+    <p class="eyebrow">{{ section.settings.title }}</p>
+    <h2>{{ section.settings.heading | default: col.title }}</h2>
+  </header>
+  <div class="case-grid">
+    {% for product in col.products limit: 24 %}
+      <article class="case-card">
+        <a class="case-card-visual" href="{{ product.url }}" style="background: {{ section.settings.bg | default: '#F7F5F1' }}">
+          {% if product.featured_image %}
+            <img src="{{ product.featured_image | image_url: width: 400 }}" alt="{{ product.title | escape }}" loading="lazy" width="118" height="236">
+          {% endif %}
+        </a>
+        <div class="case-card-body">
+          <div><h3>{{ product.title }}</h3></div>
+          <div class="case-card-buy"><span class="price">{{ product.price | money }}</span></div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% schema %}
+{ "name": "شبكة مجموعة", "settings": [
+  { "type": "text", "id": "title", "label": "العنوان الصغير" },
+  { "type": "text", "id": "heading", "label": "العنوان" },
+  { "type": "collection", "id": "collection", "label": "المجموعة" },
+  { "type": "color", "id": "bg", "label": "خلفية البطاقة" }
+]}
+{% endschema %}

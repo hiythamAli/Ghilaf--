@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" dir="{% if request.locale.iso_code == 'ar' %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>{{ page_title }}{% if current_page != 1 %} — صفحة {{ current_page }}{% endif %}</title>
+    <meta name="description" content="{{ page_description | default: shop.description | escape }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    {{ content_for_header }}
+    <link rel="stylesheet" href="{{ 'ghilaf.css' | asset_url }}">
+    <script src="{{ 'case-builder.js' | asset_url }}" defer></script>
+  </head>
+  <body class="ghilaf">
+    {% section 'announcement' %}
+    {% section 'header' %}
+    <main id="MainContent" role="main">{{ content_for_layout }}</main>
+    {% section 'footer' %}
+  </body>
+</html>

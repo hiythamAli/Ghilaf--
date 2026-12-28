@@ -1,0 +1,15 @@
+{
+  "sections": {
+    "hero": { "type": "hero-builder", "blocks": {
+      "c1": { "type": "color", "settings": { "name": "خمري", "hex": "#6E2231", "panel": "#EBCFD2", "letter": "A", "price": 45 } },
+      "c2": { "type": "color", "settings": { "name": "فحمي", "hex": "#2C2A28", "panel": "#DEDCD8", "letter": "B", "price": 45 } },
+      "c3": { "type": "color", "settings": { "name": "رملي", "hex": "#C6B096", "panel": "#F1E7D4", "letter": "C", "price": 45 } },
+      "c4": { "type": "color", "settings": { "name": "زيتي", "hex": "#4C5341", "panel": "#E2E5DA", "letter": "D", "price": 45 } },
+      "c5": { "type": "color", "settings": { "name": "كحلي", "hex": "#232F45", "panel": "#DDE2EC", "letter": "E", "price": 45 } },
+      "c6": { "type": "color", "settings": { "name": "حليبي", "hex": "#E7DCC8", "panel": "#FFF0D6", "letter": "F", "price": 45 } }
+    }, "block_order": ["c1","c2","c3","c4","c5","c6"], "settings": {} },
+    "cases": { "type": "collection-grid", "settings": { "title": "الكفرات", "collection": "cases" } },
+    "patches": { "type": "collection-grid", "settings": { "title": "الباتشات", "collection": "patches" } }
+  },
+  "order": ["hero", "cases", "patches"]
+}

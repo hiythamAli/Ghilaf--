@@ -1,0 +1,6 @@
+[
+  { "name": "theme_info", "theme_name": "Ghilaf", "theme_version": "1.0.0", "theme_author": "Haitham", "theme_documentation_url": "https://shopify.dev", "theme_support_url": "https://shopify.dev" },
+  { "name": "عام", "settings": [
+    { "type": "text", "id": "brand_note", "label": "ملاحظة العلامة", "default": "كفرات وباتشات — غزة" }
+  ]}
+]
