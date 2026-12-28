@@ -53,6 +53,11 @@ type Persisted = {
 
 const KEY = 'ghilaf.v1'
 
+// في بيئات معزولة (iframe) الوصول لـ localStorage بيرمي خطأ — فمنلفّ عليه
+function LS(): Storage | null {
+  try { return window.localStorage } catch { return null }
+}
+
 const initial: Persisted = {
   cart: [],
   orders: [],
@@ -71,7 +76,7 @@ const initial: Persisted = {
 
 function load(): Persisted {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = LS()?.getItem(KEY)
     if (!raw) return { ...initial }
     const parsed = JSON.parse(raw)
     return {
@@ -87,13 +92,13 @@ function load(): Persisted {
   }
 }
 
-let state: Persisted = typeof localStorage === 'undefined' ? { ...initial } : load()
+let state: Persisted = load()
 const listeners = new Set<() => void>()
 function emit() { listeners.forEach((l) => l()) }
 
 function commit(next: Persisted) {
   state = next
-  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* الوضع الخاص أو الذاكرة ممتلئة */ }
+  try { LS()?.setItem(KEY, JSON.stringify(state)) } catch { /* الوضع الخاص أو الذاكرة ممتلئة */ }
   emit()
 }
 

@@ -114,6 +114,11 @@ export function CaseArt({
           <stop offset="35%" stopColor="#ffffff" stopOpacity="0.04" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0.22" />
         </linearGradient>
+        <radialGradient id={`${gid}-soft`} cx="30%" cy="18%" r="75%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.20" />
+          <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.22" />
+        </radialGradient>
         <clipPath id={`${gid}-clip`}>
           <rect x={12} y={12} width={296} height={616} rx={54} />
         </clipPath>
@@ -121,7 +126,8 @@ export function CaseArt({
 
       <rect x={12} y={12} width={296} height={616} rx={54} fill={`url(#${gid})`} />
       <rect x={12} y={12} width={296} height={616} rx={54} fill={`url(#${gid}-rim)`} opacity={0.55} />
-      <rect x={12} y={12} width={296} height={616} rx={54} filter="url(#grain)" opacity={0.5} />
+      <rect x={12} y={12} width={296} height={616} rx={54} fill={`url(#${gid}-soft)`} />
+      <rect x={12} y={12} width={296} height={616} rx={54} filter="url(#grain)" opacity={0.6} />
 
       <g clipPath={`url(#${gid}-clip)`}>
         <rect x={302} y={140} width={6} height={44} rx={3} fill={shade(tone, -34)} />

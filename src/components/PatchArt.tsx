@@ -116,7 +116,9 @@ export function PatchArt({ art }: { art: Art }) {
     return (
       <g>
         <rect x={-50} y={-50} width={100} height={100} rx={12} fill={art.bg} />
+        <rect x={-50} y={-50} width={100} height={100} rx={12} fill="url(#patchBevel)" />
         <rect x={-50} y={-50} width={100} height={100} rx={12} fill="url(#weave)" opacity={0.55} />
+        <rect x={-50} y={-50} width={100} height={100} rx={12} fill="none" stroke="#000" strokeOpacity={0.22} strokeWidth={1} />
         <rect x={-45} y={-45} width={90} height={90} rx={9} fill="none" stroke={art.fg} strokeOpacity={0.32} strokeWidth={1.6} strokeDasharray="4 3" />
         <g transform="translate(-50 -50) scale(.9)">{ICONS[art.icon](art.fg)}</g>
       </g>
@@ -133,6 +135,9 @@ export function PatchArt({ art }: { art: Art }) {
       {shape === 'circle'
         ? <circle r={48} fill={art.bg} />
         : <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={shape === 'pill' ? h / 2 : 8} fill={art.bg} />}
+      {shape === 'circle'
+        ? <circle r={48} fill="url(#patchBevel)" />
+        : <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={shape === 'pill' ? h / 2 : 8} fill="url(#patchBevel)" />}
       {shape === 'circle'
         ? <circle r={43} fill="none" stroke={art.fg} strokeOpacity={0.3} strokeWidth={1.6} strokeDasharray="4 3" />
         : <rect x={-w / 2 + 5} y={-h / 2 + 5} width={w - 10} height={h - 10} rx={shape === 'pill' ? (h - 10) / 2 : 5} fill="none" stroke={art.fg} strokeOpacity={0.3} strokeWidth={1.6} strokeDasharray="4 3" />}
@@ -172,6 +177,11 @@ export function ArtDefs() {
           <path d="M0 0v3" stroke="#000" strokeOpacity="0.14" strokeWidth="1" />
           <path d="M0 0h3" stroke="#fff" strokeOpacity="0.10" strokeWidth="1" />
         </pattern>
+        <linearGradient id="patchBevel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42" />
+          <stop offset="42%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.30" />
+        </linearGradient>
         <filter id="grain">
           <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch" result="n" />
           <feColorMatrix in="n" type="saturate" values="0" />
