@@ -100,7 +100,7 @@ p { line-height: 1.65; }
 .hero {
   display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 4vw, 64px);
   align-items: center; padding: clamp(20px, 3vw, 40px) clamp(16px, 4vw, 56px) clamp(40px, 6vw, 80px);
-  min-height: calc(100svh - 120px);
+  min-height: min(calc(100svh - 120px), 720px);
 }
 .hero-visual { position: relative; display: grid; place-items: center; min-height: min(74vh, 640px); }
 .hero-panel {
