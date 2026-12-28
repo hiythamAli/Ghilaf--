@@ -617,7 +617,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .models-panel h2 { font-size: clamp(14px, 1.35vw, 22px); }
 
 /* تشذيب أخير للوحات الموديل + ضبط درج المنيو */
-.models-panel img { clip-path: none; width: 96%; top: auto; bottom: -5%; }
+.models-panel img { clip-path: none; width: 80%; top: auto; bottom: -6%; }
 .models-panel h2 { white-space: normal; text-align: start; max-width: 100%; }
 .sheet-wrap.is-side .sheet { overflow: hidden; }
 .menu-sheet { text-align: start; justify-items: stretch; }
