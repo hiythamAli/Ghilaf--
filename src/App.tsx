@@ -6,6 +6,7 @@ import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
 import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
 import { SearchPage } from './pages/Search'
 import { ModelsPage } from './pages/Models'
+import { StagePage } from './pages/Stage'
 import { AdminPage } from './pages/Admin'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
@@ -36,6 +37,7 @@ export default function App() {
   let view = <Home />
   if (first === 'cases') view = <CasesPage />
   else if (first === 'models') view = <ModelsPage />
+  else if (first === 'stage') view = <StagePage />
   // مسارات الأصل
   else if (first === 'collections') view = second === 'shop-patches' ? <PatchesPage /> : <CasesPage />
   else if (first === 'policies') {

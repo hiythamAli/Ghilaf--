@@ -29,7 +29,7 @@ export function Nav() {
   const [lang, changeLang] = useLang()
   const n = cartCount(s)
   const { segments } = useRoute()
-  const isHome = segments.length === 0 || segments[0] === 'models'
+  const isHome = segments.length === 0 || segments[0] === 'models' || segments[0] === 'stage'
 
   const drawer = (
     <Sheet open={menu} onClose={() => setMenu(false)} side>
