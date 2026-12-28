@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core'
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--window-size=1440,900']})
+const d=await b.newPage(); await d.setViewport({width:1440,height:900})
+const shot=async n=>{await new Promise(r=>setTimeout(r,900)); await d.screenshot({path:`/tmp/inv2-${n}.png`})}
+await d.goto('https://anzrout.com/',{waitUntil:'networkidle2',timeout:60000})
+await new Promise(r=>setTimeout(r,2500))
+await shot('01-land')
+const geo=async()=>d.evaluate(()=>{const out={};for(const id of ['stage','land','lcols','title','panel','ptext','obig','plus','counter','ctitle','tiles','back','addp','prev','next','holder','oname','ototal']){const e=document.getElementById(id);if(!e)continue;const r=e.getBoundingClientRect();const cs=getComputedStyle(e);out[id]={x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),fs:cs.fontSize,op:cs.opacity,vis:cs.visibility,disp:cs.display,txt:(e.textContent||'').trim().slice(0,40)}}out.cls=document.body.className;out.hash=location.hash;return out})
+console.log('LAND',JSON.stringify(await geo()))
+// click cases half: find element that leads to cases
+await d.evaluate(()=>{const el=[...document.querySelectorAll('#lcols *,#land *')].find(e=>/cases/i.test(e.className||'')); if(el) el.click(); else {const p=document.getElementById('panel'); p&&p.click()}})
+await shot('02-after-halfclick')
+console.log('S1',JSON.stringify(await geo()))
+await d.evaluate(()=>{const m=document.getElementById('models'); const b=m&&[...m.querySelectorAll('*')].find(e=>e.tagName==='BUTTON'||e.getAttribute('role')==='button'); if(b)b.click()})
+await shot('03-after-model')
+console.log('S2',JSON.stringify(await geo()))
+await d.evaluate(()=>{const els=[...document.querySelectorAll('#controls button,#prev,#next,#plus,#addp,#picks button')]; const n=els.find(e=>e.id==='next'); if(n)n.click()})
+await shot('04-after-next')
+console.log('S3',JSON.stringify(await geo()))
+console.log('HTML', (await d.content()).length)
+await b.close()
