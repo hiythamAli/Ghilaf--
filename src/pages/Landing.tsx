@@ -7,7 +7,7 @@ export function Landing() {
   const [lang] = useLang()
   return (
     <section className="landing">
-      <a className="landing-half landing-patches" href="#/patches">
+      <a className="landing-half landing-cases" href="#/models">
         <div className="landing-copy">
           <h1>{t('باتشات غلاف', lang)}</h1>
           <p className="landing-sub">{t('احكِ قصتك', lang)}</p>
@@ -17,7 +17,7 @@ export function Landing() {
           <img src={patchesArt} alt="باتشات مطرزة" loading="eager" />
         </div>
       </a>
-      <a className="landing-half landing-cases" href="#/cases">
+      <a className="landing-half landing-patches" href="#/patches">
         <div className="landing-copy">
           <h1>{t('كفرات موبايل', lang)}</h1>
           <p className="landing-sub">{t('تميّز أكثر', lang)}</p>

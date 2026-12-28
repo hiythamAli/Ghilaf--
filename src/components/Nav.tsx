@@ -1,14 +1,59 @@
 import { useState } from 'react'
-import { navigate } from '../lib/router'
 import { cartCount, useStore } from '../lib/store'
 import { Sheet } from './Sheet'
 import { t, useLang } from '../lib/i18n'
+import { useRoute } from '../lib/router'
+import { NavHome } from './NavHome'
+
+const MENU_BIG: [string, string][] = [
+  ['#/patches', 'الباتشات'],
+  ['#/models', 'الكفرات'],
+  ['#/pages/contact-us', 'تواصل معنا'],
+  ['#/pages/about-us-1', 'من نحن'],
+]
+const MENU_SMALL: [string, string][] = [
+  ['#/pages/shipping-delivery', 'التوصيل'],
+  ['#/pages/returns-refunds', 'الاستبدال والإرجاع'],
+  ['#/pages/faqs', 'أسئلة متكررة'],
+  ['#/pages/contact-us', 'تواصل معنا'],
+  ['#/policies/privacy-policy', 'سياسة الخصوصية'],
+  ['#/policies/refund-policy', 'سياسة الاسترجاع'],
+  ['#/policies/shipping-policy', 'سياسة التوصيل'],
+  ['#/policies/terms-of-service', 'شروط الخدمة'],
+  ['#/admin', 'حسابي'],
+]
 
 export function Nav() {
   const s = useStore()
   const [menu, setMenu] = useState(false)
   const [lang, changeLang] = useLang()
   const n = cartCount(s)
+  const { segments } = useRoute()
+  const isHome = segments.length === 0 || segments[0] === 'models'
+
+  const drawer = (
+    <Sheet open={menu} onClose={() => setMenu(false)} side>
+      <div className="menu-sheet" style={{ direction: 'rtl' }}>
+        <form className="menu-search" onSubmit={(e) => { e.preventDefault(); setMenu(false); location.hash = '#/search' }}>
+          <input placeholder={t('ابحث', lang)} aria-label="ابحث" />
+          <button type="submit">{t('ابحث', lang)}</button>
+        </form>
+        <ul className="menu-big" style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: 'right' }}>
+          {MENU_BIG.map(([href, label]) => (
+            <li key={href + label}><a href={href} onClick={() => setMenu(false)}>{label}</a></li>
+          ))}
+        </ul>
+        <ul className="menu-small" style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: 'right' }}>
+          {MENU_SMALL.map(([href, label]) => (
+            <li key={href + label}><a href={href} onClick={() => setMenu(false)}>{label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </Sheet>
+  )
+
+  if (isHome) return (<><NavHome onMenu={() => setMenu(true)} />{drawer}</>)
+
   return (
     <>
       <div className="announce">{s.settings.announcement}</div>
@@ -17,7 +62,7 @@ export function Nav() {
           غلاف<span className="logo-dot">.</span>
         </a>
         <nav className="nav-links" aria-label="التنقل">
-          <a href="#/cases">{t('الكفرات', lang)}</a>
+          <a href="#/models">{t('الكفرات', lang)}</a>
           <a href="#/patches">{t('الباتشات', lang)}</a>
           <a href="#/search">{t('شو موبايلك؟', lang)}</a>
           <button onClick={() => setMenu(true)}>{t('القائمة', lang)}</button>
@@ -35,31 +80,7 @@ export function Nav() {
           <span>{n > 0 ? `${t('السلة', lang)} (${n})` : t('السلة', lang)}</span>
         </a>
       </header>
-
-      <Sheet open={menu} onClose={() => setMenu(false)} title="القائمة" side>
-        <ul className="menu-list">
-          {[
-            ['#/', 'الرئيسية'],
-            ['#/cases', 'الكفرات'],
-            ['#/patches', 'الباتشات'],
-            ['#/search', 'ابحث عن موبايلك'],
-            ['#/pages/about', 'من نحن'],
-            ['#/pages/shipping', 'التوصيل'],
-            ['#/pages/returns', 'الاستبدال والإرجاع'],
-            ['#/pages/faq', 'أسئلة متكررة'],
-            ['#/pages/contact', 'تواصل معنا'],
-            ['#/admin', 'لوحة التاجر'],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <a href={href} onClick={() => setMenu(false)}>{label}</a>
-            </li>
-          ))}
-        </ul>
-        <div className="menu-foot">
-          <p className="muted">توصيل لكل مناطق غزة · دفع عند الاستلام</p>
-          <button className="btn ghost" onClick={() => { setMenu(false); navigate('/search') }}>ابحث عن موبايلك</button>
-        </div>
-      </Sheet>
+      {drawer}
     </>
   )
 }
