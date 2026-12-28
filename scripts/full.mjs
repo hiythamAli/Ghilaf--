@@ -1,0 +1,12 @@
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--disable-gpu','--hide-scrollbars'] })
+const p = await b.newPage()
+await p.setViewport({width:1440,height:900})
+await p.goto('http://localhost:8099/#/', {waitUntil:'networkidle0'})
+await new Promise(r=>setTimeout(r,1200))
+await p.screenshot({path:'/tmp/shots2/home-v5-full.png', fullPage:true})
+await p.setViewport({width:390,height:844,isMobile:true})
+await new Promise(r=>setTimeout(r,800))
+await p.screenshot({path:'/tmp/shots2/home-v5-mobile-full.png', fullPage:true})
+console.log('ok')
+await b.close()

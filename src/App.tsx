@@ -1,6 +1,6 @@
 import { useRoute } from './lib/router'
 import { Nav } from './components/Nav'
-import { Builder } from './components/Builder'
+import { Home } from './pages/Home'
 import { ArtDefs } from './components/PatchArt'
 import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
 import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
@@ -32,7 +32,7 @@ export default function App() {
   const { segments } = useRoute()
   const [first, second] = segments
 
-  let view = <Builder />
+  let view = <Home />
   if (first === 'cases') view = <CasesPage />
   else if (first === 'patches') view = <PatchesPage />
   else if (first === 'p' && second) view = <ProductPage id={second} />
