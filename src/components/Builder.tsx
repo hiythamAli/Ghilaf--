@@ -195,7 +195,15 @@ export function Builder() {
 
         <div className="hero-actions">
           <button className="btn primary" onClick={addToBag}>
-            {added ? 'انضاف للسلة ✓' : `أضف للسلة — ${money(total)}`}
+                        {added ? (
+              'انضاف للسلة ✓'
+            ) : (
+              <>
+                <span>أضف للسلة</span>
+                <span className="btn-sep" aria-hidden="true">—</span>
+                <bdi className="btn-price">{money(total)}</bdi>
+              </>
+            )}
           </button>
           <button className="btn ghost" onClick={() => setSheet(true)}>
             {placed.length ? `الباتشات (${placed.length})` : 'أضف باتشات'}
