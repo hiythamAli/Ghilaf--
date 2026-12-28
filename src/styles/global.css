@@ -482,7 +482,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .btn-sep { opacity: .55; }
 
 /* ── اللاندنق المقسوم (الرئيسية) ─────────────────────── */
-.landing { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; min-height: calc(100svh - 116px); background: var(--stage); }
+.landing { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; min-height: min(calc(100svh - 116px), 780px); background: var(--stage); }
 .landing-half { position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: #FFFFFF; padding-block-start: clamp(28px, 6vh, 74px); }
 .landing-half.landing-patches { background: #FFFFFF; }
 .landing-copy { text-align: center; display: grid; gap: 8px; justify-items: center; position: relative; z-index: 2; }

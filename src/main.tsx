@@ -1,3 +1,7 @@
+// الملف المستضيف يولّد index.html خاص فيه، فمنثبّت اتجاه الصفحة واللغة من هون
+document.documentElement.setAttribute('dir', 'rtl')
+document.documentElement.setAttribute('lang', 'ar')
+
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
