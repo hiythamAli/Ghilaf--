@@ -480,3 +480,24 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .btn-price, .price, .money { unicode-bidi: isolate; }
 .btn.primary { display: inline-flex; align-items: center; gap: 8px; }
 .btn-sep { opacity: .55; }
+
+/* ── اللاندنق المقسوم (الرئيسية) ─────────────────────── */
+.landing { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; min-height: calc(100svh - 116px); background: var(--stage); }
+.landing-half { position: relative; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: #FFFFFF; padding-block-start: clamp(28px, 6vh, 74px); }
+.landing-half.landing-patches { background: #FFFFFF; }
+.landing-copy { text-align: center; display: grid; gap: 8px; justify-items: center; position: relative; z-index: 2; }
+.landing-copy h1 { font-family: var(--latin); font-weight: 700; font-size: clamp(30px, 4.4vw, 62px); letter-spacing: -.03em; line-height: 1; color: #14110F; }
+.landing-sub { font-size: clamp(15px, 1.5vw, 21px); color: #2B2724; }
+.landing-btn { margin-block-start: 14px; display: inline-flex; align-items: center; padding: 12px 26px; border-radius: 999px; background: var(--wine, #7A2433); color: #FFF0D6; font-weight: 600; font-size: clamp(13px, 1.2vw, 15px); transition: transform .2s var(--ease, ease); }
+.landing-half:hover .landing-btn { transform: translateY(-2px); }
+.landing-art { position: relative; flex: 1 0 auto; width: 100%; display: flex; align-items: flex-end; justify-content: center; margin-block-start: clamp(18px, 4vh, 42px); }
+.landing-art img { width: min(96%, 820px); height: auto; object-fit: contain; display: block; margin-block-end: -6%; }
+.landing-art-patches img { width: min(84%, 620px); margin-block-end: 4%; }
+@media (max-width: 720px) {
+  .landing { grid-template-columns: 1fr; min-height: 0; }
+  .landing-half { min-height: 46svh; padding-block: 26px 0; }
+  .landing-copy h1 { font-size: clamp(26px, 8vw, 34px); }
+  .landing-art { margin-block-start: 14px; }
+  .landing-art img { width: 92%; }
+  .landing-art-patches img { width: 74%; }
+}

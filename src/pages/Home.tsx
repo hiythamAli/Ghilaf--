@@ -1,6 +1,6 @@
 import { useStore, addLine, findModel } from '../lib/store'
 import { money } from '../lib/format'
-import { Builder } from '../components/Builder'
+import { Landing } from './Landing'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 
@@ -12,7 +12,7 @@ export function Home() {
 
   return (
     <>
-      <Builder />
+      <Landing />
 
       <section className="home-tiles">
         <a className="tile tile-cases" href="#/cases">
