@@ -126,8 +126,8 @@ export function PatchShopPage() {
           </div>
           <div className="sh-card" onClick={(e) => e.stopPropagation()}>
             <span className="sh-grab" />
-            <div className="sh-cat"><span className="sh-dot" />{catName(open)}<button className="sh-x" onClick={() => setOpen(null)} aria-label="إغلاق">×</button></div>
-            <div className="sh-head"><h2>{NAMES[open]}</h2><b>{money(PRICE)}</b></div>
+            <div className="sh-cat"><span className="sh-dot" />{t(catName(open), lang)}<button className="sh-x" onClick={() => setOpen(null)} aria-label="إغلاق">×</button></div>
+            <div className="sh-head"><h2>{t(NAMES[open], lang)}</h2><b>{money(PRICE)}</b></div>
             <p className="sh-sub">{t('باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.', lang)}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>{t('التفاصيل', lang)}<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('٤ × ٤ سم · لاصق قوي', lang)}</p>}

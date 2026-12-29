@@ -441,8 +441,8 @@ export function BuildPage() {
           </div>
           <div className="sh-card" onClick={(e) => e.stopPropagation()}>
             <span className="sh-grab" />
-            <div className="sh-cat"><span className="sh-dot" />{catName(sheet)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
-            <div className="sh-head"><h2>{NAMES[sheet]}</h2><b>{money(PATCH_PRICE)}</b></div>
+            <div className="sh-cat"><span className="sh-dot" />{t(catName(sheet), lang)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
+            <div className="sh-head"><h2>{t(NAMES[sheet], lang)}</h2><b>{money(PATCH_PRICE)}</b></div>
             <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${catName(sheet)}` : `Embroidered felt patch — ${t(catName(sheet), lang)}`}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.', lang)}</p>}
