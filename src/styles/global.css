@@ -900,3 +900,9 @@ body[data-route="models"] .nav button { color: #F3EFE7; }
 
 body[data-route="models"] .picker { padding-block-start: 64px; }
 body[data-route="models"] .app { padding-block-start: 0; }
+
+/* هيدر قائمة الكفرات: كل عناصره بلون فاتح متل الأصل */
+body[data-route="models"] .nav,
+body[data-route="models"] .nav *,
+body[data-route="models"] .nav a,
+body[data-route="models"] .nav button { color: #F3EFE7 !important; }

@@ -112,3 +112,20 @@ body.no-tab { padding-bottom: 0; }
 .sh-strip img { width: 100%; height: 100%; object-fit: contain; }
 
 .serif-i { font-family: 'Newsreader', Georgia, serif; font-style: italic; font-weight: 400; }
+
+/* ── مطابقة f158: منصّة أغمق بأسفل مدوّر + مخروط فاتح ورا الكفر ── */
+.bld2-tray { background: #F2F2F2; padding-bottom: 8px; }
+.bld2-stagewrap { background: #DCDDDF; border-radius: 0 0 28px 28px; padding: 6px 0 10px; }
+.bld2-stagewrap::before {
+  content: ''; position: absolute; left: 50%; top: 12%; transform: translateX(-50%);
+  width: 78%; height: 72%; background: #EAEAEB;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%); z-index: 0;
+}
+.bld2-stage { position: relative; z-index: 1; }
+.bld2-round { width: 40px; height: 40px; background: #fff; }
+.bld2-actions { padding: 10px 4px 0; }
+.bld2-round:last-child { background: #14110F; color: #fff; border-color: #14110F; }
+.bld2-pill { height: 38px; font-size: 14px; padding: 0 16px; gap: 6px; }
+.bld2-pills { gap: 10px; }
+.bld2-plus { margin-inline-start: auto; width: 70px; height: 70px; border-radius: 14px; }
+.bld2-check { position: absolute; bottom: -6px; left: -4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.35); display: grid; place-items: center; font-size: 11px; color: #14110F; }

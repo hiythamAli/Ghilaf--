@@ -201,6 +201,7 @@ export function BuildPage() {
               <img src={it.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, it.src)} />
               <button className="bld2-x" onClick={(e) => { e.stopPropagation(); setItems((v) => v.filter((i) => i.id !== it.id)) }}>×</button>
               <span className="bld2-badge">{items.filter((i) => i.ci === active).length}</span>
+              <span className="bld2-check" aria-hidden="true">✓</span>
             </div>
           ))}
           <button className="bld2-plus" onClick={() => setTray(true)}>+</button>
