@@ -628,3 +628,83 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .menu-sheet li::marker, .menu-big li::marker, .menu-small li::marker { content: none; }
 .menu-sheet ul li { list-style: none; }
 .menu-big li, .menu-small li { display: block; }
+
+/* ── كولكشن: فلاتر، ترتيب، شبكة ─────────────────────── */
+.collection-intro { padding: 0 clamp(16px, 4vw, 56px); margin-block-start: clamp(14px, 2vw, 22px); }
+.coll-layout {
+  display: grid; grid-template-columns: 236px minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 48px);
+  padding: clamp(14px, 2vw, 22px) clamp(16px, 4vw, 56px) clamp(40px, 6vw, 80px);
+  align-items: start;
+}
+.facets { position: sticky; top: 92px; align-self: start; display: grid; }
+.facet { padding-block: 20px; border-block-start: 1px solid var(--line); }
+.facet:first-child { border-block-start: 0; padding-block-start: 4px; }
+.facet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.facet-head h3 { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.facet-reset { font-size: 12px; color: var(--muted); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.facet-body { margin-block-start: 14px; display: grid; gap: 11px; }
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; color: rgba(20, 17, 15, .88); cursor: pointer; }
+.check input { width: 17px; height: 17px; accent-color: var(--ink); margin: 0; }
+.check .n { color: var(--muted); font-size: 12.5px; }
+.price-range { display: flex; align-items: center; gap: 8px; }
+.price-field { flex: 1; display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); }
+.price-field span { font-size: 13px; color: var(--muted); }
+.price-field input { border: 0; background: none; width: 100%; min-width: 0; font: inherit; font-size: 14px; outline: none; }
+.coll-main { min-width: 0; }
+.coll-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 14px; }
+.coll-bar-right { display: flex; align-items: center; gap: 16px; }
+.sort-select { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--ink); background: var(--white); font-size: 13px; }
+.sort-select .sort-label { color: var(--muted); }
+.sort-select select { appearance: none; border: 0; background: none; font: inherit; font-size: 13px; padding-inline-end: 20px; cursor: pointer; outline: none; }
+.sort-select svg { position: absolute; inset-inline-end: 12px; pointer-events: none; }
+.density { display: flex; gap: 9px; color: var(--muted); }
+.density svg { opacity: .55; }
+.density svg:first-child { opacity: 1; color: var(--ink); }
+.coll-count { font-size: 13px; color: var(--muted); margin-block-end: 16px; }
+.filter-toggle { display: none; }
+.facet-backdrop { display: none; }
+.coll-empty { font-size: 14px; color: var(--muted); padding: 24px 0; }
+
+/* كارت الكولكشن بنمط الأصل: صورة، زر نظرة سريعة، شريط إضافة */
+.case-card { display: grid; gap: 10px; }
+.case-card-visual { position: relative; display: block; padding: 0; border-radius: 0; overflow: hidden; aspect-ratio: 1 / 1; }
+.case-card-link { display: grid; place-items: center; height: 100%; padding: 14px 14px 46px; }
+.case-card-visual .qv {
+  position: absolute; inset-block-start: 10px; inset-inline-end: 10px;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255, 255, 255, .94); color: var(--ink);
+  display: grid; place-items: center; box-shadow: 0 1px 5px rgba(0, 0, 0, .12);
+}
+.case-cta {
+  position: absolute; inset-inline: 8px; inset-block-end: 8px; height: 38px;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  background: var(--ink); color: #F2E4D2; border: 0;
+  font-size: 12.5px; font-weight: 600; letter-spacing: .06em;
+}
+.case-cta:hover { background: #000; }
+.case-card-body { display: grid; gap: 3px; }
+.case-vendor { font-size: 10.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+.case-card-body h3 { font-size: 14.5px; font-weight: 600; }
+.case-card-buy { display: flex; align-items: baseline; gap: 8px; }
+.case-stock { font-size: 12px; color: var(--muted); }
+
+.patches-search { display: flex; align-items: center; gap: 10px; padding: 0 clamp(16px, 4vw, 56px) 6px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .coll-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .facets { display: none; }
+  .facets.open {
+    display: grid; position: fixed; inset-block-end: 0; inset-inline: 0; z-index: 96;
+    background: var(--white); border-radius: 22px 22px 0 0; padding: 18px 18px 30px;
+    max-height: 80vh; overflow: auto; box-shadow: 0 -18px 50px rgba(0, 0, 0, .22);
+  }
+  .facet-backdrop { display: block; position: fixed; inset: 0; z-index: 95; background: rgba(12, 10, 9, .38); border: 0; }
+  .filter-toggle { display: inline-flex; }
+  .filter-toggle.on { border-color: var(--ink); color: var(--ink); }
+  .density { display: none; }
+  .coll-bar { position: sticky; top: 60px; z-index: 20; background: var(--stage); padding-block: 8px; }
+  .case-grid.coll-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .case-card-visual .qv { width: 30px; height: 30px; }
+  .case-cta { font-size: 11.5px; height: 34px; }
+}

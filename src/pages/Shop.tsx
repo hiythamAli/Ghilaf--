@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { patchCategories } from '../data/catalog'
+import { patchCategories, store } from '../data/catalog'
 import { money, norm } from '../lib/format'
 import { addLine, findModel, selectModel, useStore } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
@@ -7,6 +7,9 @@ import { PatchSVG } from '../components/PatchArt'
 import { CatSketch } from '../components/CatSketch'
 import { ModelPicker } from '../components/ModelPicker'
 import { navigate } from '../lib/router'
+import type { ReactNode } from 'react'
+import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCount, emptyFacets } from '../components/Facets'
+import type { FacetState } from '../components/Facets'
 const MAGSAFE_EXTRA = 10
 
 import casesHero from '../assets/cases-hero.webp'
@@ -25,18 +28,43 @@ function CollectionHero({ title, sub, img, wide }: { title: string; sub: string;
   )
 }
 
-function FilterBar({ sort, setSort }: { sort: string; setSort: (v: string) => void }) {
-  const opts = [['', 'الكل'], ['low', 'الأرخص أولاً'], ['high', 'الأغلى أولاً']]
+function FacetBox({
+  f, sort, setSort, open, setOpen, groups, count,
+}: {
+  f: FacetState
+  sort: string
+  setSort: (v: string) => void
+  open: boolean
+  setOpen: (v: boolean) => void
+  groups: { title: string; active: boolean; onReset: () => void; body: ReactNode }[]
+  count: number
+}) {
+  const total = activeCount(f)
   return (
-    <div className="filter-bar">
-      <div className="filter-group">
-        <span className="filter-label">الترتيب</span>
-        {opts.map(([v, l]) => (
-          <button key={v} className={`filter-chip ${sort === v ? 'on' : ''}`} onClick={() => setSort(v)}>{l}</button>
+    <>
+      <aside className={`facets ${open ? 'open' : ''}`}>
+        {groups.map((g) => (
+          <FacetSection key={g.title} title={g.title} active={g.active} onReset={g.onReset}>
+            {g.body}
+          </FacetSection>
         ))}
+      </aside>
+      {open && <button className="facet-backdrop" aria-label="سكّر الفلاتر" onClick={() => setOpen(false)} />}
+      <div className="coll-bar">
+        <SortSelect value={sort} onChange={setSort} />
+        <div className="coll-bar-right">
+          <button className={`btn ghost filter-toggle ${total ? 'on' : ''}`} onClick={() => setOpen(!open)}>
+            تصفية{total ? ` (${total})` : ''}
+          </button>
+          <div className="density" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="17" height="17"><g fill="currentColor"><rect x="1" y="2" width="7" height="7" rx="1" /><rect x="12" y="2" width="7" height="7" rx="1" /><rect x="1" y="11" width="7" height="7" rx="1" /><rect x="12" y="11" width="7" height="7" rx="1" /></g></svg>
+            <svg viewBox="0 0 20 20" width="17" height="17"><g fill="currentColor"><rect x="1" y="2" width="4.5" height="7" rx="1" /><rect x="7.7" y="2" width="4.5" height="7" rx="1" /><rect x="14.5" y="2" width="4.5" height="7" rx="1" /><rect x="1" y="11" width="4.5" height="7" rx="1" /><rect x="7.7" y="11" width="4.5" height="7" rx="1" /><rect x="14.5" y="11" width="4.5" height="7" rx="1" /></g></svg>
+            <svg viewBox="0 0 20 20" width="17" height="17"><g fill="currentColor"><rect x="1" y="2" width="3" height="7" rx=".8" /><rect x="6" y="2" width="3" height="7" rx=".8" /><rect x="11" y="2" width="3" height="7" rx=".8" /><rect x="16" y="2" width="3" height="7" rx=".8" /><rect x="1" y="11" width="3" height="7" rx=".8" /><rect x="6" y="11" width="3" height="7" rx=".8" /><rect x="11" y="11" width="3" height="7" rx=".8" /><rect x="16" y="11" width="3" height="7" rx=".8" /></g></svg>
+          </div>
+        </div>
       </div>
-      <span className="filter-count">دفع عند الاستلام · توصيل لكل غزة</span>
-    </div>
+      <p className="coll-count">{count === 0 ? 'ما في نتائج' : `${count} ${count === 1 ? 'منتج' : 'منتجات'}`}</p>
+    </>
   )
 }
 
@@ -44,8 +72,14 @@ export function CasesPage() {
   const s = useStore()
   const model = findModel(s, s.modelId)
   const [picker, setPicker] = useState(false)
-  const [sort, setSort] = useState('')
-  const colors = [...s.colors].sort((a, b) => sort === 'low' ? a.price - b.price : sort === 'high' ? b.price - a.price : 0)
+  const [f, setF] = useState<FacetState>(emptyFacets)
+  const [sort, setSort] = useState('featured')
+  const [open, setOpen] = useState(false)
+  const acc = { price: (c: (typeof s.colors)[number]) => c.price, stock: (c: (typeof s.colors)[number]) => c.stock, key: (c: (typeof s.colors)[number]) => c.id }
+  const list = sortBy(filterBy(s.colors, f, acc), sort, acc)
+  const inStock = s.colors.filter((c) => c.stock > 0).length
+  const outStock = s.colors.length - inStock
+
   return (
     <main className="collection">
       <CollectionHero
@@ -54,37 +88,78 @@ export function CasesPage() {
         img={casesHero}
         wide
       />
-      <div className="collection-body">
-        <div className="collection-intro">
-          <button className="btn ghost" onClick={() => setPicker(true)}>
-            {model ? `موبايلك: ${model.name}` : 'شو موبايلك؟ ابحث هنا'}
-          </button>
-        </div>
-        <FilterBar sort={sort} setSort={setSort} />
-        <div className="case-grid">
-        {colors.map((c) => (
-          <article key={c.id} className="case-card">
-            <a href={`#/p/${c.id}`} className="case-card-visual" style={{ background: c.panel }} aria-label={`كفر ${c.name}`}>
-              <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
-            </a>
-            <div className="case-card-body">
-              <div>
-                <h3>{c.name}</h3>
-                <p className="muted small">{c.stock > 0 ? `متوفر · ${c.stock} قطعة` : 'خلص — اطلبه وبنجيبه'}</p>
-              </div>
-              <div className="case-card-buy">
-                <span className="price">{money(c.price)}</span>
-                <button
-                  className="btn tiny"
-                  onClick={() => addLine({
-                    kind: 'case', refId: c.id, name: `كفر ${c.name}${model ? ` — ${model.name}` : ''}`,
-                    price: c.price, qty: 1, modelId: model?.id, modelName: model?.name, colorHex: c.hex, patchIds: [],
-                  })}
-                >أضف</button>
-              </div>
-            </div>
-          </article>
-        ))}
+      <div className="collection-intro">
+        <button className="btn ghost" onClick={() => setPicker(true)}>
+          {model ? `موبايلك: ${model.name}` : 'شو موبايلك؟ ابحث هنا'}
+        </button>
+      </div>
+      <div className="coll-layout">
+        <FacetBox
+          f={f} sort={sort} setSort={setSort} open={open} setOpen={setOpen} count={list.length}
+          groups={[
+            {
+              title: 'التوفر', active: f.inStock || f.outStock,
+              onReset: () => setF((p) => ({ ...p, inStock: false, outStock: false })),
+              body: (
+                <>
+                  <Check label="متوفر" count={inStock} on={f.inStock} onToggle={() => setF((p) => ({ ...p, inStock: !p.inStock }))} />
+                  <Check label="خلص" count={outStock} on={f.outStock} onToggle={() => setF((p) => ({ ...p, outStock: !p.outStock }))} />
+                </>
+              ),
+            },
+            {
+              title: 'السعر', active: f.from !== '' || f.to !== '',
+              onReset: () => setF((p) => ({ ...p, from: '', to: '' })),
+              body: <PriceRange cur={store.currency} from={f.from} to={f.to} setFrom={(v) => setF((p) => ({ ...p, from: v }))} setTo={(v) => setF((p) => ({ ...p, to: v }))} />,
+            },
+            {
+              title: 'اللون', active: f.picks.length > 0,
+              onReset: () => setF((p) => ({ ...p, picks: [] })),
+              body: (
+                <>
+                  {s.colors.map((c) => (
+                    <Check
+                      key={c.id} label={c.name} on={f.picks.includes(c.id)}
+                      onToggle={() => setF((p) => ({ ...p, picks: p.picks.includes(c.id) ? p.picks.filter((x) => x !== c.id) : [...p.picks, c.id] }))}
+                    />
+                  ))}
+                </>
+              ),
+            },
+          ]}
+        />
+        <div className="coll-main">
+          <div className="case-grid coll-grid">
+            {list.map((c) => (
+              <article key={c.id} className="case-card">
+                <div className="case-card-visual" style={{ background: c.panel }}>
+                  <a href={`#/p/${c.id}`} className="case-card-link" aria-label={`كفر ${c.name}`}>
+                    <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
+                  </a>
+                  <a className="qv" href={`#/p/${c.id}`} aria-label={`نظرة سريعة على ${c.name}`}>
+                    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M1.6 10S4.6 4.6 10 4.6 18.4 10 18.4 10 15.4 15.4 10 15.4 1.6 10 1.6 10Z" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+                  </a>
+                  <button
+                    className="case-cta"
+                    onClick={() => addLine({
+                      kind: 'case', refId: c.id, name: `كفر ${c.name}${model ? ` — ${model.name}` : ''}`,
+                      price: c.price, qty: 1, modelId: model?.id, modelName: model?.name, colorHex: c.hex, patchIds: [],
+                    })}
+                  >أضف للسلة
+                    <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path d="M3 5h2l1.6 8h7.2L16 7H6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><circle cx="7.6" cy="15.2" r="1.1" fill="currentColor" /><circle cx="13.4" cy="15.2" r="1.1" fill="currentColor" /></svg>
+                  </button>
+                </div>
+                <div className="case-card-body">
+                  <p className="case-vendor">غلاف</p>
+                  <h3>كفر {c.name}</h3>
+                  <div className="case-card-buy">
+                    <span className="price">{money(c.price)}</span>
+                    <span className="case-stock">{c.stock > 0 ? `متوفر · ${c.stock}` : 'خلص'}</span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
       <ModelPicker open={picker} onClose={() => setPicker(false)} />
@@ -96,10 +171,16 @@ export function PatchesPage() {
   const s = useStore()
   const [cat, setCat] = useState('')
   const [q, setQ] = useState('')
-  const list = useMemo(() => {
+  const [f, setF] = useState<FacetState>(emptyFacets)
+  const [sort, setSort] = useState('featured')
+  const [open, setOpen] = useState(false)
+  const acc = { price: (p: (typeof s.patches)[number]) => p.price, stock: (p: (typeof s.patches)[number]) => p.stock, key: (p: (typeof s.patches)[number]) => p.category }
+  const base = useMemo(() => {
     const nq = norm(q)
     return s.patches.filter((p) => (!cat || cat === 'all' || p.category === cat) && (!nq || norm(p.name).includes(nq)))
   }, [s.patches, cat, q])
+  const list = sortBy(filterBy(base, f, acc), sort, acc)
+  const inStock = s.patches.filter((p) => p.stock > 0).length
 
   return (
     <main className="collection">
@@ -119,10 +200,7 @@ export function PatchesPage() {
           </button>
         ))}
       </div>
-      {cat && (
-      <div className="collection-body">
-      <div className="toolbar">
-        <button className="chip on" onClick={() => setCat('')}>← كل التصنيفات</button>
+      <div className="patches-search">
         <div className="field">
           <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true" className="field-icon">
             <circle cx="7.8" cy="7.8" r="5.3" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -130,33 +208,67 @@ export function PatchesPage() {
           </svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر على باتش" aria-label="ابحث في الباتشات" />
         </div>
-        <div className="chips">
-          {patchCategories.map((c) => (
-            <button key={c.id} className={`chip ${cat === c.id ? 'on' : ''}`} onClick={() => setCat(c.id)}>{c.name}</button>
-          ))}
+        {cat && <button className="chip on" onClick={() => setCat('')}>← كل التصنيفات</button>}
+      </div>
+      <div className="coll-layout">
+        <FacetBox
+          f={f} sort={sort} setSort={setSort} open={open} setOpen={setOpen} count={list.length}
+          groups={[
+            {
+              title: 'التصنيف', active: f.picks.length > 0,
+              onReset: () => setF((p) => ({ ...p, picks: [] })),
+              body: (
+                <>
+                  {patchCategories.map((c) => (
+                    <Check
+                      key={c.id} label={c.name} count={s.patches.filter((p) => p.category === c.id).length}
+                      on={f.picks.includes(c.id)}
+                      onToggle={() => setF((p) => ({ ...p, picks: p.picks.includes(c.id) ? p.picks.filter((x) => x !== c.id) : [...p.picks, c.id] }))}
+                    />
+                  ))}
+                </>
+              ),
+            },
+            {
+              title: 'السعر', active: f.from !== '' || f.to !== '',
+              onReset: () => setF((p) => ({ ...p, from: '', to: '' })),
+              body: <PriceRange cur={store.currency} from={f.from} to={f.to} setFrom={(v) => setF((p) => ({ ...p, from: v }))} setTo={(v) => setF((p) => ({ ...p, to: v }))} />,
+            },
+            {
+              title: 'التوفر', active: f.inStock || f.outStock,
+              onReset: () => setF((p) => ({ ...p, inStock: false, outStock: false })),
+              body: (
+                <>
+                  <Check label="متوفر" count={inStock} on={f.inStock} onToggle={() => setF((p) => ({ ...p, inStock: !p.inStock }))} />
+                  <Check label="خلص" count={s.patches.length - inStock} on={f.outStock} onToggle={() => setF((p) => ({ ...p, outStock: !p.outStock }))} />
+                </>
+              ),
+            },
+          ]}
+        />
+        <div className="coll-main">
+          <div className="patch-grid page-grid coll-grid">
+            {list.map((p) => (
+              <article key={p.id} className="patch-card">
+                <a href={`#/p/${p.id}`} className="patch-card-art" aria-label={p.name}>
+                  <PatchSVG art={p.art} />
+                </a>
+                <div className="patch-card-body">
+                  <h3>{p.name}</h3>
+                  <div className="patch-card-buy">
+                    <span className="price">{money(p.price)}</span>
+                    <button
+                      className="btn tiny"
+                      onClick={() => addLine({ kind: 'patch', refId: p.id, name: `باتش ${p.name}`, price: p.price, qty: 1 })}
+                    >أضف</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+          {list.length === 0 && <p className="coll-empty">ما في باتشات بهالفلاتر. جرّب مسحها.</p>}
         </div>
       </div>
-      <div className="patch-grid page-grid">
-        {list.map((p) => (
-          <article key={p.id} className="patch-card">
-            <a href={`#/p/${p.id}`} className="patch-card-art" aria-label={p.name}>
-              <PatchSVG art={p.art} />
-            </a>
-            <div className="patch-card-body">
-              <h3>{p.name}</h3>
-              <div className="patch-card-buy">
-                <span className="price">{money(p.price)}</span>
-                <button
-                  className="btn tiny"
-                  onClick={() => addLine({ kind: 'patch', refId: p.id, name: `باتش ${p.name}`, price: p.price, qty: 1 })}
-                >أضف</button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      </div>
-      )}
     </main>
   )
 }
