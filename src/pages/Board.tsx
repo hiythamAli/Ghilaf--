@@ -10,9 +10,9 @@ import { CATS } from '../data/stickers'
 // أزرار دائرية فوق (بحث/ثيم/سكّر)، شريط تصنيف، وشريط سفلي فيه سعر الكفر و"تم".
 // الضغط على باتش يفتح شيت تفاصيل كامل (صورة كبيرة، سهمين، نقاط، اسم، سعر، وصف، إضافة، شريط صور).
 
-const COLS = 6
-const CW = 152
-const CH = 142
+const COLS = 8
+const CW = 104
+const CH = 100
 
 const rnd = (i: number, k: number) => {
   const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453
@@ -23,9 +23,9 @@ const spot = (i: number) => {
   const col = i % COLS
   const row = Math.floor(i / COLS)
   return {
-    x: 34 + col * CW + rnd(i, 1) * 34 - 17,
-    y: 96 + row * CH + rnd(i, 2) * 34 - 17,
-    s: 92 + rnd(i, 3) * 34,
+    x: 30 + col * CW + rnd(i, 1) * 26 - 13,
+    y: 92 + row * CH + rnd(i, 2) * 26 - 13,
+    s: 62 + rnd(i, 3) * 26,
     r: rnd(i, 4) * 26 - 13,
   }
 }
