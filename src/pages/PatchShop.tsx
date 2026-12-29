@@ -10,7 +10,7 @@ export function PatchShopPage() {
   const [cat, setCat] = useState('')
   const [open, setOpen] = useState<number | null>(null)
   const [picked, setPicked] = useState<number[]>([])
-  const [qty, setQty] = useState(1)
+  const [acc, setAcc] = useState<string | null>(null)
   const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => !cat || catOf(p.i) === cat)
 
   return (
@@ -41,34 +41,32 @@ export function PatchShopPage() {
       </div>
 
       {open !== null && (
-        <div className="ps-sheet" onClick={() => setOpen(null)}>
-          <div className="ps-sheet-in" onClick={(e) => e.stopPropagation()}>
-            <button className="ps-x" onClick={() => setOpen(null)} aria-label="إغلاق">×</button>
-            <img className="ps-big" src={STICKERS[open]} alt={NAMES[open]} />
-            <div className="ps-qty">
-              <button onClick={() => setQty((v) => Math.max(1, v - 1))}>−</button>
-              <span>{qty}</span>
-              <button onClick={() => setQty((v) => v + 1)}>+</button>
+        <div className="sh" onClick={() => setOpen(null)}>
+          <div className="sh-hero">
+            <div className="sh-blur" aria-hidden>
+              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" />)}
             </div>
-            <p className="ps-order">{lang === 'ar' ? `طلبك: ${qty} باتش · ${money(qty * PRICE)}` : `Your order: ${qty} ${qty === 1 ? 'patch' : 'patches'}, ${money(qty * PRICE)}`}</p>
-            <div className="ps-strip">
-              <button onClick={() => { setOpen((open - 1 + STICKERS.length) % STICKERS.length); setQty(1) }} aria-label="السابق">‹</button>
-              <div className="ps-thumbs">
-                {STICKERS.map((src, i) => (
-                  <button key={i} className={i === open ? 'on' : ''} onClick={() => { setOpen(i); setQty(1) }}><img src={src} alt="" /></button>
-                ))}
-              </div>
-              <button onClick={() => { setOpen((open + 1) % STICKERS.length); setQty(1) }} aria-label="التالي">›</button>
+            <button className="sh-nav l" aria-label="السابق" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + STICKERS.length) % STICKERS.length) }}>‹</button>
+            <img className="sh-big" src={STICKERS[open]} alt={NAMES[open]} />
+            <button className="sh-nav r" aria-label="التالي" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % STICKERS.length) }}>›</button>
+            <div className="sh-dots"><i className="on" /><i /></div>
+          </div>
+          <div className="sh-card" onClick={(e) => e.stopPropagation()}>
+            <span className="sh-grab" />
+            <div className="sh-cat"><span className="sh-dot" />{catName(open)}<button className="sh-x" onClick={() => setOpen(null)} aria-label="إغلاق">×</button></div>
+            <div className="sh-head"><h2>{NAMES[open]}</h2><b>{money(PRICE)}</b></div>
+            <p className="sh-sub">{t('باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.', lang)}</p>
+            <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>{t('التفاصيل', lang)}<span>{acc === 'd' ? '−' : '+'}</span></button>
+            {acc === 'd' && <p className="sh-body">{t('٤ × ٤ سم · لاصق قوي', lang)}</p>}
+            <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والاسترجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
+            {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة · استرجاع ٣ أيام', lang)}</p>}
+            <button className="sh-add" onClick={() => { setPicked((v) => [...v, open]); setOpen(null) }}><span>{t('أضف الباتش', lang)}</span><b>{money(PRICE)}</b></button>
+            <p className="sh-order">{lang === 'ar' ? `طلبك: ${picked.length} باتش · ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : `Your order: ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(picked.reduce((n, i) => n + priceOf(i), 0))}`}</p>
+            <div className="sh-strip">
+              {STICKERS.map((src, i) => (
+                <button key={i} className={i === open ? 'on' : ''} onClick={() => setOpen(i)}><img src={src} alt="" /></button>
+              ))}
             </div>
-            <p className="ps-cat">• {catName(open)}</p>
-            <h2>{NAMES[open]}</h2>
-            <p className="ps-price">{money(PRICE)}</p>
-            <p className="ps-desc">باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.</p>
-            <div className="ps-rows">
-              <div><b>التفاصيل</b><span>٤ × ٤ سم · لاصق قوي</span></div>
-              <div><b>التوصيل والاسترجاع</b><span>توصيل لكل مناطق غزة · استرجاع ٣ أيام</span></div>
-            </div>
-            <button className="ps-add" onClick={() => { setPicked((v) => [...v, ...Array(qty).fill(open)]); setOpen(null); setQty(1) }}><span>{t('أضف باتش', lang)}</span><span className="ps-add-p">{money(qty * PRICE)}</span></button>
           </div>
         </div>
       )}
