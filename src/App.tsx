@@ -7,6 +7,7 @@ import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
 import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
 import { SearchPage } from './pages/Search'
 import { ModelsPage } from './pages/Models'
+import { BuildPage } from './pages/Build'
 import { StagePage } from './pages/Stage'
 import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
@@ -100,6 +101,7 @@ export default function App() {
   if (first === 'cases') view = <CasesPage />
   else if (first === 'models') view = <ModelsPage />
   else if (first === 'stage') view = <StagePage />
+  else if (first === 'build') view = <BuildPage />
   else if (first === 'board') view = <BoardPage />
   // مسارات الأصل
   else if (first === 'collections') view = second === 'shop-patches' ? <PatchesPage /> : <CasesPage />

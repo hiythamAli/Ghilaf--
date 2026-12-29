@@ -1,0 +1,28 @@
+.bld { padding: 0 15px 120px; }
+.bld-head { padding: 18px 0 10px; text-align: center; }
+.bld-head h1 { margin: 0; font-size: 34px; line-height: 1.05; font-weight: 700; letter-spacing: -.6px; }
+.bld-head p { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: rgba(0,0,0,.6); }
+.bld-stage { position: relative; width: 100%; aspect-ratio: 0.72; background: #F5F5F7; overflow: hidden; touch-action: none; }
+.bld-case { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.bld-it { position: absolute; touch-action: none; cursor: grab; }
+.bld-it img { width: 100%; height: auto; display: block; pointer-events: none; }
+.bld-it.sel::after { content: ''; position: absolute; inset: -6px; border: 1px dashed rgba(0,0,0,.5); border-radius: 6px; }
+.bld-x { position: absolute; top: -14px; right: -14px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: #14110F; color: #fff; font-size: 15px; line-height: 1; cursor: pointer; }
+.bld-rot { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 1px solid #14110F; display: grid; place-items: center; font-size: 14px; cursor: grab; }
+.bld-hint { position: absolute; inset-inline: 0; bottom: 40%; text-align: center; font-size: 13px; color: rgba(0,0,0,.45); }
+.bld-colors { display: flex; gap: 10px; justify-content: center; padding: 14px 0; }
+.bld-dot { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); cursor: pointer; }
+.bld-dot.on { outline: 2px solid #14110F; outline-offset: 2px; }
+.bld-bar { position: fixed; inset-inline: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 15px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid rgba(0,0,0,.12); }
+.bld-price { display: grid; gap: 2px; font-size: 11px; color: rgba(0,0,0,.6); }
+.bld-price b { font-size: 17px; letter-spacing: .4px; color: #14110F; }
+.bld-add { height: 46px; padding: 0 18px; border: 1px solid #14110F; background: #fff; color: #14110F; font: inherit; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.bld-cta { flex: 1; height: 46px; border: 1px solid #000; background: #000; color: #DFFF4F; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+.bld-tray { position: fixed; inset: 0; background: #0C0C0C; color: #fff; z-index: 60; display: flex; flex-direction: column; }
+.bld-tray-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; font-size: 17px; }
+.bld-tray-head button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font-size: 20px; cursor: pointer; }
+.bld-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 6px 16px 28px; }
+.bld-grid button { border: 0; background: transparent; padding: 4px; cursor: pointer; }
+.bld-grid img { width: 100%; height: auto; display: block; }
+.bld-bar { bottom: 56px; }
+.bld { padding-bottom: 180px; }
