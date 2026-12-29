@@ -31,8 +31,7 @@ export function BuildPage() {
     .map((id) => s.patches.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => !!p && p.art.kind === 'img')
     .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
-  const placedSrc = items.map((i) => i.src)
-  const available = pickedSrcs.filter((p) => !placedSrc.includes(p.src))
+  const available = pickedSrcs
 
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   const drag = useRef<Drag | null>(null)

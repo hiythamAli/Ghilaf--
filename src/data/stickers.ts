@@ -1,7 +1,7 @@
 // الباتشات: ٣٠ ستيكر دايك-كت حقيقية، لكل واحد اسمه وتصنيفه وسعره.
 import type { Patch } from './catalog'
 
-const FILES = import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' }) as Record<string, string>
+const FILES = import.meta.glob('../assets/stickers/*.webp', { eager: true, import: 'default' }) as Record<string, string>
 const num = (p: string) => Number(p.match(/st(\d+)\.png/)?.[1] || 0)
 
 export const STICKERS: string[] = Object.keys(FILES)
