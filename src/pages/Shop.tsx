@@ -149,7 +149,7 @@ export function CasesPage() {
                   </span>
                 </div>
                 <a className="cg-name" href={`#/p/${c.id}`}>كفر {c.name}</a>
-                <div className="cg-price">{money(c.price)}</div>
+                <div className="cg-price">{money(c.price)} <s>{money(Math.round(c.price*1.45))}</s></div>
               </div>
             </li>
           ))}

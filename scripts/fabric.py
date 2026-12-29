@@ -39,7 +39,8 @@ def cut(src, dst, hard=10.0, soft=26.0, pad=2):
                 seen[ny, nx] = True; q.append((ny, nx))
 
     # silhouette from the dark bumper (every case has one), holes filled, feathered
-    dark = (lum < 125).astype(np.uint8)
+    core = ((sat > 18) | (lum < 80)).astype(np.uint8)
+    dark = core
     small = Image.fromarray(dark * 255, 'L').resize((160, 240), Image.NEAREST)
     sa = np.asarray(small) > 128
     sh, sw = sa.shape
@@ -73,6 +74,23 @@ def cut(src, dst, hard=10.0, soft=26.0, pad=2):
                 outside[ny, nx] = True; qq.append((ny, nx))
     mask = mask | (~outside)
     alpha_img = Image.fromarray((mask * 255).astype(np.uint8), 'L')
+    alpha_img = alpha_img.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7))
+    # re-fill after the opening so interior detail is not punched out
+    m2 = np.asarray(alpha_img) > 128
+    outside2 = np.zeros_like(m2); qq = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if not m2[y, x] and not outside2[y, x]: outside2[y, x] = True; qq.append((y, x))
+    for y in range(h):
+        for x in (0, w - 1):
+            if not m2[y, x] and not outside2[y, x]: outside2[y, x] = True; qq.append((y, x))
+    while qq:
+        y, x = qq.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < h and 0 <= nx < w and not m2[ny, nx] and not outside2[ny, nx]:
+                outside2[ny, nx] = True; qq.append((ny, nx))
+    alpha_img = Image.fromarray(((m2 | (~outside2)) * 255).astype(np.uint8), 'L')
     alpha_img = alpha_img.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.9))
     out = im.convert('RGBA'); out.putalpha(alpha_img)
     bbox = alpha_img.point(lambda v: 255 if v > 24 else 0).getbbox()
@@ -81,6 +99,14 @@ def cut(src, dst, hard=10.0, soft=26.0, pad=2):
         x0 = max(0, x0 - pad); y0 = max(0, y0 - pad)
         x1 = min(w, x1 + pad); y1 = min(h, y1 + pad)
         out = out.crop((x0, y0, x1, y1))
+    # normalise onto one canvas so every cut-out renders at the same scale
+    out = out.crop(out.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox())
+    cw, ch = 620, 1265
+    k = min((ch - 8) / out.height, (cw - 8) / out.width)
+    out = out.resize((max(1, round(out.width * k)), max(1, round(out.height * k))), Image.LANCZOS)
+    canvas = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
+    canvas.alpha_composite(out, ((cw - out.width) // 2, (ch - out.height) // 2))
+    out = canvas
     out.save(dst, 'WEBP', quality=94, method=6)
     print('cut', src, '->', dst, out.size)
 
