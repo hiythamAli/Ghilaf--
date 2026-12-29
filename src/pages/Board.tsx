@@ -141,7 +141,7 @@ export function BoardPage() {
                 className={`board-sticker${on ? ' on' : ''}`}
                 style={{ left: sp.x, top: sp.y, width: sp.s, height: sp.s, rotate: `${sp.r}deg` }}
                 onPointerDown={(e) => e.stopPropagation()}
-                onPointerUp={(e) => { e.stopPropagation(); if (!drag.current?.moved) setOpen(p.id) }}
+                onClick={() => setOpen(p.id)}
                 aria-label={p.name}
               >
                 <PatchSVG art={p.art} className="board-sticker-art" />
