@@ -47,3 +47,11 @@
 .ps-thumbs button { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 8px; border: 1px solid rgba(0,0,0,.12); background: #F5F5F5; padding: 2px; }
 .ps-thumbs button.on { border-color: #14110F; }
 .ps-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+
+/* شيت تفاصيل الباتش متل f178: غامق، والزر مقسوم «Add patch | السعر» */
+.ps-sheet-in { background: #161514 !important; color: #F3EFE7; }
+.ps-sheet-in .ps-name, .ps-sheet-in .ps-cat, .ps-sheet-in .ps-price, .ps-sheet-in .ps-desc,
+.ps-sheet-in .ps-acc summary, .ps-sheet-in .ps-order { color: #F3EFE7 !important; }
+.ps-sheet-in .ps-price { color: rgba(243,239,231,.85) !important; }
+.ps-add { display: flex; align-items: center; justify-content: space-between; background: #EDEBE7; color: #14110F; letter-spacing: 0; text-transform: none; font-size: 15px; font-weight: 600; padding: 0 18px; border-radius: 8px; }
+.ps-add-p { border-inline-start: 1px solid rgba(0,0,0,.2); padding-inline-start: 18px; font-weight: 500; }

@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { t, useLang } from '../lib/i18n'
 import { money } from '../lib/format'
 import { STICKERS, NAMES, CATS, catOf, catName, priceOf } from '../data/stickers'
 
 const PRICE = 15
 
 export function PatchShopPage() {
+  const [lang] = useLang()
   const [cat, setCat] = useState('')
   const [open, setOpen] = useState<number | null>(null)
   const [picked, setPicked] = useState<number[]>([])
@@ -48,7 +50,7 @@ export function PatchShopPage() {
               <span>{qty}</span>
               <button onClick={() => setQty((v) => v + 1)}>+</button>
             </div>
-            <p className="ps-order">طلبك: {qty} باتش · {money(qty * PRICE)}</p>
+            <p className="ps-order">{lang === 'ar' ? `طلبك: ${qty} باتش · ${money(qty * PRICE)}` : `Your order: ${qty} ${qty === 1 ? 'patch' : 'patches'}, ${money(qty * PRICE)}`}</p>
             <div className="ps-strip">
               <button onClick={() => { setOpen((open - 1 + STICKERS.length) % STICKERS.length); setQty(1) }} aria-label="السابق">‹</button>
               <div className="ps-thumbs">
@@ -66,7 +68,7 @@ export function PatchShopPage() {
               <div><b>التفاصيل</b><span>٤ × ٤ سم · لاصق قوي</span></div>
               <div><b>التوصيل والاسترجاع</b><span>توصيل لكل مناطق غزة · استرجاع ٣ أيام</span></div>
             </div>
-            <button className="ps-add" onClick={() => { setPicked((v) => [...v, ...Array(qty).fill(open)]); setOpen(null); setQty(1) }}>أضف باتش — {money(qty * PRICE)}</button>
+            <button className="ps-add" onClick={() => { setPicked((v) => [...v, ...Array(qty).fill(open)]); setOpen(null); setQty(1) }}><span>{t('أضف باتش', lang)}</span><span className="ps-add-p">{money(qty * PRICE)}</span></button>
           </div>
         </div>
       )}
