@@ -864,3 +864,29 @@ body { font-size: 15px; line-height: 1.8; color: #14110F; background: #fff; }
 .cart-head h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.6px; }
 .cart-back { font-size: 13px; color: var(--ink); text-decoration: underline; }
 .cart-cols { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: .12em; color: rgba(0,0,0,.5); padding: 10px 2px 6px; }
+
+/* ── الإنجليزية افتراضية: هيدر متل الأصل (لوجو يسار، نص يمين) ───────── */
+html[lang="en"] body { font-family: var(--latin); }
+html[lang="en"] .picker-name p,
+html[lang="en"] .italic-serif { font-family: 'Newsreader', Georgia, serif; font-style: italic; }
+
+.nav {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px; padding: 0 16px; gap: 0;
+  background: #F5F5F7; color: #14110F; border: 0;
+}
+.nav-logo { font-family: var(--latin); font-weight: 700; font-size: 22px; letter-spacing: -.03em; color: inherit; text-decoration: none; }
+.nav-right { display: flex; align-items: center; gap: 14px; justify-content: flex-end; }
+.nav-link {
+  font-family: inherit; font-size: 15px; line-height: 1; color: inherit; background: none; border: 0;
+  padding: 0; cursor: pointer; text-decoration: none; white-space: nowrap; letter-spacing: -.01em;
+}
+.nav-lang { display: inline-block; font-size: 15px; }
+.nav-left, .nav-search, .nav-icon, .nav-icon-user, .nav-icon-search { display: none !important; }
+.nav-row, .tabbar { display: none !important; }
+.announce { display: none !important; }
+.app.has-tabbar { padding-block-end: 0 !important; }
+
+/* على صفحة الكفرات الهيدر شفاف فوق لون الصف متل الأصل */
+body[data-route="models"] .nav { background: transparent; color: #F3EFE7; position: fixed; inset-inline: 0; top: 0; }
+body[data-route="models"] .picker { padding-block-start: 64px; }

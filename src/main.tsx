@@ -1,6 +1,6 @@
-// الملف المستضيف يولّد index.html خاص فيه، فمنثبّت اتجاه الصفحة واللغة من هون
-document.documentElement.setAttribute('dir', 'rtl')
-document.documentElement.setAttribute('lang', 'ar')
+// الإنجليزية هي الافتراضية (LTR متل الأصل)، والعربي خلف مفتاح «العربية»
+import { applyDom, getLang, startLangObserver } from './lib/i18n'
+applyDom(getLang())
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -18,3 +18,4 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+requestAnimationFrame(() => startLangObserver())

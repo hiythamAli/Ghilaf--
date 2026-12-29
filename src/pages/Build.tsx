@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
 import { addLine, findColor, useStore } from '../lib/store'
 import { money } from '../lib/format'
+import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
 import { getPicked } from '../lib/picked'
 
@@ -12,6 +13,7 @@ type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
 
 export function BuildPage() {
   const s = useStore()
+  const [lang] = useLang()
   const [caseList, setCaseList] = useState<string[]>([s.colors[0]?.id || 'burgundy'])
   const [active, setActive] = useState(0)
   const colorId = caseList[active]
@@ -120,7 +122,7 @@ export function BuildPage() {
     <main className="bld2">
       <section className="bld2-tray">
         <div className="bld2-meta">
-          <span>{cases} كفر، {items.length} باتش</span>
+          <span>{lang === 'ar' ? `${cases} كفر، ${items.length} باتش` : `${cases} cases, ${items.length} patches`}</span>
           <b>{money(total)}</b>
         </div>
 
@@ -129,10 +131,10 @@ export function BuildPage() {
             {caseList.map((cid, i) => (
               <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
                 <img src={casePhotos[cid]} alt="" />
-                <span>كفر {i + 1}</span>
+                <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
               </button>
             ))}
-            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>أضف كفر</span></button>
+            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>{t('أضف كفر', lang)}</span></button>
           </div>
 
           <div className="bld2-stagewrap">

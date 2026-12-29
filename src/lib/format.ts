@@ -1,4 +1,6 @@
-export const money = (n: number) => `${n} ₪`
+import { getLang } from './i18n'
+// الشيكل: بالعربي بعد الرقم، بالإنجليزي قبله متل الأصل
+export const money = (n: number) => (getLang() === 'ar' ? `${n} ₪` : `₪${n}`)
 
 export const arabicCount = (n: number) => new Intl.NumberFormat('ar-EG').format(n)
 

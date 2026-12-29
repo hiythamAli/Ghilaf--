@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DICT } from './dict'
 
 export type Lang = 'ar' | 'en'
 const KEY = 'ghilaf.lang'
@@ -9,13 +10,17 @@ export function getLang(): Lang {
     const v = localStorage.getItem(KEY)
     if (v === 'en' || v === 'ar') return v
   } catch { /* ignore */ }
-  return 'ar'
+  return 'en'
+}
+
+export function t(ar: string, lang: Lang): string {
+  if (lang === 'ar') return ar
+  return DICT[ar] ?? ar
 }
 
 export function setLang(l: Lang) {
   try { localStorage.setItem(KEY, l) } catch { /* ignore */ }
-  document.documentElement.setAttribute('dir', l === 'ar' ? 'rtl' : 'ltr')
-  document.documentElement.setAttribute('lang', l)
+  applyDom(l)
   subs.forEach((f) => f(l))
 }
 
@@ -29,21 +34,134 @@ export function useLang(): [Lang, (l: Lang) => void] {
   return [l, setLang]
 }
 
-const DICT: Record<string, [string, string]> = {
-  'كفرات موبايل': ['كفرات موبايل', 'Phone Cases'],
-  'تميّز أكثر': ['تميّز أكثر', 'Stand Out More'],
-  'تسوّق الكفرات': ['تسوّق الكفرات', 'Shop Cases'],
-  'باتشات غلاف': ['باتشات غلاف', 'Ghilaf Patches'],
-  'احكِ قصتك': ['احكِ قصتك', 'Stick your Story'],
-  'تسوّق الباتشات': ['تسوّق الباتشات', 'Shop Patches'],
-  'الكفرات': ['الكفرات', 'Cases'],
-  'الباتشات': ['الباتشات', 'Patches'],
-  'شو موبايلك؟': ['شو موبايلك؟', 'Find your phone'],
-  'القائمة': ['القائمة', 'Menu'],
-  'السلة': ['السلة', 'Bag'],
+/* ---------- الترجمة على مستوى الصفحة ----------
+   الموقع مكتوب بالعربي، فبنجمع كل نص/عنوان بالقاموس وبنبدّله إنجليزي افتراضياً.
+   العربي محفوظ بالذاكرة فيرجّع زي ما كان لما المستخدم يضغط «العربية». */
+
+const ATTRS = ['placeholder', 'aria-label', 'title', 'alt']
+const origText = new WeakMap<Node, string>()
+const lastWrite = new WeakMap<Node, string>()
+const origAttr = new WeakMap<Element, Record<string, string>>()
+let applying = false
+
+const DIGITS: Record<string, string> = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' }
+function latinDigits(s: string) {
+  return s.replace(/[٠-٩]/g, (d) => DIGITS[d] ?? d)
 }
 
-export function t(ar: string, lang: Lang): string {
-  const e = DICT[ar]
-  return e ? e[lang === 'ar' ? 0 : 1] : ar
+// أنماط متغيّرة (أسماء منتجات وأرقام) ما بتنحفظ بالقاموس
+const RULES: [RegExp, string][] = [
+  [/^كفر (.+)$/, 'Case $1'],
+  [/^الكفر (.+) \+ باتشات (.+)$/, 'Case $1 + patches $2'],
+  [/^\+ (\d+) باتش$/, '+ $1 patches'],
+  [/^(\d+) باتش$/, '$1 patches'],
+  [/^(\d+) كفر$/, '$1 cases'],
+  [/^موبايلك: (.+)$/, 'Your phone: $1'],
+  [/^انضاف: (.+)$/, 'Added: $1'],
+  [/^الاسم: (.+)$/, 'Name: $1'],
+  [/^الموبايل: (.+)$/, 'Mobile: $1'],
+  [/^العنوان: (.+)$/, 'Address: $1'],
+  [/^المنطقة: (.+)$/, 'Zone: $1'],
+  [/^الدفع: (.+)$/, 'Payment: $1'],
+  [/^الطلب #(.+)$/, 'Order #$1'],
+  [/^السلة، (\d+) عنصر$/, 'Bag, $1 items'],
+]
+
+function rule(s: string): string | undefined {
+  for (const [re, to] of RULES) {
+    if (re.test(s)) return s.replace(re, to)
+  }
+  return undefined
+}
+
+function translateTextNode(n: Node) {
+  const cur = n.nodeValue ?? ''
+  if (lastWrite.get(n) !== cur) origText.set(n, cur)
+  const src = origText.get(n) ?? cur
+  const trimmed = src.trim()
+  if (!trimmed) return
+  let out = DICT[trimmed] ?? rule(trimmed)
+  if (out === undefined) {
+    // أرقام عربية داخل نص مش بالقاموس
+    out = latinDigits(src)
+    if (out === src) return
+  } else {
+    out = src.replace(trimmed, out)
+  }
+  if (cur !== out) {
+    lastWrite.set(n, out)
+    n.nodeValue = out
+  }
+}
+
+function restoreTextNode(n: Node) {
+  const o = origText.get(n)
+  if (o !== undefined && n.nodeValue !== o) {
+    lastWrite.set(n, o)
+    n.nodeValue = o
+  }
+}
+
+function translateAttrs(el: Element, lang: Lang) {
+  let store = origAttr.get(el)
+  for (const a of ATTRS) {
+    const v = el.getAttribute(a)
+    if (v === null) continue
+    if (lang === 'en') {
+      const trimmed = v.trim()
+      const mapped = DICT[trimmed] ?? rule(trimmed)
+      const out = mapped !== undefined ? v.replace(trimmed, mapped) : latinDigits(v)
+      if (out === v) continue
+      if (!store) { store = {}; origAttr.set(el, store) }
+      if (store[a] === undefined) store[a] = v
+      if (el.getAttribute(a) !== out) el.setAttribute(a, out)
+    } else if (store && store[a] !== undefined) {
+      if (el.getAttribute(a) !== store[a]) el.setAttribute(a, store[a])
+    }
+  }
+}
+
+function walk(lang: Lang) {
+  if (typeof document === 'undefined' || !document.body) return
+  applying = true
+  try {
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
+    let n: Node | null = tw.currentNode
+    while (n) {
+      if (n.nodeType === 3) {
+        const p = (n.parentNode as Element | null)?.nodeName
+        if (p !== 'SCRIPT' && p !== 'STYLE') lang === 'en' ? translateTextNode(n) : restoreTextNode(n)
+      } else if (n.nodeType === 1) {
+        translateAttrs(n as Element, lang)
+      }
+      n = tw.nextNode()
+    }
+  } finally {
+    applying = false
+  }
+}
+
+export function applyDom(lang: Lang) {
+  if (typeof document === 'undefined') return
+  document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr')
+  document.documentElement.setAttribute('lang', lang)
+  walk(lang)
+  if (lang === 'en' && document.title) {
+    const d = DICT[document.title.trim()]
+    if (d) document.title = d
+  }
+}
+
+let observed = false
+export function startLangObserver() {
+  if (observed || typeof document === 'undefined') return
+  observed = true
+  const lang = getLang()
+  applyDom(lang)
+  if (lang !== 'en') return
+  const mo = new MutationObserver(() => {
+    if (applying || getLang() !== 'en') return
+    walk('en')
+  })
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true })
 }

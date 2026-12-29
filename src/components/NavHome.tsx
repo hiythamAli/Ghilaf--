@@ -17,7 +17,7 @@ export function NavHome(_props: { onMenu?: () => void }) {
         <div className="nav-min-right">
           <button onClick={() => setMenu(true)}>{t('القائمة', lang)}</button>
           <a href="#/cart">{n > 0 ? `${t('السلة', lang)} (${n})` : t('السلة', lang)}</a>
-          <button onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'العربية' : 'English'}</button>
+          <button onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
         </div>
       </header>
       <Sheet open={menu} onClose={() => setMenu(false)} side>
