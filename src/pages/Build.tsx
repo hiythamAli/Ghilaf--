@@ -53,6 +53,17 @@ export function BuildPage() {
     try { if (sessionStorage.getItem('ghilaf.pickcolor')) { sessionStorage.removeItem('ghilaf.pickcolor'); window.setTimeout(() => setPick(true), 520) } } catch { /* ignore */ }
   }, [])
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
+  // لو الطلب محفوظ من قبل وما في باتشات على الكفر، ننزّلها كلها
+  useEffect(() => {
+    if (!order.length || items.length) return
+    const placed = order.map((pid, n) => {
+      const p = s.patches.find((x) => x.id === pid)
+      const src = p && p.art.kind === 'img' ? (p.art as { kind: 'img'; src: string }).src : ''
+      return src ? { id: 'p' + n, src, x: SPOTS[n % SPOTS.length][0], y: SPOTS[n % SPOTS.length][1], r: ((n % 3) - 1) * 8, ci: 0 } : null
+    }).filter((v): v is NonNullable<typeof v> => !!v)
+    if (placed.length) setItems(placed)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     const h = () => setWhich(true)
     window.addEventListener('gh-which', h)
@@ -66,16 +77,24 @@ export function BuildPage() {
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
+  // أماكن جاهزة حتى ينزل الباتش على الكفر فوراً لما ينضاف بالضغط (متل الفيديو)
+  const SPOTS: [number, number][] = [[50, 30], [31, 48], [69, 46], [43, 68], [62, 22], [50, 55], [36, 78], [74, 66], [24, 66], [58, 82]]
+  const placeAt = (src: string, n: number) => {
+    const [x, y] = SPOTS[n % SPOTS.length]
+    const id = 'p' + Math.random().toString(36).slice(2, 7)
+    setItems((v) => [...v, { id, src, x, y, r: ((n % 3) - 1) * 8, ci: active }])
+  }
   const add = (src: string) => {
     frictionSound()
     const pid = idOfSrc(src)
-    if (pid) putOrder([...order, pid])
+    if (pid) { putOrder([...order, pid]); placeAt(src, order.length) }
     setTray(false)
   }
   const dropOne = (src: string) => {
     const pid = idOfSrc(src)
     const k = pid ? order.lastIndexOf(pid) : -1
     if (k >= 0) putOrder(order.filter((_, j) => j !== k))
+    setItems((v) => { const idx = [...v].reverse().findIndex((i) => i.src === src); if (idx < 0) return v; const real = v.length - 1 - idx; return v.filter((_, j) => j !== real) })
   }
 
   const down = (e: React.PointerEvent, id: string, mode: 'move' | 'rot') => {
