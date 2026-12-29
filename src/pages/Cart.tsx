@@ -126,7 +126,7 @@ export function CartPage() {
             <a className="cart-also-card" href="#/build" key={c.id}>
               <span className="cart-also-img"><CasePhoto color={c} patches={s.patches} showLogo={false} /></span>
               <span className="cart-also-v">غلاف</span>
-              <span className="cart-also-n">{lang === 'ar' ? `كفر ${c.name}` : `${c.name} case`}</span>
+              <span className="cart-also-n">{lang === 'ar' ? `كفر ${c.name}` : `${t(c.name, lang)} case`}</span>
               <span className="cart-also-p">{money(c.price)}</span>
             </a>
           ))}
