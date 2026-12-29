@@ -57,7 +57,12 @@ export function BuildPage() {
   const add = (src: string) => {
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src, x: 50, y: 46, r: 0, ci: active }])
+    setItems((v) => {
+      const n = v.filter((i) => i.ci === active).length
+      const spots: [number, number, number][] = [[46, 34, -6], [58, 52, 7], [40, 62, -3], [62, 28, 12]]
+      const [x, y, r] = spots[n % spots.length]
+      return [...v, { id, src, x, y, r, ci: active }]
+    })
     setSel(id)
     setTray(false)
   }
