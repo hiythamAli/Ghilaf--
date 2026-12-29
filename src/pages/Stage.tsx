@@ -9,6 +9,7 @@ import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { addLine, findColor, useStore } from '../lib/store'
+import { getPicked } from '../lib/picked'
 
 // الحالة الثالثة للهوم: كفر واحد على المسرح، باتشات على جنبه، وسعر.
 // نفس بنية الأصل: لوحة ملوّنة فيها الكفر، وعمود نص فيه العنوان ودرج الباتشات.
@@ -19,8 +20,7 @@ export function StagePage() {
   const [lang] = useLang()
   const s = useStore()
   const [colorId, setColorId] = useState(s.colors[0]?.id || 'burgundy')
-  const [picked, setPicked] = useState<string[]>([])
-  const [open, setOpen] = useState(false)
+  const [picked] = useState<string[]>(getPicked)
   const color = findColor(s, colorId) || s.colors[0]
   const model = s.models.find((m) => m.id === s.modelId)
   const photo = PHOTO[color?.id || ''] || burgundy
@@ -30,9 +30,6 @@ export function StagePage() {
     [picked, s.patches],
   )
   const total = (color?.price || 0) + patchSum
-
-  const toggle = (id: string) =>
-    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id]))
 
   const addToBag = () => {
     if (!color) return
@@ -120,7 +117,7 @@ export function StagePage() {
               </span>
             ))}
           </div>
-          <button className="stage-tray-btn" onClick={() => setOpen(true)}>
+          <button className="stage-tray-btn" onClick={() => (location.hash = '#/board')}>
             {picked.length ? t(`أضف باتشات (${picked.length})`, lang) : t('أضف باتشات', lang)}
           </button>
         </div>
@@ -137,45 +134,13 @@ export function StagePage() {
               key={c.id}
               className={`stage-dot${c.id === colorId ? ' on' : ''}`}
               style={{ background: c.hex }}
-              onClick={() => setColorId(c.id)}
+              onClick={() => { setColorId(c.id); try { sessionStorage.setItem('ghilaf.color', c.id) } catch { /* ignore */ } }}
               aria-label={c.name}
             />
           ))}
         </div>
       </div>
 
-      {open && (
-        <div className="stage-sheet" onClick={() => setOpen(false)}>
-          <div className="stage-sheet-in" onClick={(e) => e.stopPropagation()}>
-            <div className="stage-sheet-head">
-              <h2>{t('اختار باتشاتك', lang)}</h2>
-              <button className="stage-sheet-x" onClick={() => setOpen(false)} aria-label={t('سكّر', lang)}>
-                ✕
-              </button>
-            </div>
-            <p className="stage-sheet-sub">{t('حتى 3 باتشات على الكفر. اضغط لتضيف أو تشيل.', lang)}</p>
-            <div className="stage-sheet-grid">
-              {s.patches.map((p) => (
-                <button
-                  key={p.id}
-                  className={`stage-sheet-item${picked.includes(p.id) ? ' on' : ''}`}
-                  onClick={() => toggle(p.id)}
-                >
-                  <PatchSVG art={p.art} className="stage-sheet-art" />
-                  <span className="stage-sheet-name">{p.name}</span>
-                  <span className="stage-sheet-price">{money(p.price)}</span>
-                </button>
-              ))}
-            </div>
-            <div className="stage-sheet-foot">
-              <span>{money(total)}</span>
-              <button className="btn" onClick={() => setOpen(false)}>
-                {t('تم', lang)}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   )
 }

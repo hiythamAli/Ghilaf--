@@ -7,6 +7,7 @@ import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
 import { SearchPage } from './pages/Search'
 import { ModelsPage } from './pages/Models'
 import { StagePage } from './pages/Stage'
+import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
@@ -38,6 +39,7 @@ export default function App() {
   if (first === 'cases') view = <CasesPage />
   else if (first === 'models') view = <ModelsPage />
   else if (first === 'stage') view = <StagePage />
+  else if (first === 'board') view = <BoardPage />
   // مسارات الأصل
   else if (first === 'collections') view = second === 'shop-patches' ? <PatchesPage /> : <CasesPage />
   else if (first === 'policies') {
@@ -61,12 +63,14 @@ export default function App() {
       : <ContactPage />
   }
 
+  const bare = first === 'board'
+
   return (
     <>
       <ArtDefs />
-      <Nav />
+      {!bare && <Nav />}
       {view}
-      <Footer />
+      {!bare && <Footer />}
     </>
   )
 }
