@@ -308,3 +308,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-grid button { position: relative; }
 .bld2-grid button.on { outline: 2px solid #fff; outline-offset: -2px; border-radius: 14px; }
 .bld2-grid-check { position: absolute; top: 2px; inset-inline-end: 2px; width: 18px; height: 18px; border-radius: 50%; background: #14110F; color: #fff; font-size: 11px; display: grid; place-items: center; }
+
+/* طبقة الباتشات مقصوصة على شكل الكفر: الباتش ما بيطلع برّا حدوده */
+.bld2-layer { position: absolute; inset: 4% 10%; border-radius: 12% / 6%; overflow: hidden; z-index: 2; }
+.bld2-layer .bld2-it { z-index: 1; }

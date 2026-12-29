@@ -145,12 +145,20 @@ export function BuildPage() {
     const d = drag.current
     drag.current = null
     if (!d || !e) return
-    const box = stage.current?.getBoundingClientRect()
+    const box = caseBox()
     if (!box) return
     const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
     if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0) }
   }
 
+  // حدود الكفر نفسه: الباتش ما بينزل إلا جوّا شكل الكفر
+  const caseBox = () => {
+    const el = document.querySelector('.bld2-case') as HTMLElement | null
+    const r = el?.getBoundingClientRect()
+    if (!r) return null
+    const insetX = r.width * 0.1, insetY = r.height * 0.04
+    return { left: r.left + insetX, right: r.right - insetX, top: r.top + insetY, bottom: r.bottom - insetY }
+  }
   const ghostDown = (e: React.PointerEvent, src: string) => {
     e.preventDefault()
     setGhost({ src, x: e.clientX, y: e.clientY })
@@ -164,11 +172,11 @@ export function BuildPage() {
     if (!g) return
     const stock = pickedSrcs.filter((p) => p.src === g.src).length - items.filter((i) => i.src === g.src).length
     if (stock <= 0) return
-    const box = stage.current?.getBoundingClientRect()
+    const box = caseBox()
     if (!box) return
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
-    const x = ((e.clientX - box.left) / box.width) * 100
-    const y = ((e.clientY - box.top) / box.height) * 100
+    const x = ((e.clientX - box.left) / (box.right - box.left)) * 100
+    const y = ((e.clientY - box.top) / (box.bottom - box.top)) * 100
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
     setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, ci: active }])
@@ -225,6 +233,7 @@ export function BuildPage() {
             ))}
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { setSel(null); setPick(false) }}>
               {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} onClick={(e) => { e.stopPropagation(); setPick((v) => !v); setSel(null) }} />}
+              <div className="bld2-layer">
               {items.filter((i) => i.ci === active).map((it) => (
                 <div
                   key={it.id}
@@ -236,6 +245,7 @@ export function BuildPage() {
                   {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')}>↻</span>}
                 </div>
               ))}
+              </div>
             </div>
             {pick && (
               <div className="bld2-pop">
@@ -395,21 +405,14 @@ export function BuildPage() {
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
           <div className="bld2-grid">
-            {STICKERS.map((src) => (
-              <button key={src} className={pending.includes(src) ? 'on' : ''} onClick={() => setPending((v) => (v.includes(src) ? v.filter((x) => x !== src) : [...v, src]))}>
-                <img src={src} alt="" />
-                {pending.includes(src) && <span className="bld2-grid-check">✓</span>}
-              </button>
+            {STICKERS.map((src, i) => (
+              <button key={src} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
             ))}
           </div>
           <div className="bld2-traybar">
-            <button className="bld2-trayadd" disabled={!pending.length} onClick={() => {
-              const ids = pending.map(idOfSrc).filter((x): x is string => !!x)
-              if (ids.length) putOrder([...order, ...ids])
-              frictionSound(); setPending([]); setTray(false)
-            }}>
-              <span>{pending.length ? (lang === 'ar' ? `أضف ${pending.length} ${pending.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${pending.length} ${pending.length === 1 ? 'patch' : 'patches'}`) : t('اختار باتش', lang)}</span>
-              <b>{money(pending.length * PATCH_PRICE)}</b>
+            <button className="bld2-trayadd" disabled={!order.length} onClick={() => { frictionSound(); setTray(false) }}>
+              <span>{order.length ? (lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'} · ${money(order.length * PATCH_PRICE)}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'} · ${money(order.length * PATCH_PRICE)}`) : t('اختار باتش', lang)}</span>
+              <b>{t('تم', lang)}</b>
             </button>
           </div>
         </div>
