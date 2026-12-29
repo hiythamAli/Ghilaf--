@@ -9,6 +9,7 @@ import './styles/global.css'
 import './styles/product.css'
 import './styles/home.css'
 import './styles/build.css'
+import './styles/patches.css'
 import './styles/stage.css'
 import './styles/board.css'
 

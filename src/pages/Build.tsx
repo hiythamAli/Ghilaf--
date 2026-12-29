@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
 import { addLine, findColor, useStore } from '../lib/store'
 import { money } from '../lib/format'
@@ -6,7 +6,7 @@ import { money } from '../lib/format'
 const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
 const PATCH_PRICE = 15
 
-type Item = { id: string; src: string; x: number; y: number; s: number; r: number }
+type Item = { id: string; src: string; x: number; y: number; r: number }
 type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
 
 export function BuildPage() {
@@ -16,14 +16,19 @@ export function BuildPage() {
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
   const [tray, setTray] = useState(false)
+  const [pick, setPick] = useState(false)
+  const [mag, setMag] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   const drag = useRef<Drag | null>(null)
 
   const total = (color?.price || 0) + items.length * PATCH_PRICE
+  const cases = 1
 
   const add = (src: string) => {
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src, x: 50, y: 42, s: 1, r: 0 }])
+    setItems((v) => [...v, { id, src, x: 50, y: 46, r: 0 }])
     setSel(id)
     setTray(false)
   }
@@ -47,7 +52,7 @@ export function BuildPage() {
     if (d.mode === 'move') {
       const x = ((e.clientX - d.dx - box.left) / box.width) * 100
       const y = ((e.clientY - d.dy - box.top) / box.height) * 100
-      setItems((v) => v.map((i) => (i.id === d.id ? { ...i, x: Math.max(3, Math.min(97, x)), y: Math.max(3, Math.min(97, y)) } : i)))
+      setItems((v) => v.map((i) => (i.id === d.id ? { ...i, x: Math.max(4, Math.min(96, x)), y: Math.max(4, Math.min(96, y)) } : i)))
     } else {
       const cx = box.left + (it.x / 100) * box.width
       const cy = box.top + (it.y / 100) * box.height
@@ -73,59 +78,90 @@ export function BuildPage() {
     location.hash = '#/cart'
   }
 
-  return (
-    <main className="bld">
-      <div className="bld-head">
-        <h1>احكِ قصتك</h1>
-        <p>اضغط باتش لينزل على الكفر، اسحبه لتحرّكه، دوّره من المقبض، وشيله بالـ×.</p>
-      </div>
+  const others = s.colors.filter((c) => c.id !== colorId).slice(0, 2)
 
-      <div className="bld-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => setSel(null)}>
-        {color && <img className="bld-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
-        {items.map((it) => (
-          <div
-            key={it.id}
-            className={`bld-it${sel === it.id ? ' sel' : ''}`}
-            style={{ left: `${it.x}%`, top: `${it.y}%`, width: `${19 * it.s}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg)` }}
-            onPointerDown={(e) => down(e, it.id, 'move')}
-          >
-            <img src={it.src} alt="" draggable={false} />
-            {sel === it.id && (
-              <>
-                <button className="bld-x" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setItems((v) => v.filter((i) => i.id !== it.id)); setSel(null) }}>×</button>
-                <span className="bld-rot" onPointerDown={(e) => down(e, it.id, 'rot')}>↻</span>
-              </>
+  return (
+    <main className="bld2">
+      <section className="bld2-tray">
+        <div className="bld2-meta">
+          <span>{cases} كفر، {items.length} باتش</span>
+          <b>{money(total)}</b>
+        </div>
+
+        <div className="bld2-row">
+          <div className="bld2-list">
+            <button className={`bld2-tile${pick ? ' on' : ''}`} onClick={() => setPick((v) => !v)}>
+              <img src={color ? casePhotos[color.id] : ''} alt="" />
+              <span>× كفر {cases}</span>
+            </button>
+            <a className="bld2-tile add" href="#/models"><span>+</span><span>أضف كفر</span></a>
+          </div>
+
+          <div className="bld2-stagewrap">
+            {others.map((c, i) => (
+              <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
+            ))}
+            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => setSel(null)}>
+              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
+              {items.map((it) => (
+                <div
+                  key={it.id}
+                  className={`bld2-it${sel === it.id ? ' sel' : ''}`}
+                  style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg)` }}
+                  onPointerDown={(e) => down(e, it.id, 'move')}
+                >
+                  <img src={it.src} alt="" draggable={false} />
+                  {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')}>↻</span>}
+                </div>
+              ))}
+            </div>
+            {pick && (
+              <div className="bld2-pop">
+                {s.colors.map((c) => (
+                  <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); setPick(false) }} aria-label={c.name} />
+                ))}
+              </div>
             )}
           </div>
-        ))}
-        {!items.length && <p className="bld-hint">لسا فاضي — اضغط «أضف باتشات»</p>}
-      </div>
-
-      <div className="bld-colors">
-        {s.colors.map((c) => (
-          <button key={c.id} className={`bld-dot${c.id === colorId ? ' on' : ''}`} style={{ background: c.hex }} onClick={() => setColorId(c.id)} aria-label={c.name} />
-        ))}
-      </div>
-
-      <div className="bld-bar">
-        <div className="bld-price">
-          <b>{money(total)}</b>
-          <span>{items.length} باتش</span>
         </div>
-        <button className="bld-add" onClick={() => setTray(true)}>أضف باتشات</button>
-        <button className="bld-cta" onClick={addToBag}>أضف للسلة</button>
-      </div>
+
+        <div className="bld2-actions">
+          <button className="bld2-round" aria-label="تكبير">⤢</button>
+          <button className="bld2-round" aria-label="السلة" onClick={addToBag}>⌂</button>
+        </div>
+      </section>
+
+      <section className="bld2-body">
+        <div className="bld2-head">
+          <h1>احكِ<br />قصتك</h1>
+          <div className="bld2-pills">
+            <a className="bld2-pill" href="#/models">‹ رجوع</a>
+            <button className="bld2-pill" onClick={() => setMag((v) => !v)}>{mag ? 'ماغ سيف' : 'بدون ماغ سيف'} ⌄</button>
+          </div>
+        </div>
+
+        <div className="bld2-patches">
+          {items.map((it) => (
+            <div key={it.id} className="bld2-chosen" onClick={() => setSel(it.id)}>
+              <img src={it.src} alt="" />
+              <button className="bld2-x" onClick={(e) => { e.stopPropagation(); setItems((v) => v.filter((i) => i.id !== it.id)) }}>×</button>
+              <span className="bld2-badge">{items.length}</span>
+            </div>
+          ))}
+          <button className="bld2-plus" onClick={() => setTray(true)}>+</button>
+        </div>
+
+        <p className="bld2-hint">اسحب الباتش لتحرّكه، أو شيله عن الكفر.<br />توصيل مجاني على هالطلب.</p>
+      </section>
 
       {tray && (
-        <div className="bld-tray">
-          <div className="bld-tray-head">
+        <div className="bld2-trayover">
+          <div className="bld2-trayhead">
             <b>اختار باتش</b>
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
-          <div className="bld-grid">
-            {STICKERS.map((src) => (
-              <button key={src} onClick={() => add(src)}><img src={src} alt="" /></button>
-            ))}
+          <div className="bld2-grid">
+            {STICKERS.map((src) => <button key={src} onClick={() => add(src)}><img src={src} alt="" /></button>)}
           </div>
         </div>
       )}
