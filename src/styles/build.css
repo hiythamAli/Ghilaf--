@@ -227,3 +227,13 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stagewrap { padding-top: 40px; }
 .bld2-row { padding-top: 34px; }
 .bld2-meta { top: 2px; }
+/* الفيديو ٢: لون الكفر يصبغ الصفحة كلها بـ cross-fade */
+.bld2 { background: var(--tint, #DCDDDF); transition: background-color .6s cubic-bezier(.32,.72,0,1); }
+.bld2-body { background: transparent; }
+.bld2-tray { background: transparent; }
+/* popover الألوان: حبّات صغيرة متل الفيديو */
+.bld2-pop { padding: 12px 14px 8px; border-radius: 18px; gap: 0; top: 6%; }
+.bld2-pop-row { gap: 10px; }
+.bld2-pop button { width: 30px; height: 30px; border-radius: 50%; }
+.bld2-pop button.on { outline: 2px solid #fff; outline-offset: 3px; }
+.bld2-pop-name { margin-top: 8px; font-size: 12px; text-align: center; }

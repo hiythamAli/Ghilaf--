@@ -183,7 +183,7 @@ export function BuildPage() {
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { setSel(null); setPick(false) }}>
-              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
+              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} onClick={(e) => { e.stopPropagation(); setPick((v) => !v); setSel(null) }} />}
               {items.filter((i) => i.ci === active).map((it) => (
                 <div
                   key={it.id}
