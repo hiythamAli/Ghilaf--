@@ -4,7 +4,23 @@ import { money, norm } from '../lib/format'
 import { addLine, findModel, selectModel, useStore } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
-import { CatSketch } from '../components/CatSketch'
+import skPalestine from '../assets/sketch-palestine.webp'
+import skArabic from '../assets/sketch-arabic.webp'
+import skCoffee from '../assets/sketch-coffee.webp'
+import skSport from '../assets/sketch-sport.webp'
+import skCars from '../assets/sketch-cars.webp'
+import skGym from '../assets/sketch-gym.webp'
+import skLife from '../assets/sketch-life.webp'
+
+const SKETCH: Record<string, string> = {
+  palestine: skPalestine,
+  arabic: skArabic,
+  coffee: skCoffee,
+  sport: skSport,
+  cars: skCars,
+  gym: skGym,
+  life: skLife,
+}
 import { ModelPicker } from '../components/ModelPicker'
 import { navigate } from '../lib/router'
 import type { ReactNode } from 'react'
@@ -12,7 +28,7 @@ import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCo
 import type { FacetState } from '../components/Facets'
 const MAGSAFE_EXTRA = 10
 
-import casesHero from '../assets/cases-hero.webp'
+import casesHero from '../assets/cases-band.webp'
 import patchesHero from '../assets/landing-patches.webp'
 
 // هيرو غامق full-bleed متل صفحات الكولكشن بالأصل
@@ -78,7 +94,6 @@ function CollBar({
 export function CasesPage() {
   const s = useStore()
   const model = findModel(s, s.modelId)
-  const [picker, setPicker] = useState(false)
   const [f, setF] = useState<FacetState>(emptyFacets)
   const [sort, setSort] = useState('featured')
   const [open, setOpen] = useState(false)
@@ -89,87 +104,91 @@ export function CasesPage() {
 
   return (
     <main className="collection">
-      <CollectionHero
-        title="كفرات"
-        sub={`كفر مخملي، فتحات كاميرا مظبوطة على موبايلك، وباتشات بتخيّطها على ذوقك.${model ? ` بنعرض لك مقاس ${model.name}.` : ''}`}
-        img={casesHero}
-        wide
-      />
-      <div className="collection-intro">
-        <button className="btn ghost" onClick={() => setPicker(true)}>
-          {model ? `موبايلك: ${model.name}` : 'شو موبايلك؟ ابحث هنا'}
+      <section className="cg-hero">
+        <img className="cg-hero-img" src={casesHero} alt="" />
+        <span className="cg-mark">غلاف</span>
+        <h1 className="cg-title">كفرات</h1>
+      </section>
+
+      <p className="cg-desc">
+        كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك.
+        بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم.
+        بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات.
+        الدفع عند الاستلام، والتوصيل لكل مناطق غزة.
+      </p>
+
+      <section className="cg-wrap">
+        <button className={`cg-bar${activeCount(f) ? ' on' : ''}`} onClick={() => setOpen(true)}>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+          <span>تصفية وترتيب</span>
         </button>
-      </div>
-      <div className="coll-layout">
-        <FacetsAside f={f} open={open} setOpen={setOpen}
-          groups={[
-            {
-              title: 'التوفر', active: f.inStock || f.outStock,
-              onReset: () => setF((p) => ({ ...p, inStock: false, outStock: false })),
-              body: (
-                <>
-                  <Check label="متوفر" count={inStock} on={f.inStock} onToggle={() => setF((p) => ({ ...p, inStock: !p.inStock }))} />
-                  <Check label="خلص" count={outStock} on={f.outStock} onToggle={() => setF((p) => ({ ...p, outStock: !p.outStock }))} />
-                </>
-              ),
-            },
-            {
-              title: 'السعر', active: f.from !== '' || f.to !== '',
-              onReset: () => setF((p) => ({ ...p, from: '', to: '' })),
-              body: <PriceRange cur={store.currency} from={f.from} to={f.to} setFrom={(v) => setF((p) => ({ ...p, from: v }))} setTo={(v) => setF((p) => ({ ...p, to: v }))} />,
-            },
-            {
-              title: 'اللون', active: f.picks.length > 0,
-              onReset: () => setF((p) => ({ ...p, picks: [] })),
-              body: (
-                <>
-                  {s.colors.map((c) => (
-                    <Check
-                      key={c.id} label={c.name} on={f.picks.includes(c.id)}
-                      onToggle={() => setF((p) => ({ ...p, picks: p.picks.includes(c.id) ? p.picks.filter((x) => x !== c.id) : [...p.picks, c.id] }))}
-                    />
-                  ))}
-                </>
-              ),
-            },
-          ]}
-        />
-        <div className="coll-main">
-          <CollBar sort={sort} setSort={setSort} open={open} setOpen={setOpen} count={list.length} activeTotal={activeCount(f)} />
-          <div className="case-grid coll-grid">
-            {list.map((c) => (
-              <article key={c.id} className="case-card">
-                <div className="case-card-visual" style={{ background: c.panel }}>
-                  <a href={`#/p/${c.id}`} className="case-card-link" aria-label={`كفر ${c.name}`}>
-                    <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
-                  </a>
-                  <a className="qv" href={`#/p/${c.id}`} aria-label={`نظرة سريعة على ${c.name}`}>
-                    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M1.6 10S4.6 4.6 10 4.6 18.4 10 18.4 10 15.4 15.4 10 15.4 1.6 10 1.6 10Z" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="10" cy="10" r="2.6" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
-                  </a>
-                  <button
-                    className="case-cta"
-                    onClick={() => addLine({
-                      kind: 'case', refId: c.id, name: `كفر ${c.name}${model ? ` — ${model.name}` : ''}`,
-                      price: c.price, qty: 1, modelId: model?.id, modelName: model?.name, colorHex: c.hex, patchIds: [],
-                    })}
-                  >أضف للسلة
-                    <svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path d="M3 5h2l1.6 8h7.2L16 7H6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /><circle cx="7.6" cy="15.2" r="1.1" fill="currentColor" /><circle cx="13.4" cy="15.2" r="1.1" fill="currentColor" /></svg>
-                  </button>
+
+        <p className="cg-count">{list.length === 0 ? 'ما في نتائج' : `${list.length} ${list.length === 1 ? 'منتج' : 'منتجات'}`}</p>
+
+        <ul className="cg-grid">
+          {list.map((c) => (
+            <li key={c.id} className="cg-card">
+              <div className="cg-media">
+                <a href={`#/p/${c.id}`} className="cg-media-link" aria-label={`كفر ${c.name}`}>
+                  <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
+                </a>
+                <a className="cg-sim" href={`#/p/${c.id}`} aria-label={`منتجات مشابهة لكفر ${c.name}`}>
+                  <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" /><circle cx="9" cy="10" r="1.6" fill="currentColor" /><path d="m5 18 5-5 3.5 3.5L17 13l2 2.4V18z" fill="currentColor" /></svg>
+                </a>
+                <a className="cg-qv" href={`#/p/${c.id}`} aria-label={`أضف كفر ${c.name} للسلة`}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h2l2 10h9l2-7H7.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><circle cx="9.5" cy="19" r="1.4" fill="currentColor" /><circle cx="16" cy="19" r="1.4" fill="currentColor" /></svg>
+                </a>
+              </div>
+              <div className="cg-info">
+                <div className="cg-top">
+                  <span className="cg-vendor">غلاف</span>
+                  <span className="cg-swatches">
+                    {s.colors.map((c2) => (
+                      <a key={c2.id} href={`#/p/${c2.id}`} className={`cg-swatch${c2.id === c.id ? ' on' : ''}`} style={{ background: c2.hex }} aria-label={c2.name} />
+                    ))}
+                  </span>
                 </div>
-                <div className="case-card-body">
-                  <p className="case-vendor">غلاف</p>
-                  <h3>كفر {c.name}</h3>
-                  <div className="case-card-buy">
-                    <span className="price">{money(c.price)}</span>
-                    <span className="case-stock">{c.stock > 0 ? `متوفر · ${c.stock}` : 'خلص'}</span>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </div>
-      <ModelPicker open={picker} onClose={() => setPicker(false)} />
+                <a className="cg-name" href={`#/p/${c.id}`}>كفر {c.name}</a>
+                <div className="cg-price">{money(c.price)}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <FacetsAside f={f} open={open} setOpen={setOpen}
+        groups={[
+          {
+            title: 'التوفر', active: f.inStock || f.outStock,
+            onReset: () => setF((p) => ({ ...p, inStock: false, outStock: false })),
+            body: (
+              <>
+                <Check label="متوفر" count={inStock} on={f.inStock} onToggle={() => setF((p) => ({ ...p, inStock: !p.inStock }))} />
+                <Check label="خلص" count={outStock} on={f.outStock} onToggle={() => setF((p) => ({ ...p, outStock: !p.outStock }))} />
+              </>
+            ),
+          },
+          {
+            title: 'السعر', active: f.from !== '' || f.to !== '',
+            onReset: () => setF((p) => ({ ...p, from: '', to: '' })),
+            body: <PriceRange cur={store.currency} from={f.from} to={f.to} setFrom={(v) => setF((p) => ({ ...p, from: v }))} setTo={(v) => setF((p) => ({ ...p, to: v }))} />,
+          },
+          {
+            title: 'اللون', active: f.picks.length > 0,
+            onReset: () => setF((p) => ({ ...p, picks: [] })),
+            body: (
+              <>
+                {s.colors.map((c) => (
+                  <Check
+                    key={c.id} label={c.name} on={f.picks.includes(c.id)}
+                    onToggle={() => setF((p) => ({ ...p, picks: p.picks.includes(c.id) ? p.picks.filter((x) => x !== c.id) : [...p.picks, c.id] }))}
+                  />
+                ))}
+              </>
+            ),
+          },
+        ]}
+      />
     </main>
   )
 }
@@ -202,7 +221,9 @@ export function PatchesPage() {
             className={`cat-tile ${cat === c.id ? 'on' : ''}`}
             onClick={() => setCat(cat === c.id ? '' : c.id)}
           >
-            <span className="cat-art"><CatSketch id={c.id} /></span>
+            <span className="cat-art">
+              {SKETCH[c.id] ? <img src={SKETCH[c.id]} alt="" loading="lazy" /> : null}
+            </span>
             <span className="cat-label">{c.name}</span>
           </button>
         ))}

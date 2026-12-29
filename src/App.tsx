@@ -1,5 +1,6 @@
 import { useRoute } from './lib/router'
 import { Nav } from './components/Nav'
+import { NavHome } from './components/NavHome'
 import { Home } from './pages/Home'
 import { ArtDefs } from './components/PatchArt'
 import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
@@ -14,19 +15,39 @@ import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage 
 function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-brand">
-        <span className="logo">غلاف<span className="logo-dot">.</span></span>
-        <p className="muted small">كفرات وباتشات على ذوقك — غزة.</p>
+      <div className="footer-cols">
+        <div className="footer-col">
+          <h4>تسوّق</h4>
+          <a href="#/cases">الكفرات</a>
+          <a href="#/patches">الباتشات</a>
+          <a href="#/models">شو موبايلك؟</a>
+        </div>
+        <div className="footer-col">
+          <h4>مساعدة</h4>
+          <a href="#/pages/shipping-delivery">التوصيل</a>
+          <a href="#/pages/returns-refunds">الاستبدال والإرجاع</a>
+          <a href="#/pages/faqs">أسئلة متكررة</a>
+          <a href="#/pages/contact-us">تواصل معنا</a>
+        </div>
+        <div className="footer-col">
+          <h4>عن غلاف</h4>
+          <a href="#/pages/about-us-1">من نحن</a>
+          <a href="#/policies/privacy-policy">سياسة الخصوصية</a>
+          <a href="#/policies/terms-of-service">شروط الخدمة</a>
+        </div>
+        <div className="footer-col footer-news">
+          <h4>خليك على تواصل</h4>
+          <p>كفرات وباتشات على ذوقك — غزة.</p>
+          <form className="footer-form" onSubmit={(e) => e.preventDefault()}>
+            <input placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" />
+            <button type="submit">اشترك</button>
+          </form>
+        </div>
       </div>
-      <nav className="footer-links">
-        <a href="#/cases">الكفرات</a>
-        <a href="#/patches">الباتشات</a>
-        <a href="#/pages/shipping">التوصيل</a>
-        <a href="#/pages/returns">الاستبدال</a>
-        <a href="#/pages/faq">أسئلة</a>
-        <a href="#/pages/contact">تواصل</a>
-      </nav>
-      <p className="muted small footer-note">دفع عند الاستلام · توصيل لكل مناطق غزة</p>
+      <div className="footer-base">
+        <span>غلاف.</span>
+        <span>دفع عند الاستلام · توصيل لكل مناطق غزة</span>
+      </div>
     </footer>
   )
 }
@@ -64,11 +85,12 @@ export default function App() {
   }
 
   const bare = first === 'board'
+  const homeShell = segments.length === 0 || first === 'models' || first === 'stage'
 
   return (
     <>
       <ArtDefs />
-      {!bare && <Nav />}
+      {!bare && (homeShell ? <NavHome onMenu={() => { location.hash = '#/pages/about-us-1' }} /> : <Nav />)}
       {view}
       {!bare && <Footer />}
     </>
