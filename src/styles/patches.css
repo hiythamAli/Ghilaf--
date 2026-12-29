@@ -171,3 +171,5 @@ body[data-route="patches"] .nav { display: none; }
 .sh-step { background: #fff; border: 1px solid rgba(0,0,0,.16); color: #14110F; height: 54px; border-radius: 12px; display: flex; align-items: center; margin-top: 14px; }
 .sh-step button { background: transparent; border: 0; color: #14110F; width: 64px; height: 100%; font-size: 22px; }
 .sh-step span { flex: 1; text-align: center; color: #14110F; font-size: 17px; }
+/* نص تعليمي مقروء فوق البورد */
+.ps-sub { text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
