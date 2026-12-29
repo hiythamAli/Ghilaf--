@@ -303,6 +303,7 @@ export const DICT: Record<string,string> = {
   "سلحفاة": "Turtle",
   "سلسلة": "Chain",
   "سمكة": "Fish",
+  "سمكة استوائية": "Tropical fish",
   "سياسة الاسترجاع": "Returns policy",
   "سياسة التوصيل": "Delivery policy",
   "سياسة الخصوصية": "Privacy policy",
