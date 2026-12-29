@@ -18,6 +18,13 @@ function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
   return <PatchSVG art={p.art} />
 }
 
+function countAr(n: number) {
+  if (n === 1) return 'منتج واحد بالسلة'
+  if (n === 2) return 'منتجان بالسلة'
+  if (n >= 3 && n <= 10) return `${n} منتجات بالسلة`
+  return `${n} منتج بالسلة`
+}
+
 export function CartPage() {
   const s = useStore()
   const total = cartTotal(s)
@@ -26,7 +33,7 @@ export function CartPage() {
     <main className="page">
       <header className="page-head">
         <p className="eyebrow">السلة</p>
-        <h1>{s.cart.length ? `${s.cart.length} عنصر بالسلة` : 'السلة فاضية'}</h1>
+        <h1>{s.cart.length ? countAr(s.cart.length) : 'السلة فاضية'}</h1>
       </header>
 
       {s.cart.length === 0 ? (
@@ -65,8 +72,8 @@ export function CartPage() {
 
           <aside className="cart-summary">
             <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
-            <div className="sum-row muted"><span>التوصيل</span><span>{free ? 'مجاني' : 'من ١٠ ₪'}</span></div>
-            <div className="sum-row total"><span>الإجمالي</span><span>{money(total)}</span></div>
+            <div className="sum-row muted"><span>التوصيل</span><span>{free ? 'مجاني' : 'من ١٠ ₪ حسب المنطقة'}</span></div>
+            <div className="sum-row total"><span>{free ? 'الإجمالي' : 'الإجمالي قبل التوصيل'}</span><span>{money(total)}</span></div>
             <button className="btn primary wide" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
             <p className="muted small">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
           </aside>
