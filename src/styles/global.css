@@ -21,6 +21,7 @@
   font-family: 'ShekelFix';
   src: local('DejaVu Sans'), local('Arial'), local('Helvetica'), local('Noto Sans'), local('Segoe UI Symbol');
   unicode-range: U+20AA;
+  size-adjust: 112%;
   font-display: swap;
 }
 

@@ -1,0 +1,37 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:393,height:780,isMobile:true,hasTouch:true,deviceScaleFactor:2.75})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const cdp=await p.createCDPSession()
+const touch=(t,pts)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:pts})
+const jitter=async(x,y)=>{ await touch('touchStart',[{x,y,id:1,radiusX:9,radiusY:9,force:1}]); await wait(70); await touch('touchEnd',[]); await wait(600) }
+const drag=async(x1,y1,x2,y2,steps=20)=>{ await touch('touchStart',[{x:x1,y:y1,id:1,radiusX:9,radiusY:9,force:1}]); for(let i=1;i<=steps;i++){ await wait(18); await touch('touchMove',[{x:x1+(x2-x1)*i/steps,y:y1+(y2-y1)*i/steps,id:1,radiusX:9,radiusY:9,force:1}]) } await wait(60); await touch('touchEnd',[]); await wait(600) }
+const R=async sel=>await p.evaluate(x=>{const e=document.querySelector(x); if(!e) return null; const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2}},sel)
+const clip=async(sel,name)=>{ const r=await p.evaluate(s=>{const e=document.querySelector(s); if(!e) return null; const b=e.getBoundingClientRect(); return {x:b.x,y:b.y,width:b.width,height:b.height}},sel); if(!r) return false; await p.screenshot({path:`/tmp/k6/${name}.png`, clip:r}); return true }
+await p.goto(`https://hiythamali.github.io/Ghilaf--/?v=${Date.now()}#/build`,{waitUntil:'networkidle2',timeout:60000}); await wait(1200)
+await p.evaluate(()=>{localStorage.clear();sessionStorage.clear()}); await p.reload({waitUntil:'networkidle2'}); await wait(2000)
+await p.screenshot({path:'/tmp/k6/s1-empty.png'})
+const pill=await R('.bld2-addbtn'); await jitter(pill.cx,pill.cy); await wait(900)
+await p.screenshot({path:'/tmp/k6/s2-board.png'})
+const dice=await p.evaluate(()=>{const re=new RegExp('/st20[-._]'); const e=[...document.querySelectorAll('.board-sticker')].find(el=>re.test(el.querySelector('img')?.src||'')); if(!e) return null; const r=e.getBoundingClientRect(); return {cx:r.x+r.width/2,cy:r.y+r.height/2}})
+if(dice){ await jitter(dice.cx,dice.cy); await wait(800) }
+await p.screenshot({path:'/tmp/k6/s3-sheet.png'})
+const info=await p.evaluate(()=>({name:document.querySelector('.pd-head')?.innerText.replace(/\n/g,' '), price:document.querySelector('.pd-head b')?.textContent}))
+const ad=await R('.pd-add'); if(ad) await jitter(ad.cx,ad.cy); await wait(500)
+const px=await R('.pd-x'); if(px) await jitter(px.cx,px.cy); await wait(400)
+const dn=await R('.board-done'); if(dn) await jitter(dn.cx,dn.cy); await wait(1200)
+const stk=await R('.bld2-stack-top'); const cs=await R('.bld2-case')
+if(stk&&cs) await drag(stk.cx,stk.cy, cs.x+cs.w*0.45, cs.y+cs.h*0.62)
+await p.screenshot({path:'/tmp/k6/s4-placed.png'})
+const meta=await p.evaluate(()=>document.querySelector('.bld2-meta')?.innerText.replace(/\n/g,' | '))
+const bag=await p.evaluate(()=>{const e=[...document.querySelectorAll('.bld2-round')].pop(); const r=e.getBoundingClientRect(); return {cx:r.x+r.width/2,cy:r.y+r.height/2}})
+await jitter(bag.cx,bag.cy); await wait(900)
+const vb=await R('.bld2-bagged-view'); if(vb){ await jitter(vb.cx,vb.cy); await wait(1400) }
+await p.screenshot({path:'/tmp/k6/s5-cart.png'})
+await clip('.cart-line','s6-cartline')
+await clip('.cart-line-side .price','s7-price')
+const cartText=await p.evaluate(()=>document.querySelector('.cart-lines')?.innerText.replace(/\n+/g,' | '))
+console.log(JSON.stringify({info,meta,cartText},null,1))
+await b.close()
