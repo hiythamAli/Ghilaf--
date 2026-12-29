@@ -64,11 +64,11 @@ export function BuildPage() {
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && el.closest('.bld2-tray')) swipe.current = { x: e.clientX, y: e.clientY }
+      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-stage') && !el.closest('.bld2-addcase')) swipe.current = { x: e.clientX, y: e.clientY }
     }
     const up = (e: PointerEvent) => {
       const st = swipe.current; swipe.current = null
-      if (!st || drag.current) return
+      if (!st) return
       const dx = e.clientX - st.x, dy = e.clientY - st.y
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
       const i = s.colors.findIndex((c) => c.id === colorId)

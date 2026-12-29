@@ -1,0 +1,15 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const cdp=await p.createCDPSession()
+await p.goto(`https://hiythamali.github.io/Ghilaf--/?v=${Date.now()}#/build`,{waitUntil:'networkidle2',timeout:60000}); await wait(2500)
+const src0=await p.evaluate(()=>document.querySelector('.bld2-case')?.getAttribute('src'))
+const send=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts})
+await send('touchStart',[{x:280,y:300,id:1}])
+for(let i=1;i<=10;i++){ await wait(20); await send('touchMove',[{x:280-i*20,y:300,id:1}]) }
+await send('touchEnd',[])
+await wait(900)
+const src1=await p.evaluate(()=>document.querySelector('.bld2-case')?.getAttribute('src'))
+console.log('fresh swipe changed:', src0!==src1, (src1||'').split('/').pop())
+await b.close()
