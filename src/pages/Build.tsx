@@ -175,7 +175,7 @@ export function BuildPage() {
   const modelName = s.models.find((m) => m.id === s.modelId)?.name || fallbackModel?.name || ''
 
   return (
-    <main className={`bld2${landing ? ' landing' : ''}`} style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>
+    <main className={`bld2${landing ? ' landing' : ''}`} style={{ '--tint': tint, '--accent': accent } as React.CSSProperties} onPointerMove={ghostMove} onPointerUp={ghostUp} onPointerCancel={ghostUp}>
       {landing && landFade ? <div className="picker-fade on landing-out" style={{ '--fade': landFade } as React.CSSProperties} aria-hidden /> : null}
       <section className="bld2-tray"
         onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }}
