@@ -325,3 +325,12 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-trayover { display: flex; flex-direction: column; }
 .bld2-world { width: 1000px; height: 800px; }
 .bld2-pin { width: 86px; }
+
+/* لمس حقيقي على أندرويد: بدون touch-action:none المتصفح بيلغي السحب (pointercancel) */
+.bld2-layer, .bld2-stage, .bld2-it, .bld2-stack, .bld2-stack-top { touch-action: none; }
+.bld2-it { -webkit-user-select: none; user-select: none; }
+
+/* شيت التفاصيل على شاشات أندرويد القصيرة (شريط العنوان بيقص 100vh) */
+.sh { height: 100dvh; }
+.sh-card { max-height: 66dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.sh-hero { flex: 1 1 auto; min-height: 180px; }

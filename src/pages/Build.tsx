@@ -101,10 +101,16 @@ export function BuildPage() {
   const [order, setOrder] = useState<string[]>(getPicked)
   const putOrder = (next: string[]) => { setOrder(next); setPicked(next) }
   const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
+  const srcOfId = (id: string) => {
+    const p = s.patches.find((x) => x.id === id)
+    if (p && p.art.kind === 'img') return (p.art as { kind: 'img'; src: string }).src
+    const m = /^p-(\d+)$/.exec(id)
+    if (m) { const i = Number(m[1]) - 1; if (i >= 0 && i < STICKERS.length) return STICKERS[i] }
+    return ''
+  }
   const pickedSrcs = order
-    .map((id) => s.patches.find((p) => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => !!p && p.art.kind === 'img')
-    .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
+    .map((id) => ({ id, src: srcOfId(id) }))
+    .filter((p) => !!p.src)
   const available = pickedSrcs
   const pickedCount = pickedSrcs.reduce<Record<string, number>>((m, p) => { m[p.src] = (m[p.src] || 0) + 1; return m }, {})
   const stacks = Object.keys(pickedCount)
@@ -375,7 +381,7 @@ export function BuildPage() {
               }}>×</button>
             </span>
           ))}
-          <button className="bld2-stack-add" onClick={() => setTray(true)} aria-label={t('أضف باتشات', lang)}>+</button>
+          <button className="bld2-stack-add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('أضف باتشات', lang)}>+</button>
         </div>
 
         <div className="bld2-addwrap">
@@ -384,7 +390,7 @@ export function BuildPage() {
               <img key={n} src={src} alt="" className="bld2-peek-i" style={{ transform: `rotate(${[-9, 2, 11][n] || 0}deg)`, left: `${[4, 34, 66][n] || 0}%` }} />
             ))}
           </div>
-          <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
+          <button className="bld2-addbtn" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }}>{t('أضف باتشات', lang)}</button>
         </div>
 
         <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>

@@ -1,62 +1,48 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { getPicked, setPicked } from '../lib/picked'
 import { useStore } from '../lib/store'
+import { CATS } from '../data/stickers'
 
-// بورد الباتشات: لوحة كبيرة تتسحب، ستيكرات مبعثرة، الضغط على باتش يبيّن سعره ويضيفه.
-// نفس بنية الأصل: خلفية بلون الكفر، عنوان كبير، شريط تصنيف تحت، وشريط أسود فيه الإجمالي و"تم".
+// لوحة الباتشات: خلفية داكنة منقّطة، ستيكرات مبعثرة كثيفة، عنوان كبير،
+// أزرار دائرية فوق (بحث/ثيم/سكّر)، شريط تصنيف، وشريط سفلي فيه سعر الكفر و"تم".
+// الضغط على باتش يفتح شيت تفاصيل كامل (صورة كبيرة، سهمين، نقاط، اسم، سعر، وصف، إضافة، شريط صور).
 
-const CATS = [
-  { id: 'all', name: 'الكل' },
-  { id: 'palestine', name: 'فلسطين' },
-  { id: 'arabic', name: 'عربي' },
-  { id: 'coffee', name: 'قهوة' },
-  { id: 'sport', name: 'رياضة' },
-  { id: 'gym', name: 'جيم' },
-  { id: 'life', name: 'حياة' },
-]
+const COLS = 6
+const CW = 152
+const CH = 142
 
-// توزيع ثابت للستيكرات على اللوحة (بدون عشوائية كل مرة)
-const SPOTS = [
-  { x: 150, y: 520, s: 110, r: -11 },
-  { x: 1420, y: 560, s: 104, r: 8 },
-  { x: 240, y: 700, s: 124, r: 9 },
-  { x: 470, y: 660, s: 132, r: -6 },
-  { x: 700, y: 740, s: 116, r: 5 },
-  { x: 930, y: 670, s: 140, r: -8 },
-  { x: 1160, y: 730, s: 112, r: 7 },
-  { x: 1360, y: 820, s: 120, r: -5 },
-  { x: 300, y: 880, s: 128, r: 6 },
-  { x: 540, y: 900, s: 110, r: -9 },
-  { x: 780, y: 860, s: 134, r: 8 },
-  { x: 1020, y: 920, s: 118, r: -6 },
-  { x: 1260, y: 880, s: 126, r: 10 },
-  { x: 160, y: 980, s: 100, r: -7 },
-  { x: 400, y: 1060, s: 122, r: 7 },
-  { x: 650, y: 1080, s: 136, r: -5 },
-  { x: 900, y: 1040, s: 114, r: 9 },
-  { x: 1140, y: 1100, s: 128, r: -8 },
-  { x: 1340, y: 1020, s: 104, r: 6 },
-  { x: 280, y: 1240, s: 118, r: -6 },
-  { x: 520, y: 1260, s: 130, r: 8 },
-  { x: 760, y: 1220, s: 112, r: -4 },
-  { x: 1000, y: 1280, s: 124, r: 7 },
-  { x: 1240, y: 1240, s: 116, r: -9 },
-  { x: 1400, y: 1360, s: 108, r: 5 },
-  { x: 220, y: 1400, s: 104, r: -3 },
-]
+const rnd = (i: number, k: number) => {
+  const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453
+  return x - Math.floor(x)
+}
+
+const spot = (i: number) => {
+  const col = i % COLS
+  const row = Math.floor(i / COLS)
+  return {
+    x: 34 + col * CW + rnd(i, 1) * 34 - 17,
+    y: 96 + row * CH + rnd(i, 2) * 34 - 17,
+    s: 92 + rnd(i, 3) * 34,
+    r: rnd(i, 4) * 26 - 13,
+  }
+}
 
 export function BoardPage() {
   const [lang] = useLang()
   const s = useStore()
-  const [cat, setCat] = useState('all')
-  const [catOpen, setCatOpen] = useState(false)
   const [picked, setPickedState] = useState<string[]>(getPicked)
-  const [sel, setSel] = useState<string | null>(null)
-  const [pan, setPan] = useState(() => ({ x: (window.innerWidth - 1600) / 2, y: (window.innerHeight - 1500) / 2 }))
-  const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.62 : 1))
+  const [cat, setCat] = useState('all')
+  const [coll, setColl] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const [light, setLight] = useState(false)
+  const [range, setRange] = useState<[number, number]>([0, 60])
+  const [open, setOpen] = useState<string | null>(null)
+  const [pan, setPan] = useState(() => ({ x: -18, y: -8 }))
+  const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.82 : 1))
   const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null)
   const pts = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ d: number; z: number } | null>(null)
@@ -65,24 +51,30 @@ export function BoardPage() {
     try { return sessionStorage.getItem('ghilaf.color') || '' } catch { return '' }
   }, [])
   const color = s.colors.find((c) => c.id === colorId) || s.colors[0]
-  const tint = color?.panel || '#EBCFD2'
+  const casePrice = color?.price || 0
+
+  const counts = useMemo(() => {
+    const m: Record<string, number> = { all: s.patches.length }
+    s.patches.forEach((p) => { m[p.category] = (m[p.category] || 0) + 1 })
+    return m
+  }, [s.patches])
 
   const shown = useMemo(
-    () => s.patches.filter((p) => cat === 'all' || p.category === cat),
-    [s.patches, cat],
+    () => s.patches.filter((p) =>
+      (cat === 'all' || p.category === cat) &&
+      p.price >= range[0] && p.price <= range[1] &&
+      (!q || p.name.includes(q) || p.name.toLowerCase().includes(q.toLowerCase())),
+    ),
+    [s.patches, cat, range, q],
   )
 
   const patchSum = picked.reduce((n, id) => n + (s.patches.find((p) => p.id === id)?.price || 0), 0)
-  const total = (color?.price || 0) + patchSum
+  const total = casePrice + patchSum
 
-  useEffect(() => { setPicked(picked) }, [picked])
-
-  const toggle = (id: string) => {
-    setPickedState((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
-  }
+  const save = (next: string[]) => { setPickedState(next); setPicked(next) }
+  const toggle = (id: string) => save(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
 
   const onDown = (e: React.PointerEvent) => {
-    ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pts.current.size === 2) {
       const [a, b] = [...pts.current.values()]
@@ -97,46 +89,39 @@ export function BoardPage() {
     if (pinch.current && pts.current.size >= 2) {
       const [a, b] = [...pts.current.values()]
       const d = Math.hypot(a.x - b.x, a.y - b.y)
-      const z = Math.min(1.8, Math.max(0.45, (pinch.current.z * d) / (pinch.current.d || d)))
-      setZoom(z)
+      setZoom(Math.min(1.9, Math.max(0.5, (pinch.current.z * d) / (pinch.current.d || d))))
       return
     }
     const d = drag.current
     if (!d) return
-    const dx = e.clientX - d.x
-    const dy = e.clientY - d.y
-    if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true
-    setPan({ x: d.px + dx, y: d.py + dy })
+    const dx = e.clientX - d.x, dy = e.clientY - d.y
+    if (Math.abs(dx) + Math.abs(dy) > 8) d.moved = true
+    if (d.moved) setPan({ x: d.px + dx, y: d.py + dy })
   }
   const onUp = (e: React.PointerEvent) => {
     pts.current.delete(e.pointerId)
     if (pts.current.size < 2) pinch.current = null
-    if (drag.current) drag.current = null
+    const d = drag.current
+    drag.current = null
+    return d
   }
 
+  const patch = open ? s.patches.find((p) => p.id === open) : null
+  const patchIdx = patch ? shown.findIndex((p) => p.id === patch.id) : -1
+  const step = (dir: number) => {
+    if (patchIdx < 0 || !shown.length) return
+    const next = shown[(patchIdx + dir + shown.length) % shown.length]
+    if (next) setOpen(next.id)
+  }
+  const pickedCount = patch ? picked.filter((x) => x === patch.id).length : 0
+  const desc = lang === 'ar'
+    ? 'باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون أثر.'
+    : 'Velvet die-cut patch with a white edge so it reads on any case colour. The back sticks firmly to the case fabric and peels off clean.'
+
   return (
-    <section className="board" style={{ background: tint }}>
-      <div className="board-top">
-        <button className="board-circle" onClick={() => (location.hash = '#/search')} aria-label={t('بحث', lang)}>
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" />
-          </svg>
-        </button>
-        <button
-          className="board-circle"
-          onClick={() => setPickedState([])}
-          aria-label={t('شيل الكل', lang)}
-          title={t('شيل الكل', lang)}
-        >
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13" />
-          </svg>
-        </button>
-        <button className="board-circle x" onClick={() => (location.hash = '#/stage')} aria-label={t('سكّر', lang)}>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+    <section className={`board${light ? ' light' : ''}`}>
+      <div className="board-title" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+        {t('الباتشات', lang)}
       </div>
 
       <div
@@ -145,25 +130,18 @@ export function BoardPage() {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        onWheel={(e) => setZoom((z) => Math.min(1.5, Math.max(0.62, z - e.deltaY * 0.0012)))}
       >
-        <div
-          className="board-world"
-          style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
-        >
+        <div className="board-world" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
           {shown.map((p, i) => {
-            const raw = SPOTS[i % SPOTS.length]
-            const sp = { ...raw, x: 800 + (raw.x - 800) * 1.3, y: 800 + (raw.y - 800) * 1.3 }
+            const sp = spot(i)
             const on = picked.includes(p.id)
             return (
               <button
                 key={p.id}
-                className={`board-sticker${on ? ' on' : ''}${sel === p.id ? ' sel' : ''}`}
+                className={`board-sticker${on ? ' on' : ''}`}
                 style={{ left: sp.x, top: sp.y, width: sp.s, height: sp.s, rotate: `${sp.r}deg` }}
-                onClick={() => {
-                  if (drag.current?.moved) return
-                  setSel(p.id)
-                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                onPointerUp={(e) => { e.stopPropagation(); if (!drag.current?.moved) setOpen(p.id) }}
                 aria-label={p.name}
               >
                 <PatchSVG art={p.art} className="board-sticker-art" />
@@ -174,60 +152,133 @@ export function BoardPage() {
         </div>
       </div>
 
-      <header className="board-head">
-        <h1>{t('الباتشات', lang)}</h1>
-        <p>{t('اسحب اللوحة تتفرّج، واضغط على أي باتش يبيّن سعره.', lang)}</p>
-      </header>
+      <div className="board-top">
+        <button className="board-circle" onClick={() => setSearchOpen((v) => !v)} aria-label={t('بحث', lang)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" />
+          </svg>
+        </button>
+        <button className="board-circle" onClick={() => setLight((v) => !v)} aria-label={t('الثيم', lang)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <circle cx="12" cy="12" r="4.2" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
+          </svg>
+        </button>
+        <button className="board-circle x" onClick={() => (location.hash = '#/build')} aria-label={t('سكّر', lang)}>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
 
-      {sel && (() => {
-        const p = s.patches.find((x) => x.id === sel)
-        if (!p) return null
-        const on = picked.includes(p.id)
-        return (
-          <div className="board-card">
-            <span className="board-card-art"><PatchSVG art={p.art} /></span>
-            <div className="board-card-body">
-              <strong>{p.name}</strong>
-              <span className="board-card-price">{money(p.price)}</span>
-            </div>
-            <button className="btn" onClick={() => toggle(p.id)}>
-              {on ? t('شيله', lang) : t('أضفه', lang)}
-            </button>
-            <button className="board-card-x" onClick={() => setSel(null)} aria-label={t('سكّر', lang)}>✕</button>
-          </div>
-        )
-      })()}
+      {searchOpen && (
+        <div className="board-search">
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={t('دور على باتش', lang)}
+            aria-label={t('بحث', lang)}
+          />
+          <button onClick={() => { setQ(''); setSearchOpen(false) }} aria-label={t('سكّر', lang)}>×</button>
+        </div>
+      )}
 
       <div className="board-foot">
-        <button className="board-filter" onClick={() => setCatOpen((v) => !v)}>
+        <button className="board-filter" onClick={() => setColl(true)}>
           <span className="board-filter-dot" />
-          {CATS.find((c) => c.id === cat)?.name}
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <span>{cat === 'all' ? t('الكل', lang) : t(CATS.find((c) => c.id === cat)?.name || '', lang)}</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
             <path d="M4 7h16M4 12h16M4 17h16" />
           </svg>
         </button>
-        {catOpen && (
-          <div className="board-cats">
-            {CATS.map((c) => (
-              <button
-                key={c.id}
-                className={c.id === cat ? 'on' : ''}
-                onClick={() => { setCat(c.id); setCatOpen(false) }}
-              >{c.name}</button>
-            ))}
-          </div>
-        )}
         <div className="board-bar">
           <span className="board-bar-total">
-            {t('الكفر فقط', lang)}, {money(total)}
+            {picked.length
+              ? (lang === 'ar' ? `كفر + ${picked.length} باتش، ${money(total)}` : `Case + ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(total)}`)
+              : (lang === 'ar' ? `كفر فقط، ${money(casePrice)}` : `Case only, ${money(casePrice)}`)}
           </span>
           <button className="board-done" onClick={() => (location.hash = '#/build')}>
-            {picked.length
-              ? (lang === 'ar' ? `أضف ${picked.length} ${picked.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}`)
-              : t('اختار باتش', lang)}
+            {t('تم', lang)}
           </button>
         </div>
       </div>
+
+      {coll && (
+        <div className="coll" onClick={() => setColl(false)}>
+          <div className="coll-card" onClick={(e) => e.stopPropagation()}>
+            <div className="coll-head">
+              <b>{t('المجموعة', lang)}</b>
+              <button onClick={() => setColl(false)} aria-label={t('سكّر', lang)}>×</button>
+            </div>
+            <div className="coll-grid">
+              <button className={cat === 'all' ? 'on' : ''} onClick={() => { setCat('all'); setColl(false) }}>
+                <i /><span>{t('الكل', lang)}</span><b>{counts.all || 0}</b>
+              </button>
+              {CATS.map((c) => (
+                <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => { setCat(c.id); setColl(false) }}>
+                  <i /><span>{t(c.name, lang)}</span><b>{counts[c.id] || 0}</b>
+                </button>
+              ))}
+            </div>
+            <div className="coll-price">
+              <input type="range" min={0} max={60} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1]), range[1]])} aria-label={t('أقل سعر', lang)} />
+              <input type="range" min={0} max={60} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
+              <div className="coll-price-l"><span>{money(range[0])}</span><span>{money(range[1])}</span></div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {patch && (
+        <div className="pd" onClick={() => setOpen(null)}>
+          <div className="pd-hero">
+            <button className="pd-nav l" onClick={(e) => { e.stopPropagation(); step(-1) }} aria-label="السابق">‹</button>
+            <PatchSVG art={patch.art} className="pd-big" />
+            <button className="pd-nav r" onClick={(e) => { e.stopPropagation(); step(1) }} aria-label="التالي">›</button>
+            <div className="pd-dots"><i className="on" /><i /></div>
+          </div>
+          <div className="pd-card" onClick={(e) => e.stopPropagation()}>
+            <span className="pd-grab" />
+            <div className="pd-cat">
+              <span className="pd-dot" />
+              {t(CATS.find((c) => c.id === patch.category)?.name || '', lang)}
+              <button className="pd-x" onClick={() => setOpen(null)} aria-label={t('سكّر', lang)}>×</button>
+            </div>
+            <div className="pd-head">
+              <h2>{t(patch.name, lang)}</h2>
+              <b>{money(patch.price)}</b>
+            </div>
+            <p className="pd-desc">{desc}</p>
+            <div className="pd-acc">{t('التفاصيل', lang)}<span>+</span></div>
+            {pickedCount === 0 ? (
+              <button className="pd-add" onClick={() => toggle(patch.id)}>
+                <span>{t('أضف الباتش', lang)}</span>
+                <b>{money(patch.price)}</b>
+              </button>
+            ) : (
+              <div className="pd-step">
+                <button onClick={() => toggle(patch.id)} aria-label="أنقص">−</button>
+                <span>{pickedCount}</span>
+                <button onClick={() => save([...picked, patch.id])} aria-label="زيد">+</button>
+              </div>
+            )}
+            <p className="pd-case">
+              {lang === 'ar' ? `كفرك: كفر فقط، ${money(casePrice)}` : `Your case: case only, ${money(casePrice)}`}
+            </p>
+            <div className="pd-strip">
+              <button className="pd-stripnav" onClick={() => step(-1)} aria-label="السابق">‹</button>
+              <div className="pd-striprow">
+                {shown.slice(0, 24).map((p) => (
+                  <button key={p.id} className={p.id === patch.id ? 'on' : ''} onClick={() => setOpen(p.id)} aria-label={p.name}>
+                    <PatchSVG art={p.art} />
+                  </button>
+                ))}
+              </div>
+              <button className="pd-stripnav" onClick={() => step(1)} aria-label="التالي">›</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
