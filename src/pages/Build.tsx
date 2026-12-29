@@ -39,8 +39,8 @@ export function BuildPage() {
     // توزيع عشوائي ثابت (مش شبكة): كل ستيكر بمكان وحجم وزاوية مختلفة
     const rnd = (n: number) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x) }
     return {
-      x: 30 + rnd(1) * 1340,
-      y: 40 + rnd(2) * 1060,
+      x: 10 + rnd(1) * 900,
+      y: 10 + rnd(2) * 720,
       r: (rnd(3) * 36) - 18,
       s: 0.75 + rnd(4) * 0.6,
     }

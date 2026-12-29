@@ -323,5 +323,5 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack-add { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.22)); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 8px 24px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -6px 14px rgba(255,255,255,.25); color: #14110F; font-size: 26px; }
 
 .bld2-trayover { display: flex; flex-direction: column; }
-.bld2-world { width: 1500px; height: 1200px; }
-.bld2-pin { width: 78px; }
+.bld2-world { width: 1000px; height: 800px; }
+.bld2-pin { width: 86px; }
