@@ -149,7 +149,7 @@ export function CasesPage() {
                   </span>
                 </div>
                 <a className="cg-name" href={`#/p/${c.id}`}>كفر {c.name}</a>
-                <div className="cg-price">{money(c.price)} <s>{money(Math.round(c.price*1.45))}</s></div>
+                <div className="cg-price">{money(c.price)}</div>
               </div>
             </li>
           ))}
@@ -307,102 +307,103 @@ export function ProductPage({ id }: { id: string }) {
   const patch = s.patches.find((p) => p.id === id)
   const [picker, setPicker] = useState(false)
   const [added, setAdded] = useState(false)
-  const [magsafe, setMagsafe] = useState(true)
+  const [magsafe, setMagsafe] = useState(false)
   const model = findModel(s, s.modelId)
 
   if (color) {
-    const quickModels = s.models.filter((m) => m.brand === 'apple').slice(0, 4)
+    const apple = s.models.filter((m) => m.brand === 'apple')
+    const quick = apple.slice(0, 4)
+    const total = color.price + (magsafe ? MAGSAFE_EXTRA : 0)
+    const cta = () => {
+      if (!model) { setPicker(true); return }
+      addLine({
+        kind: 'case', refId: color.id,
+        name: `كفر ${color.name}${model ? ` — ${model.name}` : ''}${magsafe ? ' · MagSafe' : ''}`,
+        price: total, qty: 1,
+        modelId: model?.id, modelName: model?.name, colorHex: color.hex, patchIds: [],
+      })
+      setAdded(true); setTimeout(() => setAdded(false), 1800)
+    }
     return (
-      <main className="product-page">
-        <nav className="crumbs" aria-label="مسار التنقل">
-          <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/f">الكفرات</a><span>/</span><b>كفر {color.name}</b>
-        </nav>
-        <div className="product">
-          <div className="product-media">
-            <div className="product-visual" style={{ background: color.panel }}>
-              <CasePhoto color={color} layout={model?.layout || 'applePro'} patches={s.patches} />
-            </div>
-            <div className="product-thumbs">
-              {s.colors.map((c) => (
-                <a key={c.id} href={`#/p/${c.id}`} className={`thumb ${c.id === color.id ? 'on' : ''}`} style={{ background: c.panel }}>
-                  <CasePhoto color={c} patches={s.patches} showLogo={false} />
-                </a>
-              ))}
-            </div>
+      <main className="pp">
+        <div className="pp-media">
+          <div className="pp-shot">
+            <CasePhoto color={color} layout={model?.layout || 'applePro'} patches={s.patches} />
           </div>
-          <div className="product-copy">
-            <h1>كفر {color.name}</h1>
-            <p className="stars" aria-label="تقييم ٥ من ٥">★★★★★</p>
-            <p className="price big">{money(color.price)}</p>
-            <p className="tax-note">شامل الضريبة. التوصيل بينحسب عند الدفع.</p>
-
-            <div className="opt-block">
-              <p className="opt-label">الموديل</p>
-              <div className="opt-row">
-                {quickModels.map((m) => (
-                  <button
-                    key={m.id}
-                    className={`opt-chip ${model?.id === m.id ? 'on' : ''}`}
-                    onClick={() => selectModel(m.id)}
-                  >{m.name}</button>
-                ))}
-                <button className="opt-chip" onClick={() => setPicker(true)}>كل الموديلات</button>
-              </div>
-            </div>
-
-            <div className="opt-block">
-              <p className="opt-label">اللون: {color.name}</p>
-              <div className="opt-swatches">
-                {s.colors.map((c) => (
-                  <a key={c.id} href={`#/p/${c.id}`} className={`opt-swatch ${c.id === color.id ? 'on' : ''}`} style={{ background: c.hex }} aria-label={c.name} />
-                ))}
-              </div>
-            </div>
-
-            <div className="opt-block">
-              <p className="opt-label">النوع</p>
-              <div className="opt-row">
-                <button className={`opt-chip ${magsafe ? 'on' : ''}`} onClick={() => setMagsafe(true)}>MagSafe</button>
-                <button className={`opt-chip ${!magsafe ? 'on' : ''}`} onClick={() => setMagsafe(false)}>بدون MagSafe</button>
-              </div>
-            </div>
-
-            <button
-              className="btn primary buy-btn"
-              onClick={() => {
-                if (!model) { setPicker(true); return }
-                addLine({
-                  kind: 'case', refId: color.id,
-                  name: `كفر ${color.name}${model ? ` — ${model.name}` : ''}${magsafe ? ' · MagSafe' : ''}`,
-                  price: color.price + (magsafe ? MAGSAFE_EXTRA : 0), qty: 1,
-                  modelId: model?.id, modelName: model?.name, colorHex: color.hex, patchIds: [],
-                })
-                setAdded(true); setTimeout(() => setAdded(false), 1800)
-              }}
-            >{added ? 'انضاف للسلة ✓' : model ? 'أضف للسلة' : 'اختار الموديل أول'}</button>
-            <button className="btn ghost buy-btn" onClick={() => navigate('/')}>ركّب باتشات على الكفر</button>
-
-            <div className="product-desc">
-              <p>
-                كفر غلاف المخملي بيجمع الشكل والحماية: خامة سيليكون مطفي مريحة بالإيد، هيكل بولي كربونات جوّاه
-                بيمتص الصدمات، وحواف مرتفعة ١.٢ مم بتحمي الكاميرا والشاشة.
-              </p>
-              <ul>
-                <li>فتحات كاميرا وأزرار مضبوطة على كل موديل، مش مقاس عام.</li>
-                <li>ملمس مطفي ما بيلمّع ولا بيترك بصمات.</li>
-                <li>بيشتغل مع الشاحن اللاسلكي، ونسخة MagSafe بتمسك أقوى.</li>
-                <li>بتقدر تركّب عليه باتشات مطرزة وتغيّرها وقت ما بدك.</li>
-              </ul>
-            </div>
-
-            <dl className="specs">
-              <div><dt>الخامة</dt><dd>سيليكون مخملي + بولي كربونات</dd></div>
-              <div><dt>الحماية</dt><dd>حواف مرتفعة ١.٢ مم</dd></div>
-              <div><dt>التوصيل</dt><dd>١–٢ يوم لكل مناطق غزة</dd></div>
-              <div><dt>الدفع</dt><dd>عند الاستلام</dd></div>
-            </dl>
+          <button className="pp-zoom" aria-label="تكبير">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+          </button>
+          <div className="pp-arrows">
+            <button aria-label="السابق">←</button><span>|</span><button aria-label="التالي">→</button>
           </div>
         </div>
+
+        <div className="pp-body">
+          <nav className="pp-crumbs">
+            <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/f">الكفرات</a><span>/</span>
+          </nav>
+
+          <h1 className="pp-title">كفر {color.name}</h1>
+          <div className="pp-price">{money(total)}</div>
+          <p className="pp-tax">شامل الضريبة. <a href="#/shipping">التوصيل</a> بينحسب عند الدفع.</p>
+
+          <fieldset className="pp-field pp-field-model">
+            <legend>الموديل</legend>
+            <div className="pp-chips">
+              {quick.map((m) => (
+                <button key={m.id} className={`pp-chip ${model?.id === m.id ? 'on' : ''}`} onClick={() => selectModel(m.id)}>{m.name}</button>
+              ))}
+              <button className="pp-chip" onClick={() => setPicker(true)}>كل الموديلات</button>
+            </div>
+          </fieldset>
+
+          <fieldset className="pp-field">
+            <legend>اللون: {color.name}</legend>
+            <div className="pp-swatches">
+              {s.colors.map((c) => (
+                <a key={c.id} href={`#/p/${c.id}`} className={`pp-swatch ${c.id === color.id ? 'on' : ''}`} style={{ background: c.hex }} aria-label={c.name} />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="pp-field">
+            <legend>النوع</legend>
+            <div className="pp-chips">
+              <button className={`pp-chip ${magsafe ? 'on' : ''}`} onClick={() => setMagsafe(true)}>MagSafe</button>
+              <button className={`pp-chip ${!magsafe ? 'on' : ''}`} onClick={() => setMagsafe(false)}>بدون MagSafe</button>
+            </div>
+          </fieldset>
+
+          <button className={`pp-submit ${model ? 'ready' : ''}`} onClick={cta}>
+            {added ? 'انضاف للسلة ✓' : model ? 'أضف للسلة' : 'اختار الموديل أول'}
+          </button>
+
+          <div className="pp-desc">
+            <p>
+              كفر غلاف المخملي بيجمع الشكل والحماية: خامة قماش مخملي مبطّنة، هيكل بولي كربونات جوّاه بيمتص
+              الصدمات، وحواف مرتفعة ١.٢ مم بتحمي الكاميرا والشاشة.
+            </p>
+            <ul>
+              <li>فتحات كاميرا وأزرار مضبوطة على كل موديل، مش مقاس عام.</li>
+              <li>قماش مخملي ما بيلمّع ولا بيترك بصمات.</li>
+              <li>بيشتغل مع الشاحن اللاسلكي، ونسخة MagSafe بتمسك أقوى.</li>
+              <li>بتقدر تركّب عليه باتشات وتغيّرها وقت ما بدك.</li>
+            </ul>
+          </div>
+
+          <div className="pp-acc">
+            <details><summary>كيف بيشتغل؟</summary><p>اختار الموديل واللون، وبعدها بتقدر تضيف باتشات على الكفر من صفحة التركيب.</p></details>
+            <details><summary>التوصيل والدفع</summary><p>توصيل ١–٢ يوم لكل مناطق غزة، والدفع كاش عند الاستلام.</p></details>
+          </div>
+        </div>
+
+        <div className="pp-bar">
+          <span className="pp-bar-price">{money(total)}</span>
+          <button className={`pp-bar-cta ${model ? 'ready' : ''}`} onClick={cta}>
+            {added ? 'انضاف ✓' : model ? 'أضف للسلة' : 'اختار الموديل أول'}
+          </button>
+        </div>
+
         <ModelPicker open={picker} onClose={() => setPicker(false)} />
       </main>
     )
