@@ -2,7 +2,7 @@
 import type { Patch } from './catalog'
 
 const FILES = import.meta.glob('../assets/stickers/*.webp', { eager: true, import: 'default' }) as Record<string, string>
-const num = (p: string) => Number(p.match(/st(\d+)\./)?.[1] || 0)
+const num = (p: string) => Number(p.match(/st(\d+)[-._]/)?.[1] || 0)
 
 export const STICKERS: string[] = Object.keys(FILES)
   .sort((a, b) => num(a) - num(b))

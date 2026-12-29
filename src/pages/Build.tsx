@@ -147,7 +147,7 @@ export function BuildPage() {
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const placedCount = items.length
-  const total = caseTotal + placedCount * PATCH_PRICE
+  const total = (findColor(s, colorId)?.price || 0) + placedCount * PATCH_PRICE
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
@@ -189,6 +189,8 @@ export function BuildPage() {
     const now = Date.now()
     if (now - lastTick.current > 90) { lastTick.current = now; tickSound(d.mode === 'rot' ? 1 : 0) }
     if (d.mode === 'move') {
+      const cb = caseBox()
+      if (cb && e.clientX < cb.camR && e.clientY < cb.camB) return
       const x = ((e.clientX - d.dx - box.left) / box.width) * 100
       const y = ((e.clientY - d.dy - box.top) / box.height) * 100
       setItems((v) => v.map((i) => (i.id === d.id ? { ...i, x: Math.max(4, Math.min(96, x)), y: Math.max(4, Math.min(96, y)) } : i)))
@@ -247,18 +249,36 @@ export function BuildPage() {
   const addToBag = () => {
     if (!color) return
     bagSound()
-    addLine({
-      kind: 'case',
-      refId: color.id,
-      name: lang === 'ar' ? `كفر ${color.name}${placedCount ? ` + ${placedCount} باتش` : ''}` : `${t(color.name, lang)} case${placedCount ? ` + ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}` : ''}`,
-      price: total,
-      qty: 1,
-      modelId: s.modelId || fallbackModel?.id,
-      modelName: modelName,
-      colorHex: color.hex,
-      patchNames: pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
-      patchSrcs: pickedSrcs.map((p) => p.src),
+    // كل كفر بسطر مستقل بالسلة، والباتشات بسطر لحالها
+    caseList.forEach((cid, i) => {
+      const c = findColor(s, cid) || color
+      addLine({
+        kind: 'case',
+        refId: c.id,
+        name: lang === 'ar' ? `كفر ${c.name}` : `${t(c.name, lang)} case`,
+        price: c.price,
+        qty: 1,
+        modelId: s.modelId || fallbackModel?.id,
+        modelName: modelName,
+        colorHex: c.hex,
+        patchNames: i === 0 ? pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }) : [],
+        patchSrcs: i === 0 ? pickedSrcs.map((p) => p.src) : [],
+      })
     })
+    if (placedCount > 0) {
+      addLine({
+        kind: 'case',
+        refId: 'patches',
+        name: lang === 'ar' ? `${placedCount} باتش` : `${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`,
+        price: placedCount * PATCH_PRICE,
+        qty: 1,
+        modelId: s.modelId || fallbackModel?.id,
+        modelName: modelName,
+        colorHex: color.hex,
+        patchNames: pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
+        patchSrcs: pickedSrcs.map((p) => p.src),
+      })
+    }
     setFly(true)
     window.setTimeout(() => setFly(false), 760)
     setBagged(true)
@@ -292,8 +312,8 @@ export function BuildPage() {
             {others.map((c, i) => (
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
-            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { setSel(null); setPick(false) }}>
-              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} onClick={(e) => { e.stopPropagation(); setPick((v) => !v); setSel(null) }} />}
+            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
+              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
               <div className="bld2-layer">
               {items.filter((i) => i.ci === active).map((it) => (
                 <div
