@@ -1,7 +1,7 @@
 .fd { display: grid; grid-template-rows: 439fr 329fr; height: calc(100dvh - 76px); min-height: 620px; background: #fff; }
 .fd-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: var(--ink); background: var(--bg); padding: 54px 20px 0; transition: background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
 .fd-card h1, .fd-card h2 { position: relative; z-index: 2; margin: 0; font-size: 44px; line-height: 1.02; font-weight: 700; letter-spacing: -1px; }
-.fd-card--patches h2 { font-size: 38px; }
+.fd-card--patches h2 { font-size: 50px; line-height: 1; letter-spacing: -1.5px; }
 .fd-sub { position: relative; z-index: 2; margin: 12px 0 0; font-size: 20px; line-height: 1.2; font-weight: 400; }
 .fd-pill { position: relative; z-index: 2; margin-top: 26px; display: inline-block; padding: 11px 26px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 15px; font-weight: 500; line-height: 20px; transition: background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
 .fd-card h1, .fd-card h2, .fd-sub, .fd-pill { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1), background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }

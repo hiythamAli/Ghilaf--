@@ -78,7 +78,7 @@ export function Home() {
         <span className="fd-pill">تسوّق الباتشات</span>
         <div className="fd-patches">
           {SPOTS.map((sp, n) => (
-            <span className="fd-patch" style={{ right: 390 - sp[0] - sp[2], top: sp[1], width: sp[2], animationDelay: `${120 + n * 60}ms` }} key={n}>
+            <span className="fd-patch" style={{ right: 390 - sp[0] - Math.round(sp[2] * 0.55), top: Math.round(sp[1] * 0.95), width: Math.round(sp[2] * 0.55), animationDelay: `${120 + n * 60}ms` }} key={n}>
               <img src={STICKERS[(sp[3] || n) % STICKERS.length]} alt="" />
             </span>
           ))}
