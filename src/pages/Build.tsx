@@ -36,10 +36,14 @@ export function BuildPage() {
   const [tray, setTray] = useState(false)
   const [pending, setPending] = useState<string[]>([])
   const BOARD_SPOTS = Array.from({ length: 48 }, (_, i) => {
-    const cols = 8, rows = 6
-    const c = i % cols, r = Math.floor(i / cols) % rows
-    const jx = ((i * 37) % 40) - 20, jy = ((i * 53) % 34) - 17
-    return { x: 70 + c * 150 + jx * 0.6, y: 80 + r * 150 + jy * 0.6, r: ((i * 29) % 24) - 12 }
+    // توزيع عشوائي ثابت (مش شبكة): كل ستيكر بمكان وحجم وزاوية مختلفة
+    const rnd = (n: number) => { const x = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x) }
+    return {
+      x: 30 + rnd(1) * 1340,
+      y: 40 + rnd(2) * 1060,
+      r: (rnd(3) * 36) - 18,
+      s: 0.75 + rnd(4) * 0.6,
+    }
   })
   const [pp, setPp] = useState({ x: -60, y: -50 })
   const [pz, setPz] = useState(1)
@@ -477,7 +481,7 @@ export function BuildPage() {
                   <button
                     key={src}
                     className={`bld2-pin${on ? ' on' : ''}`}
-                    style={{ left: sp.x, top: sp.y, transform: `rotate(${sp.r}deg)` }}
+                    style={{ left: sp.x, top: sp.y, transform: `rotate(${sp.r}deg) scale(${(sp as { s?: number }).s || 1})` }}
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => setSheet(i)}
                   >
