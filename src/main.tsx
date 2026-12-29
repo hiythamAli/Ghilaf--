@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles/global.css'
 import './styles/product.css'
+import './styles/home.css'
 import './styles/stage.css'
 import './styles/board.css'
 

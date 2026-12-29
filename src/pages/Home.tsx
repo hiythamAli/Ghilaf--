@@ -1,101 +1,61 @@
-import { useStore, addLine, findModel } from '../lib/store'
-import { money } from '../lib/format'
-import { Landing } from './Landing'
+import { useEffect, useState } from 'react'
+import { useStore, findModel } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
+
+const MOODS = [
+  { bg: '#F5F5F7', ink: '#14110F', pill: '#0B57D0', pillInk: '#FFFFFF' },
+  { bg: '#1B2A44', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#5E1F27', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#C9AA88', ink: '#14110F', pill: '#FFFFFF', pillInk: '#14110F' },
+]
 
 export function Home() {
   const s = useStore()
   const model = findModel(s, s.modelId)
-  const featured = s.patches.slice(0, 10)
-  const topCases = s.colors.slice(0, 4)
+  const [i, setI] = useState(0)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 80)
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(() => setI((v) => (v + 1) % MOODS.length), 2400)
+    return () => clearInterval(id)
+  }, [])
+
+  const m = MOODS[i]
+  const vars = { '--bg': m.bg, '--ink': m.ink, '--pill': m.pill, '--pill-ink': m.pillInk } as React.CSSProperties
 
   return (
-    <>
-      <Landing />
-
-      <section className="home-tiles">
-        <a className="tile tile-cases" href="#/cases">
-          <div className="tile-copy">
-            <p className="eyebrow">كفرات</p>
-            <h2>ستايل يثبت</h2>
-            <p className="tile-sub">ستة ألوان، مقاس جهازك بالضبط.</p>
-            <span className="tile-cta">تسوّق الكفرات ‹</span>
-          </div>
-          <div className="tile-art">
-            <CasePhoto color={s.colors[0]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
-            <CasePhoto color={s.colors[1]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
-            <CasePhoto color={s.colors[2]} layout={model?.layout || 'applePro'} patches={s.patches} showLogo={false} />
-          </div>
-        </a>
-        <a className="tile tile-patches" href="#/patches">
-          <div className="tile-copy">
-            <p className="eyebrow">باتشات</p>
-            <h2>احكِ قصتك</h2>
-            <p className="tile-sub">باتشات مخيطة على كل مزاج.</p>
-            <span className="tile-cta">تسوّق الباتشات ‹</span>
-          </div>
-          <div className="tile-patches-art">
-            {s.patches.slice(0, 7).map((p, i) => (
-              <span key={p.id} className={`mini-patch mp-${i}`}><PatchSVG art={p.art} /></span>
-            ))}
-          </div>
-        </a>
-      </section>
-
-      <section className="story">
-        <header className="story-head">
-          <p className="eyebrow">علّق قصتك</p>
-          <h2>باتش على كل مزاج</h2>
-          <a className="link-btn" href="#/patches">كل الباتشات ‹</a>
-        </header>
-        <div className="story-strip">
-          {featured.map((p) => (
-            <a key={p.id} className="story-item" href={`#/p/${p.id}`}>
-              <span className="story-art"><PatchSVG art={p.art} /></span>
-              <span className="story-name">{p.name}</span>
-              <span className="story-price">{money(p.price)}</span>
-            </a>
+    <div className={`fd${ready ? ' in' : ''}`}>
+      <a className="fd-card fd-card--cases" href="#/collections/f" style={vars}>
+        <h1>كفرات آيفون</h1>
+        <p className="fd-sub">تميّز أكثر</p>
+        <span className="fd-pill">تسوّق الكفرات</span>
+        <div className="fd-cases" key={i}>
+          {s.colors.slice(0, 4).map((c, n) => (
+            <span className="fd-case" style={{ animationDelay: `${n * 80}ms` }} key={c.id}>
+              <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={[]} showLogo={false} />
+            </span>
           ))}
         </div>
-      </section>
+      </a>
 
-      <section className="featured">
-        <header className="story-head">
-          <p className="eyebrow">الأكثر طلباً</p>
-          <h2>كفرات هالموسم</h2>
-          <a className="link-btn" href="#/cases">كل الكفرات ‹</a>
-        </header>
-        <div className="case-grid">
-          {topCases.map((c) => (
-            <article key={c.id} className="case-card">
-              <a className="case-card-visual" href={`#/p/${c.id}`} style={{ background: c.panel }}>
-                <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
-              </a>
-              <div className="case-card-body">
-                <div>
-                  <h3>{c.name}</h3>
-                  <p className="muted small">{money(c.price)}</p>
-                </div>
-                <button
-                  className="btn tiny"
-                  onClick={() => addLine({
-                    kind: 'case', refId: c.id, name: `كفر ${c.name}${model ? ` — ${model.name}` : ''}`,
-                    price: c.price, qty: 1, modelId: model?.id, modelName: model?.name, colorHex: c.hex, patchIds: [],
-                  })}
-                >أضف</button>
-              </div>
-            </article>
+      <a className="fd-card fd-card--patches" href="#/patches">
+        <h2>باتشات غلاف</h2>
+        <p className="fd-sub">احكِ قصتك</p>
+        <span className="fd-pill">تسوّق الباتشات</span>
+        <div className="fd-patches">
+          {s.patches.slice(0, 7).map((p, n) => (
+            <span className="fd-patch" style={{ animationDelay: `${120 + n * 70}ms` }} key={p.id}>
+              <PatchSVG art={p.art} />
+            </span>
           ))}
         </div>
-      </section>
-
-      <section className="trust">
-        <div><strong>دفع عند الاستلام</strong><span>كاش لما يوصلك، ما في دفع أونلاين.</span></div>
-        <div><strong>توصيل لكل غزة</strong><span>١–٢ يوم، ومجاني فوق ١٥٠ ₪.</span></div>
-        <div><strong>استبدال ٣ أيام</strong><span>إذا المقاس مش مظبوط، منبدّله.</span></div>
-        <div><strong>بيشتغل بلا نت</strong><span>الطلب بينحفظ وبينبعت لما يرجع.</span></div>
-      </section>
-    </>
+      </a>
+    </div>
   )
 }
