@@ -5,7 +5,7 @@ import { CaseArt, type Placed } from './CaseArt'
 
 const SIZE: Record<Patch['size'], number> = { s: 52, m: 70, l: 92 }
 // موقع جسم الكفر داخل الصورة (نسب) — منه تُحسب إحداثيات الباتشات
-export const BODY = { x: 0.126, y: 0.031, w: 0.796, h: 0.951 }
+export const BODY = { x: 0.05, y: 0.27, w: 0.9, h: 0.7 }
 
 export function CasePhoto({
   color, placed = [], patches, layout = 'applePro', showLogo = true,
