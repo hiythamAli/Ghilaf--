@@ -78,6 +78,28 @@ export function CartPage() {
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
         <p className="cart-note">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
       </div>
+
+      <section className="cart-also">
+        <h2>قد يعجبك أيضاً</h2>
+        <div className="cart-also-row">
+          {s.patches.slice(0, 6).map((p) => (
+            <a className="cart-also-card" href="#/patches" key={p.id}>
+              <span className="cart-also-img"><PatchSVG art={p.art} /></span>
+              <span className="cart-also-v">غلاف</span>
+              <span className="cart-also-n">{p.name}</span>
+              <span className="cart-also-p">{money(p.price)}</span>
+            </a>
+          ))}
+          {s.colors.slice(0, 3).map((c) => (
+            <a className="cart-also-card" href="#/build" key={c.id}>
+              <span className="cart-also-img"><CasePhoto color={c} patches={s.patches} showLogo={false} /></span>
+              <span className="cart-also-v">غلاف</span>
+              <span className="cart-also-n">كفر {c.name}</span>
+              <span className="cart-also-p">{money(c.price)}</span>
+            </a>
+          ))}
+        </div>
+      </section>
     </main>
   )
 }
