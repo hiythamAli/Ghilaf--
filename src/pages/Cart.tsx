@@ -10,7 +10,7 @@ import { t, useLang } from '../lib/i18n'
 function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
   const s = useStore()
   if (kind === 'case') {
-    const c = findColor(s, refId)
+    const c = findColor(s, refId.split('#')[0])
     if (!c) return null
     return <CasePhoto color={c} patches={s.patches} showLogo={false} />
   }

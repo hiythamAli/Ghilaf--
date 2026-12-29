@@ -262,7 +262,7 @@ export function BuildPage() {
       const c = findColor(s, cid) || color
       addLine({
         kind: 'case',
-        refId: c.id,
+        refId: `${c.id}#${i}`,
         name: lang === 'ar' ? `كفر ${c.name}` : `${t(c.name, lang)} case`,
         price: c.price,
         qty: 1,
@@ -333,7 +333,7 @@ export function BuildPage() {
                   onPointerDown={(e) => down(e, it.id, 'move')}
                 >
                   <img src={it.src} alt="" draggable={false} />
-                  {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')}>↻</span>}
+                  {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>↻</span>}
                 </div>
               ))}
               </div>
