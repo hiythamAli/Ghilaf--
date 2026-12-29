@@ -1,0 +1,15 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:393,height:780,isMobile:true,hasTouch:true,deviceScaleFactor:2.75})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const cdp=await p.createCDPSession()
+const jitter=async(x,y)=>{ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1,radiusX:9,radiusY:9,force:1}]}); await wait(70); await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await wait(800) }
+const R=async sel=>await p.evaluate(x=>{const e=document.querySelector(x); if(!e) return null; const r=e.getBoundingClientRect(); return {cx:r.x+r.width/2,cy:r.y+r.height/2}},sel)
+await p.goto(`https://hiythamali.github.io/Ghilaf--/?v=${Date.now()}#/board`,{waitUntil:'networkidle2',timeout:60000}); await wait(2200)
+const f=await R('.board-filter'); if(f) await jitter(f.cx,f.cy); await wait(1000)
+await p.screenshot({path:'/tmp/k7/coll2.png'})
+const coll=await p.evaluate(()=>({open:!!document.querySelector('.coll-card'), rows:document.querySelectorAll('.coll-grid button').length, ranges:[...document.querySelectorAll('.coll-price input[type=range]')].map(i=>i.min+'-'+i.max), labels:document.querySelector('.coll-price-l')?.innerText.replace(/\n/g,' .. '), selDot:(()=>{const e=document.querySelector('.coll-grid button.on i'); return e?getComputedStyle(e).backgroundColor:null})(), rowBorder:(()=>{const e=document.querySelectorAll('.coll-grid button')[1]; return e?getComputedStyle(e).borderTopWidth+' '+getComputedStyle(e).borderTopColor:null})(), rowH:(()=>{const e=document.querySelectorAll('.coll-grid button')[1]; return e?Math.round(e.getBoundingClientRect().height):null})()}))
+console.log(JSON.stringify(coll))
+await b.close()

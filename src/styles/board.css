@@ -87,8 +87,7 @@
 .coll-card {
   width: 100%; background: #1A1A1A; color: #fff;
   border-radius: 18px 18px 0 0; padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
-  max-height: 88dvh; overflow-y: auto;
-}
+  max-height: 88dvh; overflow-y: auto;; padding-bottom: 26px }
 .coll-head { display: flex; align-items: center; justify-content: space-between; font-size: 17px; margin-bottom: 8px; }
 .coll-head button { background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; }
 .coll-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
