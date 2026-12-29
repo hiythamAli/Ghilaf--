@@ -6,7 +6,7 @@ import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
 import { getPicked } from '../lib/picked'
 import { accentOf, tintOf } from '../lib/color'
-import { frictionSound } from '../lib/sound'
+import { frictionSound, tickSound } from '../lib/sound'
 
 const PATCH_PRICE = 15
 
@@ -48,6 +48,7 @@ export function BuildPage() {
     return () => window.removeEventListener('gh-which', h)
   }, [])
   const drag = useRef<Drag | null>(null)
+  const lastTick = useRef(0)
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const total = caseTotal + items.length * PATCH_PRICE
@@ -77,6 +78,8 @@ export function BuildPage() {
     if (!d || !box) return
     const it = items.find((i) => i.id === d.id)
     if (!it) return
+    const now = Date.now()
+    if (now - lastTick.current > 90) { lastTick.current = now; tickSound(d.mode === 'rot' ? 1 : 0) }
     if (d.mode === 'move') {
       const x = ((e.clientX - d.dx - box.left) / box.width) * 100
       const y = ((e.clientY - d.dy - box.top) / box.height) * 100
@@ -235,6 +238,18 @@ export function BuildPage() {
           <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
         </div>
 
+        {items.filter((i) => i.ci === active).length > 0 && (
+          <div className="bld2-placed">
+            {items.filter((i) => i.ci === active).map((it) => (
+              <div key={it.id} className="bld2-chosen">
+                <img src={it.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, it.src)} />
+                <span className="bld2-x" role="button" aria-label={t('شيل', lang)} onClick={() => setItems((v) => v.filter((i) => i.id !== it.id))}>×</span>
+                <span className="bld2-check" aria-hidden="true">✓</span>
+              </div>
+            ))}
+          </div>
+        )}
+
         <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang) : t('اضغط «أضف باتشات» وتختار اللي يعجبك.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
 
       </section>
@@ -250,7 +265,7 @@ export function BuildPage() {
               {s.models.slice(0, 4).map((m, n) => (
                 <button key={m.id} className={`which-item${m.id === s.modelId ? ' on' : ''}`} onClick={() => { selectModel(m.id); setWhich(false) }}>
                   <b>{t(m.name, lang)}</b>
-                  <span>{n === 0 ? money(basePrice + 24) : `${t('من', lang)} ${money(basePrice - n * 9)}`}</span>
+                  <span>{n === 0 ? money(basePrice) : `${t('من', lang)} ${money(basePrice)}`}</span>
                 </button>
               ))}
             </div>

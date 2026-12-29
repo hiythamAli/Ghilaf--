@@ -56,3 +56,21 @@ export function frictionSound() {
   osc.start(t0)
   osc.stop(t0 + 0.15)
 }
+
+// نقرة خفيفة للتحريك/الدوران
+export function tickSound(kind = 0) {
+  const c = ac()
+  if (!c) return
+  const t0 = c.currentTime
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.type = 'triangle'
+  o.frequency.setValueAtTime(kind ? 900 : 620, t0)
+  o.frequency.exponentialRampToValueAtTime(kind ? 520 : 380, t0 + 0.05)
+  g.gain.setValueAtTime(0.0001, t0)
+  g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.006)
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07)
+  o.connect(g).connect(c.destination)
+  o.start(t0)
+  o.stop(t0 + 0.08)
+}

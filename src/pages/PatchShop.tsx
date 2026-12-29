@@ -29,14 +29,14 @@ export function PatchShopPage() {
   }
   const bUp = () => { drag.current = null }
   const bWheel = (e: React.WheelEvent) => setZoom((z) => Math.max(0.55, Math.min(1.9, z - e.deltaY * 0.0012)))
-  const scatter = (n: number) => ({ x: ((n * 37) % 116) - 12, y: ((n * 61) % 128) - 20, w: 46 + ((n * 31) % 40), r: ((n * 29) % 40) - 20 })
-  const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => !cat || catOf(p.i) === cat)
+  const scatter = (n: number) => { const c = n % 9, r = Math.floor(n / 9) % 13; return { x: 1 + c * 11 + ((n * 7) % 4), y: 1 + r * 7.6 + ((n * 11) % 3), w: 40 + ((n * 13) % 20), r: ((n * 29) % 24) - 12 } }
+  const cells = Array.from({ length: 117 }, (_, k) => ({ src: STICKERS[k % STICKERS.length], i: k % STICKERS.length, k })).filter((p) => !cat || catOf(p.i) === cat)
 
   return (
     <main className={`ps${light ? ' lit' : ''}`}>
       <div className="ps-board" onPointerDown={bDown} onPointerMove={bMove} onPointerUp={bUp} onPointerCancel={bUp} onWheel={bWheel}>
         <div className="ps-canvas" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
-          {list.map((p, n) => {
+          {cells.map((p, n) => {
             const sc = scatter(n)
             return (
               <button key={p.i} className="ps-pin" style={{ left: `${sc.x}%`, top: `${sc.y}%`, width: sc.w, transform: `rotate(${sc.r}deg)` }}
@@ -45,17 +45,17 @@ export function PatchShopPage() {
               </button>
             )
           })}
+          <div className="ps-mid">
+            <span className="ps-feature" aria-hidden="true"><img src={STICKERS[0]} alt="" /></span>
+            <span className="ps-badge" aria-hidden="true"><b>271</b><i>{t('باتش', lang)}</i></span>
+            <h1 className="ps-title">الباتشات</h1>
+            <p className="ps-sub">{t('اسحب لتنظر حولك، وقرّب بإصبعك. اضغط باتش تشوف تفاصيله.', lang)}</p>
+          </div>
         </div>
         <div className="ps-top">
           <a className="ps-round" href="#/search" aria-label="بحث">⌕</a>
           <button className="ps-round" onClick={() => setLight((v) => !v)} aria-label="إضاءة">☀</button>
           <a className="ps-round" href="#/" aria-label="إغلاق">×</a>
-        </div>
-        <div className="ps-mid">
-          <span className="ps-feature" aria-hidden="true">{list[0] && <img src={list[0].src} alt="" />}</span>
-          <span className="ps-badge" aria-hidden="true"><b>271</b><i>{t('باتش', lang)}</i></span>
-          <h1 className="ps-title">الباتشات</h1>
-          <p className="ps-sub">{t('اسحب لتنظر حولك، وقرّب بإصبعك. اضغط باتش تشوف تفاصيله.', lang)}</p>
         </div>
       </div>
 

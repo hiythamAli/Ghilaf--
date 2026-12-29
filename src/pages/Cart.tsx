@@ -90,6 +90,7 @@ export function CartPage() {
         <div className="sum-row total"><span>{free ? 'الإجمالي' : 'الإجمالي قبل التوصيل'}</span><span>{money(total)}</span></div>
         <p className="sum-note">شامل الضريبة.</p>
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
+        <button className="cart-gpay" type="button" aria-label="Google Pay"><span className="cart-gpay-g">G</span> Pay</button>
         <p className="cart-note">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
       </div>
 
