@@ -61,6 +61,27 @@ export function BuildPage() {
   const drag = useRef<Drag | null>(null)
   const lastTick = useRef(0)
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const el = e.target as HTMLElement | null
+      if (el && el.closest('.bld2-tray')) swipe.current = { x: e.clientX, y: e.clientY }
+    }
+    const up = (e: PointerEvent) => {
+      const st = swipe.current; swipe.current = null
+      if (!st || drag.current) return
+      const dx = e.clientX - st.x, dy = e.clientY - st.y
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
+      const i = s.colors.findIndex((c) => c.id === colorId)
+      const next = s.colors[(i + (dx < 0 ? 1 : -1) + s.colors.length) % s.colors.length]
+      if (!next) return
+      swipeSound(); setColorId(next.id)
+    }
+    document.addEventListener('pointerdown', down)
+    document.addEventListener('pointerup', up)
+    document.addEventListener('pointercancel', up)
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [colorId, s.colors])
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const total = caseTotal + order.length * PATCH_PRICE
@@ -177,18 +198,7 @@ export function BuildPage() {
   return (
     <main className={`bld2${landing ? ' landing' : ''}`} style={{ '--tint': tint, '--accent': accent } as React.CSSProperties} onPointerMove={ghostMove} onPointerUp={ghostUp} onPointerCancel={ghostUp}>
       {landing && landFade ? <div className="picker-fade on landing-out" style={{ '--fade': landFade } as React.CSSProperties} aria-hidden /> : null}
-      <section className="bld2-tray"
-        onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }}
-        onPointerUp={(e) => {
-          const st = swipe.current; swipe.current = null
-          if (!st) return
-          const dx = e.clientX - st.x, dy = e.clientY - st.y
-          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || drag.current) return
-          const i = s.colors.findIndex((c) => c.id === colorId)
-          const next = s.colors[(i + (dx < 0 ? 1 : -1) + s.colors.length) % s.colors.length]
-          if (!next) return
-          swipeSound(); setColorId(next.id)
-        }}>
+      <section className="bld2-tray">
         <div className="bld2-row">
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
