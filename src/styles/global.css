@@ -889,4 +889,4 @@ html[lang="en"] .italic-serif { font-family: 'Newsreader', Georgia, serif; font-
 
 /* على صفحة الكفرات الهيدر شفاف فوق لون الصف متل الأصل */
 body[data-route="models"] .nav { background: transparent; color: #F3EFE7; position: fixed; inset-inline: 0; top: 0; }
-body[data-route="models"] .picker { padding-block-start: 64px; }
+body[data-route="models"] .picker { margin-block-start: -64px; }
