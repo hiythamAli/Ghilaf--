@@ -1,11 +1,12 @@
 .bld2 { padding-bottom: 40px; }
-.bld2-tray { position: relative; background: #F2F2F2; padding: 12px 14px 18px; }
+.bld2-tray { position: relative; background: #F2F2F2; padding: 12px 14px 20px; min-height: 52dvh; }
 .bld2-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 11px; line-height: 1.3; color: rgba(0,0,0,.7); }
 .bld2-meta b { font-size: 13px; color: #14110F; }
 .bld2-row { display: flex; gap: 8px; margin-top: 6px; }
 .bld2-list { display: flex; flex-direction: column; gap: 8px; width: 62px; flex: 0 0 62px; }
 .bld2-tile { position: relative; display: grid; place-items: center; gap: 2px; padding: 6px 4px; border: 1px solid rgba(0,0,0,.18); border-radius: 10px; background: #fff; font: inherit; font-size: 9px; color: #14110F; text-decoration: none; cursor: pointer; }
-.bld2-tile img { width: 34px; height: 34px; object-fit: contain; }
+.bld2-tile img { width: 36px; height: 36px; object-fit: contain; }
+.bld2-tile { min-height: 64px; }
 .bld2-tile.add { border-style: dashed; background: transparent; }
 .bld2-tile.add span:first-child { font-size: 18px; line-height: 1; }
 .bld2-tile.on { outline: 1px solid #14110F; }
@@ -50,3 +51,8 @@ body.no-tab { padding-bottom: 0; }
 .bld2-stage { max-width: 292px; }
 .bld2-side.l { left: -84px; }
 .bld2-side.r { right: -84px; }
+.bld2-row { flex-direction: row-reverse; }
+.bld2-list { order: 2; }
+.bld2-tile { min-height: 62px; }
+.bld2-bagged { position: fixed; inset-inline: 14px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #14110F; color: #fff; border-radius: 14px; font-size: 13px; z-index: 80; animation: ps-up .3s cubic-bezier(.2,.7,.2,1) both; }
+.bld2-bagged a { color: #DFFF4F; font-weight: 600; text-decoration: none; }

@@ -11,7 +11,11 @@ type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
 
 export function BuildPage() {
   const s = useStore()
-  const [colorId, setColorId] = useState(s.colors[0]?.id || 'burgundy')
+  const [caseList, setCaseList] = useState<string[]>([s.colors[0]?.id || 'burgundy'])
+  const [active, setActive] = useState(0)
+  const colorId = caseList[active]
+  const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
+  const [bagged, setBagged] = useState(false)
   const color = findColor(s, colorId) || s.colors[0]
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
@@ -23,8 +27,9 @@ export function BuildPage() {
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   const drag = useRef<Drag | null>(null)
 
-  const total = (color?.price || 0) + items.length * PATCH_PRICE
-  const cases = 1
+  const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
+  const total = caseTotal + items.length * PATCH_PRICE
+  const cases = caseList.length
 
   const add = (src: string) => {
     const id = 'p' + Math.random().toString(36).slice(2, 7)
@@ -75,7 +80,7 @@ export function BuildPage() {
       colorHex: color.hex,
       patchNames: items.map(() => 'باتش'),
     })
-    location.hash = '#/cart'
+    setBagged(true)
   }
 
   const others = s.colors.filter((c) => c.id !== colorId).slice(0, 2)
@@ -90,11 +95,13 @@ export function BuildPage() {
 
         <div className="bld2-row">
           <div className="bld2-list">
-            <button className={`bld2-tile${pick ? ' on' : ''}`} onClick={() => setPick((v) => !v)}>
-              <img src={color ? casePhotos[color.id] : ''} alt="" />
-              <span>× كفر {cases}</span>
-            </button>
-            <a className="bld2-tile add" href="#/models"><span>+</span><span>أضف كفر</span></a>
+            {caseList.map((cid, i) => (
+              <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
+                <img src={casePhotos[cid]} alt="" />
+                <span>كفر {i + 1}</span>
+              </button>
+            ))}
+            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>أضف كفر</span></button>
           </div>
 
           <div className="bld2-stagewrap">
@@ -155,6 +162,13 @@ export function BuildPage() {
 
         <p className="bld2-hint">اسحب الباتش لتحرّكه، أو شيله عن الكفر.<br />توصيل مجاني على هالطلب.</p>
       </section>
+
+      {bagged && (
+        <div className="bld2-bagged">
+          <span>كفراتك بالسلة</span>
+          <a href="#/cart">عرض السلة</a>
+        </div>
+      )}
 
       {tray && (
         <div className="bld2-trayover">
