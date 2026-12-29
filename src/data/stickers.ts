@@ -8,7 +8,7 @@ export const STICKERS: string[] = Object.keys(FILES)
   .sort((a, b) => num(a) - num(b))
   .map((k) => FILES[k])
 
-export const NAMES = ['صقر', 'زيتون', 'بطيخ', 'فنجان قهوة', 'كاسيت', 'برق', 'عقرب', 'رمّان', 'صبار', 'حمامة', 'قط', 'هيدفون', 'كرة أمريكية', 'قفاز ملاكمة', 'وردة', 'حية', 'هلال ونجمة', 'أسطوانة', 'كاميرا', 'زهر', 'لهب', 'تاج', 'ألماسة', 'فراشة', 'نظارة', 'سلسلة', 'صدفة', 'برتقالة', 'خميسة', 'سكات']
+export const NAMES = ['صقر', 'زيتون', 'بطيخ', 'فنجان قهوة', 'كاسيت', 'برق', 'عقرب', 'رمّان', 'صبار', 'حمامة', 'قط', 'هيدفون', 'كرة أمريكية', 'قفاز ملاكمة', 'وردة', 'حية', 'هلال ونجمة', 'أسطوانة', 'كاميرا', 'زهر', 'لهب', 'تاج', 'ألماسة', 'فراشة', 'نظارة', 'سلسلة', 'صدفة', 'برتقالة', 'خميسة', 'سكات', 'نمر', 'أسد', 'فيل', 'زرافة', 'أرنب', 'ثعلب', 'دب', 'باندا', 'بومة', 'ببغاء', 'دلفين', 'سمكة', 'أخطبوط', 'سلحفاة', 'ضفدع', 'نحلة', 'عنكبوت', 'ديناصور', 'وحيد القرن', 'جمل', 'حصان', 'خروف', 'دجاجة', 'بطة', 'نسناس', 'كنغر', 'قرش', 'حوت', 'قمر ونجوم', 'شمس', 'قوس قزح', 'بركان', 'جبل', 'نخلة', 'تينة', 'عنب', 'ليمون', 'فلفل حار', 'ذرة', 'بيتزا', 'دونات', 'آيس كريم', 'كيكة', 'دلة قهوة', 'كرة سلة', 'حصان شطرنج', 'جيتار', 'قلم', 'حقيبة']
 
 export const CATS = [
   { id: 'palestine', name: 'فلسطين' },
@@ -19,8 +19,8 @@ export const CATS = [
   { id: 'life', name: 'حياة' },
 ]
 
-const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'life', 'life', 'life', 'palestine', 'palestine', 'palestine', 'life', 'life', 'sport', 'gym', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'life', 'life', 'arabic', 'sport']
-const PRICE_OF = [18, 15, 15, 15, 12, 12, 15, 18, 15, 18, 15, 15, 15, 15, 18, 15, 15, 12, 15, 12, 12, 18, 15, 18, 12, 18, 12, 12, 18, 15]
+const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'life', 'life', 'life', 'palestine', 'palestine', 'palestine', 'life', 'life', 'sport', 'gym', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'life', 'life', 'arabic', 'sport', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'palestine', 'palestine', 'life', 'life', 'palestine', 'life', 'life', 'life', 'life', 'coffee', 'sport', 'life', 'life', 'life', 'life', 'life']
+const PRICE_OF = [18, 15, 15, 15, 12, 12, 15, 18, 15, 18, 15, 15, 15, 15, 18, 15, 15, 12, 15, 12, 12, 18, 15, 18, 12, 18, 12, 12, 18, 15, 18, 18, 18, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12, 12, 18, 18, 15, 15, 15, 15, 15, 15, 15, 18, 18, 15, 15, 15, 18, 18, 15, 15, 15, 12, 12, 15, 15, 12, 15, 15, 15, 15, 15, 15, 15, 15, 18]
 const SIZE_OF: ('s' | 'm' | 'l')[] = PRICE_OF.map((p) => (p >= 18 ? 'l' : p <= 12 ? 's' : 'm'))
 
 export const catOf = (i: number) => CAT_OF[i % CAT_OF.length]
