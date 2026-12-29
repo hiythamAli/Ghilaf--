@@ -40,9 +40,9 @@
 .picker-case { position: absolute; top: 50%; inset-inline-end: 22px; width: 196px; height: 180px; z-index: 2; transform: translateY(-50%) rotate(-17deg); }
 .picker-case .pc { width: 100%; height: 100%; object-fit: contain; display: block; }
 .picker-case .pst { position: absolute; }
-.picker-case .pst-0 { width: 58px; top: 92px; left: 84px; }
-.picker-case .pst-1 { width: 50px; top: 52px; left: 108px; }
-.picker-case .pst-2 { width: 38px; top: 96px; left: 140px; }
+.picker-case .pst-0 { width: 56px; top: 58px; left: 82px; }
+.picker-case .pst-1 { width: 48px; top: 100px; left: 86px; }
+.picker-case .pst-2 { width: 36px; top: 80px; left: 122px; }
 .menu-sheet { position: relative; padding-top: 92px; }
 .menu-x { position: absolute; top: 24px; right: 24px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); background: transparent; display: grid; place-items: center; cursor: pointer; color: #14110F; }
 .fd-splash { position: fixed; inset: 0; z-index: 120; background: #fff; display: grid; place-items: center; animation: fd-splash-out .6s ease 2.2s forwards; }
