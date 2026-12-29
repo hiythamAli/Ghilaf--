@@ -50,7 +50,7 @@ export function BuildPage() {
   })
   const [pp, setPp] = useState({ x: -60, y: -50 })
   const [pz, setPz] = useState(1)
-  const panDrag = useRef<{ x: number; y: number; px: number; py: number; vx: number; vy: number; t: number } | null>(null)
+  const panDrag = useRef<{ x: number; y: number; px: number; py: number; vx: number; vy: number; t: number; lx: number; ly: number } | null>(null)
   const ptsRef = useRef(new Map<number, { x: number; y: number }>())
   const pinchRef = useRef<{ d: number; z: number } | null>(null)
   const inertia = useRef<number | null>(null)
@@ -63,7 +63,7 @@ export function BuildPage() {
       panDrag.current = null
       return
     }
-    panDrag.current = { x: e.clientX, y: e.clientY, px: pp.x, py: pp.y, vx: 0, vy: 0, t: performance.now() }
+    panDrag.current = { x: e.clientX, y: e.clientY, px: pp.x, py: pp.y, vx: 0, vy: 0, t: performance.now(), lx: e.clientX, ly: e.clientY }
   }
   const panMove = (e: React.PointerEvent) => {
     if (ptsRef.current.has(e.pointerId)) ptsRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -75,11 +75,12 @@ export function BuildPage() {
     }
     const d = panDrag.current
     if (!d) return
-    const now = performance.now(), dt = Math.max(1, now - d.t)
+    const now = performance.now(), dt = Math.max(8, now - d.t)
     const nx = d.px + (e.clientX - d.x), ny = d.py + (e.clientY - d.y)
-    d.vx = (e.clientX - d.x) / dt * 16
-    d.vy = (e.clientY - d.y) / dt * 16
-    d.t = now
+    const cap = (v: number) => Math.max(-36, Math.min(36, v))
+    d.vx = cap(((e.clientX - d.lx) / dt) * 16)
+    d.vy = cap(((e.clientY - d.ly) / dt) * 16)
+    d.lx = e.clientX; d.ly = e.clientY; d.t = now
     setPp({ x: nx, y: ny })
   }
   const panUp = (e: React.PointerEvent) => {
@@ -101,7 +102,12 @@ export function BuildPage() {
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const [order, setOrder] = useState<string[]>(() => (d0?.order?.length ? d0.order : getPicked()))
+  const [order, setOrder] = useState<string[]>(() => {
+    const pk = getPicked()
+    // البورد بيحدّث التصميم مع كل اختيار، فالتصميم هو الأحدث
+    if (d0?.order?.length) return d0.order
+    return pk
+  })
   const putOrder = (next: string[]) => { setOrder(next); setPicked(next) }
   // التصميم كامل بينحفظ: الكفرات، الباتشات ومكانها وحجمها، والاختيار
   useEffect(() => { saveDesign({ caseList, active, items, order }) }, [caseList, active, items, order])
@@ -428,6 +434,8 @@ export function BuildPage() {
                   e.stopPropagation()
                   if (caseList.length < 2) return
                   const nextList = caseList.filter((_, j) => j !== i)
+                  // شيل باتشات الكفر اللي انشال، وارجع ترتيب اللي بعده
+                  setItems((v) => v.filter((it) => it.ci !== i).map((it) => (it.ci > i ? { ...it, ci: it.ci - 1 } : it)))
                   setCaseList(nextList)
                   setActive(Math.max(0, Math.min(nextList.length - 1, i === 0 ? 0 : i - 1)))
                 }}>×</button>

@@ -1,14 +1,18 @@
-import puppeteer from 'puppeteer-core'
-const b = await puppeteer.launch({executablePath:'/usr/bin/google-chrome', headless:'new', args:['--no-sandbox','--font-render-hinting=none']})
-const m = await b.newPage(); await m.setViewport({width:390,height:844,deviceScaleFactor:2, isMobile:true, hasTouch:true})
-await m.goto('https://files.instinct.com/u3hkqv72zda2', {waitUntil:'networkidle2', timeout:60000})
-await new Promise(r=>setTimeout(r,2500))
-const info = await m.evaluate(()=>({
-  innerWidth, sw: document.documentElement.scrollWidth, dir: document.documentElement.dir,
-  bodyW: Math.round(document.body.getBoundingClientRect().width),
-  meta: (document.querySelector('meta[name=viewport]')||{}).content || null,
-  widest: [...document.querySelectorAll('body *')].map(e=>({t:e.tagName+'.'+(typeof e.className==='string'?e.className:''), w:Math.round(e.getBoundingClientRect().width)})).sort((a,b)=>b.w-a.w).slice(0,8),
-}))
-console.log('MOBILE', JSON.stringify(info))
-await m.screenshot({path:'/tmp/shots2/live-mobile-top.png'})
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:393,height:780,isMobile:true,hasTouch:true,deviceScaleFactor:2.75})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const cdp=await p.createCDPSession()
+const T=(t,pts)=>cdp.send('Input.dispatchTouchEvent',{type:t,touchPoints:pts})
+await p.goto('http://localhost:8099/#/board',{waitUntil:'networkidle2'}); await wait(2200)
+await p.evaluate(()=>{window.__log=[]; const c=document.querySelector('.board-canvas'); ['pointerdown','pointermove','pointerup','pointercancel'].forEach(n=>c.addEventListener(n,e=>window.__log.push(n+':'+Math.round(e.clientX)+','+Math.round(e.clientY)),true))})
+const st=await p.evaluate(()=>{const e=document.querySelector('.board-sticker'); const r=e.getBoundingClientRect(); return {cx:r.x+r.width/2,cy:r.y+r.height/2,w:r.width}})
+const before=await p.evaluate(()=>getComputedStyle(document.querySelector('.board-world')).transform)
+await T('touchStart',[{x:st.cx,y:st.cy,id:1,radiusX:9,radiusY:9,force:1}])
+for(let i=1;i<=14;i++){ await wait(20); await T('touchMove',[{x:st.cx+8*i,y:st.cy+4*i,id:1,radiusX:9,radiusY:9,force:1}]) }
+await T('touchEnd',[]); await wait(700)
+const after=await p.evaluate(()=>getComputedStyle(document.querySelector('.board-world')).transform)
+console.log(JSON.stringify({st,before,after,log:await p.evaluate(()=>window.__log.slice(0,6).concat(['...',...window.__log.slice(-3)]))}))
 await b.close()

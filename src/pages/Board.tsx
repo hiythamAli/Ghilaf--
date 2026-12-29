@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
+import { getState, saveDesign } from '../lib/store'
 import { getPicked, setPicked } from '../lib/picked'
 import { useStore } from '../lib/store'
 import { CATS } from '../data/stickers'
@@ -48,7 +49,7 @@ export function BoardPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [pan, setPan] = useState(() => ({ x: -18, y: -8 }))
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.82 : 1))
-  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean; t: number; vx: number; vy: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean; t: number; vx: number; vy: number; lx: number; ly: number } | null>(null)
   const pts = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ d: number; z: number; mid: { x: number; y: number }; pan: { x: number; y: number } } | null>(null)
   const inertia = useRef<number | null>(null)
@@ -78,7 +79,11 @@ export function BoardPage() {
   const patchSum = picked.reduce((n, id) => n + (s.patches.find((p) => p.id === id)?.price || 0), 0)
   const total = casePrice + patchSum
 
-  const save = (next: string[]) => { setPickedState(next); setPicked(next) }
+  const save = (next: string[]) => {
+    setPickedState(next); setPicked(next)
+    const d = getState().design
+    saveDesign({ ...d, order: next })
+  }
   const toggle = (id: string) => save(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
 
   const stopInertia = () => { if (inertia.current) { cancelAnimationFrame(inertia.current); inertia.current = null } }
@@ -95,7 +100,7 @@ export function BoardPage() {
       drag.current = null
       return
     }
-    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false, t: performance.now(), vx: 0, vy: 0 }
+    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false, t: performance.now(), vx: 0, vy: 0, lx: e.clientX, ly: e.clientY }
   }
   const onMove = (e: React.PointerEvent) => {
     if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -117,9 +122,11 @@ export function BoardPage() {
     if (Math.abs(dx) + Math.abs(dy) > 6) { d.moved = true; moved.current = true }
     if (!d.moved) return
     const now = performance.now()
-    d.vx = (dx / Math.max(1, now - d.t)) * 16
-    d.vy = (dy / Math.max(1, now - d.t)) * 16
-    d.t = now
+    const dt = Math.max(8, now - d.t)
+    const cap = (v: number) => Math.max(-36, Math.min(36, v))
+    d.vx = cap(((e.clientX - d.lx) / dt) * 16)
+    d.vy = cap(((e.clientY - d.ly) / dt) * 16)
+    d.lx = e.clientX; d.ly = e.clientY; d.t = now
     setPan({ x: d.px + dx, y: d.py + dy })
   }
   const onUp = (e: React.PointerEvent) => {
