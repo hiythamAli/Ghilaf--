@@ -4,7 +4,7 @@ import { addLine, findColor, selectModel, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
-import { getPicked } from '../lib/picked'
+import { getPicked, setPicked } from '../lib/picked'
 import { accentOf, tintOf } from '../lib/color'
 import { frictionSound, tickSound } from '../lib/sound'
 
@@ -33,9 +33,10 @@ export function BuildPage() {
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const [pickedIds] = useState<string[]>(getPicked)
+  const [order, setOrder] = useState<string[]>(getPicked)
+  const putOrder = (next: string[]) => { setOrder(next); setPicked(next) }
   const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
-  const pickedSrcs = pickedIds
+  const pickedSrcs = order
     .map((id) => s.patches.find((p) => p.id === id))
     .filter((p): p is NonNullable<typeof p> => !!p && p.art.kind === 'img')
     .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
@@ -56,17 +57,17 @@ export function BuildPage() {
   const total = caseTotal + items.length * PATCH_PRICE
   const cases = caseList.length
 
+  const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
   const add = (src: string) => {
     frictionSound()
-    const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => {
-      const n = v.filter((i) => i.ci === active).length
-      const spots: [number, number, number][] = [[46, 34, -6], [58, 52, 7], [40, 62, -3], [62, 28, 12]]
-      const [x, y, r] = spots[n % spots.length]
-      return [...v, { id, src, x, y, r, ci: active }]
-    })
-    setSel(id)
+    const pid = idOfSrc(src)
+    if (pid) putOrder([...order, pid])
     setTray(false)
+  }
+  const dropOne = (src: string) => {
+    const pid = idOfSrc(src)
+    const k = pid ? order.lastIndexOf(pid) : -1
+    if (k >= 0) putOrder(order.filter((_, j) => j !== k))
   }
 
   const down = (e: React.PointerEvent, id: string, mode: 'move' | 'rot') => {
@@ -245,7 +246,7 @@ export function BuildPage() {
           <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
         </div>
 
-        <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{items.filter((i) => i.ci === active).length ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
+        <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
 
       </section>
 
@@ -303,22 +304,22 @@ export function BuildPage() {
             <div className="sh-head"><h2>{NAMES[sheet]}</h2><b>{money(PATCH_PRICE)}</b></div>
             <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${catName(sheet)}` : `Embroidered felt patch — ${t(catName(sheet), lang)}`}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
-            {acc === 'd' && <p className="sh-body">قصّة دايك-كت بحواف بيضاء، يلزق على قماش الكفر وبينشال بدون أثر. المقاس ٦×٦ سم تقريباً.</p>}
-            <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>التوصيل والإرجاع<span>{acc === 'r' ? '−' : '+'}</span></button>
-            {acc === 'r' && <p className="sh-body">توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.</p>}
+            {acc === 'd' && <p className="sh-body">{t('باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.', lang)}</p>}
+            <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والإرجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
+            {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.', lang)}</p>}
             {(() => {
-              const n = items.filter((i) => i.src === STICKERS[sheet]).length
+              const n = pickedSrcs.filter((p) => p.src === STICKERS[sheet]).length
               return n === 0 ? (
                 <button className="sh-add bld2-addp" onClick={() => add(STICKERS[sheet])}><span>أضف الباتش</span><b>{money(PATCH_PRICE)}</b></button>
               ) : (
                 <div className="sh-step">
-                  <button aria-label="أنقص" onClick={() => setItems((v) => { const k = v.map((i) => i.src).lastIndexOf(STICKERS[sheet]); return k < 0 ? v : v.filter((_, j) => j !== k) })}>−</button>
+                  <button aria-label="أنقص" onClick={() => dropOne(STICKERS[sheet])}>−</button>
                   <span>{n}</span>
                   <button aria-label="زيد" onClick={() => add(STICKERS[sheet])}>+</button>
                 </div>
               )
             })()}
-            <p className="sh-order">{lang === 'ar' ? `طلبك: ${items.length} باتش · ${money(items.length * PATCH_PRICE)}` : `Your order: ${items.length} ${items.length === 1 ? 'patch' : 'patches'}, ${money(items.length * PATCH_PRICE)}`}</p>
+            <p className="sh-order">{lang === 'ar' ? `طلبك: ${order.length} باتش · ${money(order.length * PATCH_PRICE)}` : `Your order: ${order.length} ${order.length === 1 ? 'patch' : 'patches'}, ${money(order.length * PATCH_PRICE)}`}</p>
             <div className="sh-strip">
               {STICKERS.map((src, i) => (
                 <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>

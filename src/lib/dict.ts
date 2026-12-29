@@ -1,5 +1,9 @@
 // قاموس عربي/إنجليزي — الإنجليزية هي الافتراضي، والعربي خلف مفتاح «العربية»
 export const DICT: Record<string,string> = {
+  "التوصيل والإرجاع": "Delivery and returns",
+  "باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.": "A felt patch cut by hand, with a white border that reads on any case colour. The back is a strong adhesive that sticks to the fabric and peels off without leaving a mark, so you can move it somewhere else on the same case. Roughly 6 x 6 cm, and thin enough that you forget it is there.",
+  "توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.": "Delivery to every zone in Gaza in 2-4 days, cash on delivery. Returns within 7 days if the patch has not been used.",
+
   "اسحب الباتش على الكفر، أو اضغطه.": "Drag a patch onto the case, or tap it.",
   "أضف كفر، أو اشتري الباتشات لحالها.": "Add a case, or buy the patches on their own.",
   "توصيل مجاني على هذا الطلب.": "Free delivery on this one",
