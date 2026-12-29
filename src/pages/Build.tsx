@@ -301,7 +301,7 @@ export function BuildPage() {
             <span className="sh-grab" />
             <div className="sh-cat"><span className="sh-dot" />{catName(sheet)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
             <div className="sh-head"><h2>{NAMES[sheet]}</h2><b>{money(PATCH_PRICE)}</b></div>
-            <p className="sh-sub">باتش مخملي مطرّز — {catName(sheet)}</p>
+            <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${catName(sheet)}` : `Embroidered felt patch — ${t(catName(sheet), lang)}`}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">قصّة دايك-كت بحواف بيضاء، يلزق على قماش الكفر وبينشال بدون أثر. المقاس ٦×٦ سم تقريباً.</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>التوصيل والإرجاع<span>{acc === 'r' ? '−' : '+'}</span></button>
