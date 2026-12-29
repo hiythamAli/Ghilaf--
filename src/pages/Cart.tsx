@@ -72,7 +72,7 @@ export function CartPage() {
             <div className="cart-line-body">
               <span className="cart-brand">GHILAF</span>
               <h3>{l.name}</h3>
-              {l.kind === 'case' && (() => {
+              {l.kind === 'case' && l.refId !== 'patches' && (() => {
                 const c = findColor(s, l.refId.split('#')[0])
                 const meta = [l.modelName, c ? t(c.name, lang) : ''].filter(Boolean).join(' · ')
                 return meta ? <p className="cart-meta">{meta}</p> : null
