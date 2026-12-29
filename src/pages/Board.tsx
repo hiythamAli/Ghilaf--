@@ -56,7 +56,7 @@ export function BoardPage() {
   const [picked, setPickedState] = useState<string[]>(getPicked)
   const [sel, setSel] = useState<string | null>(null)
   const [pan, setPan] = useState(() => ({ x: (window.innerWidth - 1600) / 2, y: (window.innerHeight - 1500) / 2 }))
-  const [zoom, setZoom] = useState(1)
+  const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.62 : 1))
   const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null)
 
   const colorId = useMemo(() => {
@@ -199,8 +199,8 @@ export function BoardPage() {
           <span className="board-bar-total">
             {t('الكفر فقط', lang)}, {money(total)}
           </span>
-          <button className="board-done" onClick={() => (location.hash = '#/stage')}>
-            {t('تم', lang)}
+          <button className="board-done" onClick={() => (location.hash = '#/build')}>
+            {picked.length ? t(`كمّل على الكفر (${picked.length})`, lang) : t('كمّل على الكفر', lang)}
           </button>
         </div>
       </div>

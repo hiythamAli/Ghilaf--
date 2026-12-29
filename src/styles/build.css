@@ -75,3 +75,5 @@ body.no-tab { padding-bottom: 0; }
 .bld2-picked-thumb { width: 64px; height: 64px; display: grid; place-items: center; background: #F5F5F7; border-radius: 12px; touch-action: none; cursor: grab; }
 .bld2-picked-thumb img { width: 46px; height: 46px; object-fit: contain; pointer-events: none; }
 .bld2-ghost { position: fixed; width: 84px; height: 84px; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; z-index: 120; filter: drop-shadow(0 6px 14px rgba(0,0,0,.28)); }
+.bld2-allp { display: inline-block; margin: 10px 0 4px; font-size: 12px; color: #14110F; text-decoration: underline; }
+.bld2-trayall { margin-inline-start: auto; margin-inline-end: 12px; color: #DFFF4F; font-size: 13px; text-decoration: none; }

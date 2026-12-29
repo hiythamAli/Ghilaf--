@@ -225,6 +225,7 @@ export function BuildPage() {
             <p className="bld2-cat">• {catName(sheet)}</p>
             <h2>{NAMES[sheet]}</h2>
             <p className="bld2-p">باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.</p>
+            <a className="bld2-allp" href="#/board">كل الباتشات على الطاولة ›</a>
             <div className="bld2-strip">
               {STICKERS.map((src, i) => (
                 <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
@@ -239,6 +240,7 @@ export function BuildPage() {
         <div className="bld2-trayover">
           <div className="bld2-trayhead">
             <b>اختار باتش</b>
+            <a className="bld2-trayall" href="#/board">الطاولة ›</a>
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
           <div className="bld2-grid">
