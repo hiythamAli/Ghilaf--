@@ -669,7 +669,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 /* كارت الكولكشن بنمط الأصل: صورة، زر نظرة سريعة، شريط إضافة */
 .case-card { display: grid; gap: 10px; }
 .case-card-visual { position: relative; display: block; padding: 0; border-radius: 0; overflow: hidden; aspect-ratio: 1 / 1; }
-.case-card-link { display: grid; place-items: center; height: 100%; padding: 10px 10px 42px; }
+.case-card-link { display: grid; place-items: center; height: 100%; padding: 10px 10px 56px; }
 .case-card-visual .qv {
   position: absolute; inset-block-start: 10px; inset-inline-end: 10px;
   width: 34px; height: 34px; border-radius: 50%;
@@ -724,7 +724,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .case-card-buy .price, .cart-line .price, .product .price { white-space: nowrap; }
 
 /* نزع القاعدة البيضاء تحت صورة الكفر داخل الكروت */
-.case-card-visual .casephoto img { clip-path: inset(0 0 7% 0); }
+.case-card-visual .casephoto img { clip-path: none; }
 .case-card-visual .casephoto { width: auto; height: 100%; }
 
 /* بانينات التصنيف: تدرّج وخطوط أنعم متل الأصل */
