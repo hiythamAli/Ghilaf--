@@ -313,10 +313,12 @@ export function BuildPage() {
         <div className="bld2-row">
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
-              <span>{lang === 'ar' ? `مع ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `With ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`}</span>
+              <span>{cases > 1
+                ? (lang === 'ar' ? `${cases} كفرات، ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `${cases} cases, ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`)
+                : (lang === 'ar' ? `مع ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `With ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`)}</span>
               <b>{money(total)}</b>
             </div>
-            <button className="bld2-addcase" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { swipeSound(); setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span>{t('أضف كفر', lang)}</button>
+            <button className="bld2-addcase" onClick={() => setWhich(true)}><span>+</span>{t('أضف كفر', lang)}</button>
             {others.map((c, i) => (
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
@@ -367,6 +369,7 @@ export function BuildPage() {
           </div>
         </div>
 
+          {stacks.length > 0 && (
           <div className="bld2-stacks">
           {stacks.map((st) => (
             <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
@@ -382,8 +385,10 @@ export function BuildPage() {
             </span>
           ))}
           <button className="bld2-stack-add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('أضف باتشات', lang)}>+</button>
-        </div>
+          </div>
+          )}
 
+          {stacks.length === 0 && (
         <div className="bld2-addwrap">
           <div className="bld2-peek" aria-hidden="true">
             {(items.length ? items.slice(-3).map((i) => i.src) : STICKERS.slice(0, 3)).map((src, n) => (
@@ -392,6 +397,24 @@ export function BuildPage() {
           </div>
           <button className="bld2-addbtn" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }}>{t('أضف باتشات', lang)}</button>
         </div>
+          )}
+
+        {cases > 1 && (
+          <div className="bld2-chips">
+            {caseList.map((cid, i) => (
+              <span key={`${cid}-${i}`} className={`bld2-chip${i === active ? ' on' : ''}`} onClick={() => setActive(i)}>
+                {lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}
+                <button aria-label={t('شيل الكفر', lang)} onClick={(e) => {
+                  e.stopPropagation()
+                  if (caseList.length < 2) return
+                  const nextList = caseList.filter((_, j) => j !== i)
+                  setCaseList(nextList)
+                  setActive(Math.max(0, Math.min(nextList.length - 1, i === 0 ? 0 : i - 1)))
+                }}>×</button>
+              </span>
+            ))}
+          </div>
+        )}
 
         <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
 
@@ -406,7 +429,7 @@ export function BuildPage() {
             </div>
             <div className="which-grid">
               {s.models.slice(0, 4).map((m, n) => (
-                <button key={m.id} className={`which-item${m.id === s.modelId ? ' on' : ''}`} onClick={() => { selectModel(m.id); setWhich(false) }}>
+                <button key={m.id} className={`which-item${m.id === s.modelId ? ' on' : ''}`} onClick={() => { selectModel(m.id); const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { swipeSound(); setCaseList((v) => [...v, next]); setActive(caseList.length) } setWhich(false) }}>
                   <b>{t(m.name, lang)}</b>
                   <span>{n === 0 ? money(basePrice) : `${t('من', lang)} ${money(basePrice)}`}</span>
                 </button>

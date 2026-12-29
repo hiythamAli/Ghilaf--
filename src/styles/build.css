@@ -220,7 +220,6 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 @keyframes bld2-toast { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* stacks fully visible: the floating CTA is gone, the tray opens from the round + */
-.bld2-addwrap { display: none; }
 .bld2-stacks { margin-top: 24px; }
 .bld2-stagewrap { padding-top: 30px; }
 .bld2-meta { top: 8px; }
@@ -334,3 +333,16 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .sh { height: 100dvh; }
 .sh-card { max-height: 66dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .sh-hero { flex: 1 1 auto; min-height: 180px; }
+
+/* الحالة الفاضية: بيل زجاجي عريض فوقه باتشات مروّحة (زي الفيديو) */
+.bld2-addwrap { margin-top: 62px; padding-bottom: 6px; }
+.bld2-peek { height: 92px; top: -52px; }
+.bld2-peek-i { width: 72px; }
+.bld2-addbtn { height: 62px; border-radius: 999px; font-size: 18px; font-weight: 600; letter-spacing: -.1px; background: rgba(255,255,255,.62); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 10px 30px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.85); }
+
+/* شيبس الكفرات (Case 1 ×) */
+.bld2-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.bld2-chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 10px 9px 14px; border-radius: 999px; background: rgba(255,255,255,.6); backdrop-filter: blur(14px) saturate(160%); font-size: 13px; font-weight: 600; color: var(--accent, #14110F); box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+.bld2-chip.on { background: var(--accent, #14110F); color: #fff; }
+.bld2-chip button { width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
+.bld2-chip.on button { background: rgba(255,255,255,.22); }
