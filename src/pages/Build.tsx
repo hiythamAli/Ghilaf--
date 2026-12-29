@@ -323,10 +323,14 @@ export function BuildPage() {
               )
             })()}
             <p className="sh-order">{lang === 'ar' ? `طلبك: ${order.length} باتش · ${money(order.length * PATCH_PRICE)}` : `Your order: ${order.length} ${order.length === 1 ? 'patch' : 'patches'}, ${money(order.length * PATCH_PRICE)}`}</p>
-            <div className="sh-strip">
-              {STICKERS.map((src, i) => (
-                <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
-              ))}
+            <div className="sh-stripwrap">
+              <button className="sh-stripnav l" aria-label="السابق" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: -180, behavior: 'smooth' }) }}>‹</button>
+              <div className="sh-strip">
+                {STICKERS.map((src, i) => (
+                  <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
+                ))}
+              </div>
+              <button className="sh-stripnav r" aria-label="التالي" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: 180, behavior: 'smooth' }) }}>›</button>
             </div>
           </div>
         </div>
