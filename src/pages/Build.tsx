@@ -369,7 +369,7 @@ export function BuildPage() {
           </div>
         </div>
 
-          {stacks.length > 0 && (
+          {order.length > 0 && (
           <div className="bld2-stacks">
           {stacks.map((st) => (
             <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
@@ -388,7 +388,7 @@ export function BuildPage() {
           </div>
           )}
 
-          {stacks.length === 0 && (
+          {order.length === 0 && (
         <div className="bld2-addwrap">
           <div className="bld2-peek" aria-hidden="true">
             {(items.length ? items.slice(-3).map((i) => i.src) : STICKERS.slice(0, 3)).map((src, n) => (
