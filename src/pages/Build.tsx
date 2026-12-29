@@ -20,6 +20,9 @@ export function BuildPage() {
   const [active, setActive] = useState(0)
   const colorId = caseList[active]
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
+  const [landFade] = useState(() => { try { return sessionStorage.getItem('ghilaf.pickcolor') ? (sessionStorage.getItem('ghilaf.fade') || '') : '' } catch { return '' } })
+  const [landing, setLanding] = useState(() => { try { return !!sessionStorage.getItem('ghilaf.pickcolor') } catch { return false } })
+  useEffect(() => { const t = window.setTimeout(() => { setLanding(false); try { sessionStorage.removeItem('ghilaf.pickcolor'); sessionStorage.removeItem('ghilaf.fade') } catch { /* ignore */ } }, 1400); return () => window.clearTimeout(t) }, [])
   const [bagged, setBagged] = useState(false)
   const [fly, setFly] = useState(false)
   const [which, setWhich] = useState(false)
@@ -161,7 +164,8 @@ export function BuildPage() {
   const modelName = s.models.find((m) => m.id === s.modelId)?.name || fallbackModel?.name || ''
 
   return (
-    <main className="bld2" style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>
+    <main className={`bld2${landing ? ' landing' : ''}`} style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>
+      {landing && landFade ? <div className="picker-fade on landing-out" style={{ '--fade': landFade } as React.CSSProperties} aria-hidden /> : null}
       <section className="bld2-tray">
         <div className="bld2-row">
           <div className="bld2-list">

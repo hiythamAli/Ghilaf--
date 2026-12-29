@@ -25,7 +25,7 @@ export function ModelsPage() {
     if (go) return
     setGo(id)
     selectModel(id)
-    try { sessionStorage.setItem('ghilaf.pickcolor', '1') } catch { /* ignore */ }
+    try { sessionStorage.setItem('ghilaf.pickcolor', '1'); sessionStorage.setItem('ghilaf.fade', PANELS.find((x) => x.id === id)?.bg || '') } catch { /* ignore */ }
     window.setTimeout(() => { window.location.hash = '#/build' }, 620)
   }
   return (
