@@ -37,3 +37,13 @@
 .sd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .sd-grid img { width: 100%; height: auto; display: block; }
 .sd-empty { text-align: center; color: rgba(255,255,255,.6); font-size: 13px; margin-top: 40px; }
+.ps-qty { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 2px; }
+.ps-qty button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); background: #fff; font-size: 16px; }
+.ps-qty span { min-width: 20px; text-align: center; font-size: 15px; }
+.ps-order { margin: 4px 0 0; font-size: 11px; color: rgba(0,0,0,.55); text-align: center; }
+.ps-strip { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; }
+.ps-strip > button { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); background: #fff; font-size: 15px; }
+.ps-thumbs { flex: 1; display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
+.ps-thumbs button { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 8px; border: 1px solid rgba(0,0,0,.12); background: #F5F5F5; padding: 2px; }
+.ps-thumbs button.on { border-color: #14110F; }
+.ps-thumbs img { width: 100%; height: 100%; object-fit: contain; }

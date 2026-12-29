@@ -11,6 +11,7 @@ export function PatchShopPage() {
   const [cat, setCat] = useState('')
   const [open, setOpen] = useState<number | null>(null)
   const [picked, setPicked] = useState<number[]>([])
+  const [qty, setQty] = useState(1)
   const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => !cat || catOf(p.i) === cat)
 
   return (
@@ -45,6 +46,21 @@ export function PatchShopPage() {
           <div className="ps-sheet-in" onClick={(e) => e.stopPropagation()}>
             <button className="ps-x" onClick={() => setOpen(null)} aria-label="إغلاق">×</button>
             <img className="ps-big" src={STICKERS[open]} alt={NAMES[open]} />
+            <div className="ps-qty">
+              <button onClick={() => setQty((v) => Math.max(1, v - 1))}>−</button>
+              <span>{qty}</span>
+              <button onClick={() => setQty((v) => v + 1)}>+</button>
+            </div>
+            <p className="ps-order">طلبك: {qty} باتش · {money(qty * PRICE)}</p>
+            <div className="ps-strip">
+              <button onClick={() => { setOpen((open - 1 + STICKERS.length) % STICKERS.length); setQty(1) }} aria-label="السابق">‹</button>
+              <div className="ps-thumbs">
+                {STICKERS.map((src, i) => (
+                  <button key={i} className={i === open ? 'on' : ''} onClick={() => { setOpen(i); setQty(1) }}><img src={src} alt="" /></button>
+                ))}
+              </div>
+              <button onClick={() => { setOpen((open + 1) % STICKERS.length); setQty(1) }} aria-label="التالي">›</button>
+            </div>
             <p className="ps-cat">• {catOf(open)}</p>
             <h2>{NAMES[open]}</h2>
             <p className="ps-price">{money(PRICE)}</p>
@@ -53,7 +69,7 @@ export function PatchShopPage() {
               <div><b>التفاصيل</b><span>٤ × ٤ سم · لاصق قوي</span></div>
               <div><b>التوصيل والاسترجاع</b><span>توصيل لكل مناطق غزة · استرجاع ٣ أيام</span></div>
             </div>
-            <button className="ps-add" onClick={() => { setPicked((v) => [...v, open]); setOpen(null) }}>أضف باتش — {money(PRICE)}</button>
+            <button className="ps-add" onClick={() => { setPicked((v) => [...v, ...Array(qty).fill(open)]); setOpen(null); setQty(1) }}>أضف باتش — {money(qty * PRICE)}</button>
           </div>
         </div>
       )}
