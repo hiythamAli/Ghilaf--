@@ -6,7 +6,7 @@ import olive from '../assets/cases/olive.webp'
 import cream from '../assets/cases/cream.webp'
 import { t, useLang } from '../lib/i18n'
 
-const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
+import { STICKERS } from '../data/stickers'
 
 // اختيار الموبايل: أشرطة ملوّنة بعرض الشاشة متل الأصل — الاسم يسار والصورة يمين مع ستيكرات
 const PANELS = [

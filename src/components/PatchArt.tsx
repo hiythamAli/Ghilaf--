@@ -125,6 +125,7 @@ export function PatchArt({ art }: { art: Art }) {
     )
   }
 
+  if (art.kind !== 'text') return null
   const len = art.text.length
   const fs = len <= 3 ? 40 : len <= 6 ? 30 : len <= 10 ? 23 : 18
   const shape = art.shape || 'rect'
@@ -160,6 +161,7 @@ export function PatchArt({ art }: { art: Art }) {
 }
 
 export function PatchSVG({ art, className }: { art: Art; className?: string }) {
+  if (art.kind === 'img') return <img src={art.src} alt="" className={className} style={{ display: 'block', width: '100%', height: 'auto' }} />
   return (
     <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">
       <PatchArt art={art} />

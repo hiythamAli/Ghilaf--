@@ -4,6 +4,7 @@ import { money, norm } from '../lib/format'
 import { addLine, findModel, selectModel, useStore } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
+import { coverOf } from '../data/stickers'
 import skPalestine from '../assets/sketch-palestine.webp'
 import skArabic from '../assets/sketch-arabic.webp'
 import skCoffee from '../assets/sketch-coffee.webp'
@@ -222,7 +223,7 @@ export function PatchesPage() {
             onClick={() => setCat(cat === c.id ? '' : c.id)}
           >
             <span className="cat-art">
-              {SKETCH[c.id] ? <img src={SKETCH[c.id]} alt="" loading="lazy" /> : null}
+              {coverOf(c.id) ? <img src={coverOf(c.id)} alt="" loading="lazy" /> : null}
             </span>
             <span className="cat-label">{c.name}</span>
           </button>

@@ -2,11 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
 import { addLine, findColor, useStore } from '../lib/store'
 import { money } from '../lib/format'
-import { NAMES, CATS, catOf } from './PatchShop'
+import { NAMES, STICKERS, catName } from '../data/stickers'
 
-const STICKERS = Object.entries(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' }))
-  .sort((a, b) => Number(a[0].match(/st(\d+)/)?.[1] || 0) - Number(b[0].match(/st(\d+)/)?.[1] || 0))
-  .map(([, v]) => v as string)
 const PATCH_PRICE = 15
 
 type Item = { id: string; src: string; x: number; y: number; r: number }
@@ -179,7 +176,7 @@ export function BuildPage() {
           <div className="bld2-sheet-in" onClick={(e) => e.stopPropagation()}>
             <button className="bld2-sheet-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button>
             <img className="bld2-big" src={STICKERS[sheet]} alt={NAMES[sheet]} />
-            <p className="bld2-cat">• {catOf(sheet)}</p>
+            <p className="bld2-cat">• {catName(sheet)}</p>
             <h2>{NAMES[sheet]}</h2>
             <p className="bld2-p">باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.</p>
             <div className="bld2-strip">

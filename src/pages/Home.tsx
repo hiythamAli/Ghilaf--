@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useStore, findModel } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
-const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
+import { STICKERS } from '../data/stickers'
 
-const SHOWN = [0, 1, 3, 4]
 
 // مواضع الستيكرات باللوح الثاني (مقيسة من الأصل: يسار، أعلى نسبةً للوح، عرض)
 const SPOTS: [number, number, number, number][] = [
@@ -24,6 +23,7 @@ export function Home() {
   const model = findModel(s, s.modelId)
   const [i, setI] = useState(0)
   const [ready, setReady] = useState(false)
+  const [rise, setRise] = useState(true)
   const [splash, setSplash] = useState(() => { try { return !sessionStorage.getItem('gh.splash') } catch { return true } })
 
   useEffect(() => {
@@ -42,6 +42,12 @@ export function Home() {
     return () => clearInterval(id)
   }, [])
 
+  useEffect(() => {
+    setRise(false)
+    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setRise(true)) })
+    return () => cancelAnimationFrame(raf)
+  }, [i])
+
   const m = MOODS[i]
   const vars = { '--bg': m.bg, '--ink': m.ink, '--pill': m.pill, '--pill-ink': m.pillInk } as React.CSSProperties
 
@@ -58,7 +64,7 @@ export function Home() {
         <span className="fd-pill">تسوّق الكفرات</span>
         <div className="fd-cases">
           {s.colors.slice(0, 4).map((c, n) => (
-            <span className={`fd-case${n < SHOWN[i] ? ' on' : ''}`} style={{ transitionDelay: `${n * 90}ms` }} key={c.id}>
+            <span className={`fd-case${rise ? ' on' : ''}`} style={{ transitionDelay: `${n * 90}ms` }} key={c.id}>
               <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={[]} showLogo={false} />
             </span>
           ))}

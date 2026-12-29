@@ -16,6 +16,8 @@ export type CaseColor = {
   stock: number
 }
 
+import { stickerPatches } from './stickers'
+
 export type PatchCategory = { id: string; name: string }
 
 export type IconName =
@@ -25,6 +27,7 @@ export type IconName =
 export type PatchArt =
   | { kind: 'text'; text: string; sub?: string; bg: string; fg: string; font?: 'heavy' | 'serif'; shape?: 'rect' | 'pill' | 'circle' }
   | { kind: 'icon'; icon: IconName; bg: string; fg: string }
+  | { kind: 'img'; src: string }
 
 export type Patch = {
   id: string
@@ -67,7 +70,6 @@ export const patchCategories: PatchCategory[] = [
   { id: 'arabic', name: 'عربي' },
   { id: 'coffee', name: 'قهوة' },
   { id: 'sport', name: 'رياضة' },
-  { id: 'cars', name: 'سيارات' },
   { id: 'gym', name: 'جيم' },
   { id: 'life', name: 'حياة' },
 ]
@@ -257,34 +259,7 @@ const T = (text: string, bg: string, fg: string, extra: Partial<Extract<PatchArt
   ({ kind: 'text', text, bg, fg, ...extra })
 const I = (icon: IconName, bg: string, fg: string): PatchArt => ({ kind: 'icon', icon, bg, fg })
 
-export const patches: Patch[] = [
-  { id: 'p-olive', name: 'غصن زيتون', category: 'palestine', price: 15, stock: 40, size: 'm', art: I('olive', '#F3EEE1', '#3F5335'), desc: 'باتش مخملي بغصن زيتون وحدّ أخضر.' },
-  { id: 'p-watermelon', name: 'بطيخ', category: 'palestine', price: 15, stock: 36, size: 'm', art: I('watermelon', '#F6F1E4', '#B23A48') },
-  { id: 'p-keffiyeh', name: 'كوفية', category: 'palestine', price: 18, stock: 22, size: 'l', art: I('keffiyeh', '#F3EEE1', '#1F1B18') },
-  { id: 'p-tatreez', name: 'تطريز', category: 'palestine', price: 18, stock: 18, size: 'l', art: I('tatreez', '#6E2231', '#FFF0D6') },
-  { id: 'p-gaza', name: 'غزة', category: 'palestine', price: 15, stock: 30, size: 'm', art: T('غزة', '#1F1B18', '#FFF0D6', { font: 'heavy' }) },
-  { id: 'p-dome', name: 'قبة الصخرة', category: 'palestine', price: 18, stock: 14, size: 'm', art: I('dome', '#F3EEE1', '#8A6A2F') },
-  { id: 'p-zalame', name: 'يا زلمة', category: 'arabic', price: 15, stock: 44, size: 'm', art: T('يا زلمة', '#FFF0D6', '#4A111C', { font: 'heavy' }) },
-  { id: 'p-bukra', name: 'بكرا أحلى', category: 'arabic', price: 15, stock: 33, size: 'm', art: T('بكرا أحلى', '#DDE2EC', '#1B2438', { font: 'heavy' }) },
-  { id: 'p-haki', name: 'ما بحب الحكي', category: 'arabic', price: 15, stock: 20, size: 'l', art: T('ما بحب الحكي', '#1F1B18', '#F3EEE1') },
-  { id: 'p-mazaj', name: 'مزاج', category: 'arabic', price: 12, stock: 50, size: 's', art: T('مزاج', '#6E2231', '#FFF0D6', { shape: 'pill' }) },
-  { id: 'p-yalla', name: 'يلا بينا', category: 'arabic', price: 12, stock: 41, size: 's', art: T('يلا بينا', '#E2E5DA', '#2C3324', { shape: 'pill' }) },
-  { id: 'p-coffee', name: 'قهوة أول', category: 'coffee', price: 15, stock: 38, size: 'm', art: I('coffee', '#F3EEE1', '#4A2C1A') },
-  { id: 'p-karak', name: 'كرك', category: 'coffee', price: 15, stock: 27, size: 'm', art: I('karak', '#EBCFD2', '#4A111C') },
-  { id: 'p-qahwa', name: 'قهوة سادة', category: 'coffee', price: 12, stock: 35, size: 's', art: T('قهوة سادة', '#F6F1E4', '#4A2C1A') },
-  { id: 'p-ball', name: 'كرة قدم', category: 'sport', price: 15, stock: 29, size: 'm', art: I('football', '#F3EEE1', '#1F1B18') },
-  { id: 'p-goal', name: 'GOAL', category: 'sport', price: 12, stock: 31, size: 's', art: T('GOAL', '#1F1B18', '#FFF0D6', { shape: 'pill' }) },
-  { id: 'p-car', name: 'جيب', category: 'cars', price: 15, stock: 25, size: 'm', art: I('car', '#DDE2EC', '#1B2438') },
-  { id: 'p-4x4', name: '4×4', category: 'cars', price: 12, stock: 22, size: 's', art: T('4×4', '#2C2A28', '#EBCFD2', { shape: 'pill' }) },
-  { id: 'p-drift', name: 'دريفت', category: 'cars', price: 12, stock: 19, size: 's', art: T('دريفت', '#6E2231', '#FFF0D6', { shape: 'pill' }) },
-  { id: 'p-rep', name: 'كمان جولة', category: 'gym', price: 15, stock: 24, size: 'm', art: T('كمان جولة', '#1F1B18', '#EBCFD2') },
-  { id: 'p-iron', name: 'حديد', category: 'gym', price: 15, stock: 21, size: 'm', art: I('dumbbell', '#E2E5DA', '#2C3324') },
-  { id: 'p-heart', name: 'قلب', category: 'life', price: 12, stock: 40, size: 's', art: I('heart', '#F6F1E4', '#B23A48') },
-  { id: 'p-star', name: 'نجمة', category: 'life', price: 10, stock: 45, size: 's', art: I('star', '#FFF0D6', '#8A6A2F') },
-  { id: 'p-sun', name: 'شمس', category: 'life', price: 12, stock: 26, size: 's', art: I('sun', '#EBCFD2', '#8A4A22') },
-  { id: 'p-cat', name: 'بسة', category: 'life', price: 15, stock: 17, size: 'm', art: I('cat', '#F3EEE1', '#4A3A26') },
-  { id: 'p-sabr', name: 'صبر', category: 'life', price: 12, stock: 30, size: 's', art: T('صبر', '#4C5341', '#FFF0D6', { shape: 'pill' }) },
-]
+export const patches: Patch[] = stickerPatches
 
 export type Zone = { id: string; name: string; fee: number; days: string }
 export const zones: Zone[] = [
