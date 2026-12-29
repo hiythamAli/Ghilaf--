@@ -60,13 +60,10 @@ export function CartPage() {
         {s.cart.map((l) => (
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
-              <LineArt kind={l.kind} refId={l.refId} />
-              {!!l.patchSrcs?.length && (
-                <span className="cart-line-patches">
-                  {l.patchSrcs.slice(0, 3).map((src, i) => (
-                    <img key={i} src={src} alt="" style={{ transform: `rotate(${[-8, 4, 10][i] || 0}deg)`, left: `${[6, 30, 54][i] || 0}px`, top: `${[16, 8, 20][i] || 0}px` }} />
-                  ))}
-                </span>
+              {l.patchSrcs?.length ? (
+                <img className="cart-line-patch" src={l.patchSrcs[0]} alt="" />
+              ) : (
+                <LineArt kind={l.kind} refId={l.refId} />
               )}
             </div>
             <div className="cart-line-body">
@@ -87,7 +84,9 @@ export function CartPage() {
             </div>
             <div className="cart-line-side">
               <span className="price">{money(l.price * l.qty)}</span>
-              <button className="link-btn" onClick={() => removeLine(l.id)}>شيل</button>
+              <button className="cart-trash" onClick={() => removeLine(l.id)} aria-label={t('شيل', lang)}>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 7h16M9.5 7V5h5v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6" /></svg>
+              </button>
             </div>
           </article>
         ))}

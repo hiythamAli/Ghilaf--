@@ -39,7 +39,12 @@ export function BoardPage() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
   const [light, setLight] = useState(false)
-  const [range, setRange] = useState<[number, number]>([0, 60])
+  const priceMin = useMemo(() => Math.min(...s.patches.map((p) => p.price)), [s.patches])
+  const priceMax = useMemo(() => Math.max(...s.patches.map((p) => p.price)), [s.patches])
+  const [range, setRange] = useState<[number, number]>(() => [
+    Math.min(...s.patches.map((p) => p.price)),
+    Math.max(...s.patches.map((p) => p.price)),
+  ])
   const [open, setOpen] = useState<string | null>(null)
   const [pan, setPan] = useState(() => ({ x: -18, y: -8 }))
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.82 : 1))
@@ -221,8 +226,8 @@ export function BoardPage() {
               ))}
             </div>
             <div className="coll-price">
-              <input type="range" min={0} max={60} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1]), range[1]])} aria-label={t('أقل سعر', lang)} />
-              <input type="range" min={0} max={60} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
+              <input type="range" min={priceMin} max={priceMax} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1]), range[1]])} aria-label={t('أقل سعر', lang)} />
+              <input type="range" min={priceMin} max={priceMax} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
               <div className="coll-price-l"><span>{money(range[0])}</span><span>{money(range[1])}</span></div>
             </div>
           </div>
