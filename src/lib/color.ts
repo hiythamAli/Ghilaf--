@@ -20,8 +20,8 @@ export function hexToHsl(hex: string): [number, number, number] {
 
 export function tintOf(hex: string): string {
   const [h, s] = hexToHsl(hex)
-  const sat = Math.min(s, 42)
-  return `hsl(${h} ${sat}% 89%)`
+  const sat = Math.min(s, 12)
+  return `hsl(${h} ${sat}% 91%)`
 }
 
 export function accentOf(hex: string): string {
