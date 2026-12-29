@@ -17,8 +17,8 @@
 .fd-case:nth-child(2) { left: 93px; width: 131px; z-index: 2; }
 .fd-case:nth-child(3) { left: 174px; width: 127px; z-index: 3; }
 .fd-case:nth-child(4) { left: 248px; width: 139px; z-index: 4; }
-.fd-card--patches { justify-content: flex-start; padding-top: 34px; }
-.fd-patches { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 120px; margin-top: 20px; overflow: hidden; pointer-events: none; z-index: 1; }
+.fd-card--patches { justify-content: flex-start; padding-top: 34px; min-height: 430px; }
+.fd-patches { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 190px; margin-top: 20px; overflow: hidden; pointer-events: none; z-index: 1; }
 .fd-patch { position: absolute; display: block; }
 .fd-patch img { width: 100%; height: auto; display: block; }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(56px); } to { opacity: 1; transform: translateY(0); } }
