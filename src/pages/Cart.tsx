@@ -62,10 +62,15 @@ export function CartPage() {
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
               <LineArt kind={l.kind} refId={l.refId} />
-              {!!l.patchSrcs?.length && (
-                <span className="cart-line-patches">
-                  {l.patchSrcs.slice(0, 3).map((src, i) => (
-                    <img key={i} src={src} alt="" style={{ transform: `rotate(${[-8, 3, 10][i] || 0}deg)` }} />
+              {!!l.patchPlace?.length && (
+                <span className="cart-line-pin-layer" aria-hidden>
+                  {l.patchPlace.map((p, i) => (
+                    <img
+                      key={i}
+                      src={p.src}
+                      alt=""
+                      style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${26 * (p.sc || 1)}%`, transform: `translate(-50%, -50%) rotate(${p.r}deg)` }}
+                    />
                   ))}
                 </span>
               )}

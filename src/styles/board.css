@@ -170,7 +170,8 @@
 .nav-ico-bag { margin-inline-start: 0; }
 .nav-badge { position: absolute; top: -2px; inset-inline-end: -4px; min-width: 17px; height: 17px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
 .cart-line-art { position: relative; display: grid; place-items: center; overflow: visible; }
-.cart-line-patches { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-end; z-index: 2; }
-.cart-line-patches img { width: 27px; height: 27px; object-fit: contain; margin-left: -9px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.cart-line-pin-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.cart-line-pin-layer img { position: absolute; height: auto; object-fit: contain; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.28)); }
+
 .cart-trash { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .16); background: transparent; color: var(--ink); cursor: pointer; }
 .cart-trash:hover { background: rgba(0, 0, 0, .04); }

@@ -215,9 +215,12 @@ export function BuildPage() {
       const [a, b] = [...itemPts.current.values()]
       const dist = Math.hypot(a.x - b.x, a.y - b.y)
       const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
-      setItems((v) => v.map((i) => (i.id === g.id
-        ? { ...i, sc: Math.max(0.4, Math.min(2.6, g.sc * (dist / (g.d || dist)))), r: Math.round(g.r + (ang - g.a)) }
-        : i)))
+      setItems((v) => v.map((i) => {
+        if (i.id !== g.id) return i
+        const sc = Math.max(0.45, Math.min(2.4, g.sc * (dist / (g.d || dist))))
+        const c = clampTo(i.x, i.y, sc)
+        return { ...i, sc, x: c.x, y: c.y, r: Math.round(g.r + (ang - g.a)) }
+      }))
       return
     }
     const d = drag.current
@@ -232,7 +235,7 @@ export function BuildPage() {
       if (cb && e.clientX < cb.camR && e.clientY < cb.camB) return
       const x = ((e.clientX - d.dx - box.left) / box.width) * 100
       const y = ((e.clientY - d.dy - box.top) / box.height) * 100
-      setItems((v) => v.map((i) => (i.id === d.id ? { ...i, x: Math.max(4, Math.min(96, x)), y: Math.max(4, Math.min(96, y)) } : i)))
+      setItems((v) => v.map((i) => (i.id === d.id ? { ...i, ...clampTo(x, y, i.sc) } : i)))
     } else {
       const cx = box.left + (it.x / 100) * box.width
       const cy = box.top + (it.y / 100) * box.height
@@ -249,11 +252,23 @@ export function BuildPage() {
     if (!d || !e) return
     const box = caseBox()
     if (!box) return
-    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom && !(e.clientX < box.camR && e.clientY < box.camB)
+    // تسامح بسيط عند الحواف: الباتش الملزوق عالحد ما بينشال لما ترفع إيدك قريب منه
+    const tw = (box.right - box.left) * 0.06, th = (box.bottom - box.top) * 0.06
+    const inside = e.clientX >= box.left - tw && e.clientX <= box.right + tw && e.clientY >= box.top - th && e.clientY <= box.bottom + th && !(e.clientX < box.camR && e.clientY < box.camB)
     if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0) }
   }
 
   // حدود الكفر نفسه: الباتش ما بينزل إلا جوّا شكل الكفر
+  // الباتش ما بيطلع عن حد الكفر: الهامش بيكبر مع الحجم واللف
+  const clampTo = (x: number, y: number, sc: number) => {
+    const hw = 13 * sc * 1.18
+    const hh = 9.4 * sc * 1.18
+    const nx = Math.max(hw, Math.min(100 - hw, x))
+    let ny = Math.max(hh, Math.min(100 - hh, y))
+    // فوق جنب الكاميرا: الباتش ما بيركب على الكاميرا
+    if (nx - hw < 46 && ny - hh < 22) ny = 22 + hh
+    return { x: nx, y: ny }
+  }
   const caseBox = () => {
     const el = document.querySelector('.bld2-case') as HTMLElement | null
     const r = el?.getBoundingClientRect()
@@ -283,7 +298,8 @@ export function BuildPage() {
     const y = ((e.clientY - box.top) / (box.bottom - box.top)) * 100
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, sc: 1, ci: active }])
+    const c = clampTo(x, y, 1)
+    setItems((v) => [...v, { id, src: g.src, x: c.x, y: c.y, r: 0, sc: 1, ci: active }])
     setSel(id)
   }
 
@@ -308,6 +324,7 @@ export function BuildPage() {
         colorHex: c.hex,
         patchNames: names,
         patchSrcs: srcs,
+        patchPlace: mine.map((it) => ({ src: it.src, x: it.x, y: it.y, r: it.r, sc: it.sc })),
       })
     })
     setFly(true)
@@ -338,7 +355,9 @@ export function BuildPage() {
             <div className="bld2-meta">
               <span>{cases > 1
                 ? (lang === 'ar' ? `${cases} كفرات، ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `${cases} cases, ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`)
-                : (lang === 'ar' ? `مع ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `With ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`)}</span>
+                : placedCount === 0
+                  ? t('كفر بس', lang)
+                  : (lang === 'ar' ? `مع ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `With ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`)}</span>
               <b>{money(total)}</b>
             </div>
             <button className="bld2-addcase" onClick={() => setWhich(true)}><span>+</span>{t('أضف كفر', lang)}</button>
@@ -451,7 +470,7 @@ export function BuildPage() {
           </div>
         )}
 
-        <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
+        <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('دوس «أضف باتشات» واختار اللي بدك ياه.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
 
       </section>
 
