@@ -78,3 +78,35 @@ body.no-tab { padding-bottom: 0; }
 .bld2-ghost { position: fixed; width: 84px; height: 84px; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; z-index: 120; filter: drop-shadow(0 6px 14px rgba(0,0,0,.28)); }
 .bld2-allp { display: inline-block; margin: 10px 0 4px; font-size: 12px; color: #14110F; text-decoration: underline; }
 .bld2-trayall { margin-inline-start: auto; margin-inline-end: 12px; color: #DFFF4F; font-size: 13px; text-decoration: none; }
+
+/* patch detail sheet (matches the original f178) */
+.sh { position: fixed; inset: 0; z-index: 95; background: #0E0D0C; display: flex; flex-direction: column; animation: sh-in .28s ease both; }
+@keyframes sh-in { from { opacity: 0 } to { opacity: 1 } }
+.sh-hero { position: relative; flex: 1 1 auto; min-height: 190px; display: grid; place-items: center; overflow: hidden; }
+.sh-blur { position: absolute; inset: -24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; opacity: .22; filter: blur(2px) brightness(.55); pointer-events: none; }
+.sh-blur img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.sh-big { position: relative; width: 200px; height: 200px; object-fit: contain; filter: drop-shadow(0 12px 26px rgba(0,0,0,.65)); }
+.sh-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 19px; line-height: 1; }
+.sh-nav.l { left: 10px } .sh-nav.r { right: 10px }
+.sh-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.sh-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.3) }
+.sh-dots i.on { background: #fff }
+.sh-card { position: relative; background: #1B1917; color: #F5F5F7; border-radius: 18px 18px 0 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); max-height: 62dvh; overflow-y: auto; }
+.sh-grab { display: block; width: 44px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); margin: 0 auto 12px; }
+.sh-cat { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.85); }
+.sh-dot { width: 7px; height: 7px; border-radius: 50%; background: #8A8A8A; }
+.sh-x { margin-inline-start: auto; border: 0; background: transparent; color: #fff; font-size: 20px; line-height: 1; }
+.sh-head { display: flex; align-items: baseline; gap: 12px; margin-top: 10px; }
+.sh-head h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
+.sh-head b { margin-inline-start: auto; font-size: 20px; font-weight: 400; color: rgba(255,255,255,.92); }
+.sh-sub { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,.62); }
+.sh-acc { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 0; border: 0; border-top: 1px solid rgba(255,255,255,.14); background: transparent; color: #F5F5F7; font: inherit; font-size: 15px; }
+.sh-body { margin: 0 0 12px; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.6); }
+.sh-add { display: flex; align-items: center; width: 100%; height: 54px; margin-top: 14px; border: 0; border-radius: 12px; background: #F2EDE4; color: #14110F; font: inherit; font-size: 16px; font-weight: 600; }
+.sh-add span { flex: 1; padding-inline-start: 18px; text-align: start; }
+.sh-add b { padding: 0 18px; border-inline-start: 1px solid rgba(0,0,0,.15); align-self: stretch; display: flex; align-items: center; font-weight: 500; }
+.sh-order { margin: 10px 0 0; font-size: 12px; color: rgba(255,255,255,.5); }
+.sh-strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+.sh-strip button { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #221F1D; padding: 4px; }
+.sh-strip button.on { border-color: #fff; }
+.sh-strip img { width: 100%; height: 100%; object-fit: contain; }

@@ -24,6 +24,7 @@ export function BuildPage() {
   const [tray, setTray] = useState(false)
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
+  const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [pickedIds] = useState<string[]>(getPicked)
   const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
@@ -218,20 +219,32 @@ export function BuildPage() {
       )}
 
       {sheet !== null && (
-        <div className="bld2-sheet" onClick={() => setSheet(null)}>
-          <div className="bld2-sheet-in" onClick={(e) => e.stopPropagation()}>
-            <button className="bld2-sheet-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button>
-            <img className="bld2-big" src={STICKERS[sheet]} alt={NAMES[sheet]} />
-            <p className="bld2-cat">• {catName(sheet)}</p>
-            <h2>{NAMES[sheet]}</h2>
-            <p className="bld2-p">باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.</p>
-            <a className="bld2-allp" href="#/board">كل الباتشات على الطاولة ›</a>
-            <div className="bld2-strip">
+        <div className="sh" onClick={() => setSheet(null)}>
+          <div className="sh-hero">
+            <div className="sh-blur" aria-hidden>
+              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" />)}
+            </div>
+            <button className="sh-nav l" aria-label="السابق" onClick={(e) => { e.stopPropagation(); setSheet((sheet - 1 + STICKERS.length) % STICKERS.length) }}>‹</button>
+            <img className="sh-big" src={STICKERS[sheet]} alt={NAMES[sheet]} />
+            <button className="sh-nav r" aria-label="التالي" onClick={(e) => { e.stopPropagation(); setSheet((sheet + 1) % STICKERS.length) }}>›</button>
+            <div className="sh-dots"><i className="on" /><i /></div>
+          </div>
+          <div className="sh-card" onClick={(e) => e.stopPropagation()}>
+            <span className="sh-grab" />
+            <div className="sh-cat"><span className="sh-dot" />{catName(sheet)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
+            <div className="sh-head"><h2>{NAMES[sheet]}</h2><b>{money(PATCH_PRICE)}</b></div>
+            <p className="sh-sub">باتش مخملي مطرّز — {catName(sheet)}</p>
+            <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
+            {acc === 'd' && <p className="sh-body">قصّة دايك-كت بحواف بيضاء، يلزق على قماش الكفر وبينشال بدون أثر. المقاس ٦×٦ سم تقريباً.</p>}
+            <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>التوصيل والإرجاع<span>{acc === 'r' ? '−' : '+'}</span></button>
+            {acc === 'r' && <p className="sh-body">توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.</p>}
+            <button className="sh-add bld2-addp" onClick={() => { add(STICKERS[sheet]); setSheet(null) }}><span>أضف الباتش</span><b>{money(PATCH_PRICE)}</b></button>
+            <p className="sh-order">طلبك: {cases} كفر، {items.length} باتش، {money(total)}</p>
+            <div className="sh-strip">
               {STICKERS.map((src, i) => (
                 <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
               ))}
             </div>
-            <button className="bld2-addp" onClick={() => { add(STICKERS[sheet]); setSheet(null) }}>أضف باتش — {money(PATCH_PRICE)}</button>
           </div>
         </div>
       )}
