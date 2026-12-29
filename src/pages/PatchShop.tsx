@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { money } from '../lib/format'
 
-const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
+const STICKERS = Object.entries(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' }))
+  .sort((a, b) => Number(a[0].match(/st(\d+)/)?.[1] || 0) - Number(b[0].match(/st(\d+)/)?.[1] || 0))
+  .map(([, v]) => v as string)
 export const NAMES = ['صقر', 'زيتون', 'بطيخ', 'فنجان قهوة', 'كاسيت', 'برق', 'عقرب', 'رمّان', 'صبار', 'حمامة', 'قط', 'هيدفون', 'كرة قدم', 'قفاز ملاكمة', 'وردة', 'حية', 'هلال ونجمة', 'أسطوانة', 'كاميرا', 'زهر', 'لهب', 'تاج', 'ألماسة', 'فراشة', 'نظارة', 'سلسلة', 'صدفة', 'برتقالة', 'خميسة', 'سكات']
 export const CATS = ['رياضة', 'شارات', 'حيوانات', 'أكل', 'موسيقى', 'رموز']
 export const catOf = (i: number) => CATS[i % CATS.length]

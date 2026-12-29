@@ -7,8 +7,9 @@ const SHOWN = [0, 1, 3, 4]
 
 // مواضع الستيكرات باللوح الثاني (مقيسة من الأصل: يسار، أعلى نسبةً للوح، عرض)
 const SPOTS: [number, number, number, number][] = [
-  [-47, 275, 187, 0], [27, 332, 203, 4], [71, 275, 146, 12], [133, 290, 194, 7],
-  [193, 393, 161, 15], [237, 249, 220, 2], [265, 355, 188, 21], [-72, 359, 182, 9],
+  [-52, 150, 210, 0], [22, 205, 226, 4], [66, 140, 176, 12], [128, 168, 214, 7],
+  [188, 246, 196, 15], [232, 126, 244, 2], [262, 222, 212, 21], [-76, 232, 206, 9],
+  [96, 262, 190, 26], [176, 108, 168, 18], [286, 152, 178, 5], [8, 104, 172, 24],
 ]
 
 const MOODS = [
@@ -32,7 +33,7 @@ export function Home() {
   useEffect(() => {
     if (!splash) return
     try { sessionStorage.setItem('gh.splash', '1') } catch { /* ignore */ }
-    const t = setTimeout(() => setSplash(false), 1900)
+    const t = setTimeout(() => setSplash(false), 2900)
     return () => clearTimeout(t)
   }, [splash])
   useEffect(() => {

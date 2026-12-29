@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
 import { addLine, findColor, useStore } from '../lib/store'
 import { money } from '../lib/format'
+import { NAMES, CATS, catOf } from './PatchShop'
 
-const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
+const STICKERS = Object.entries(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' }))
+  .sort((a, b) => Number(a[0].match(/st(\d+)/)?.[1] || 0) - Number(b[0].match(/st(\d+)/)?.[1] || 0))
+  .map(([, v]) => v as string)
 const PATCH_PRICE = 15
 
 type Item = { id: string; src: string; x: number; y: number; r: number }
@@ -16,6 +19,7 @@ export function BuildPage() {
   const colorId = caseList[active]
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
   const [bagged, setBagged] = useState(false)
+  const [sheet, setSheet] = useState<number | null>(null)
   const color = findColor(s, colorId) || s.colors[0]
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
@@ -170,6 +174,24 @@ export function BuildPage() {
         </div>
       )}
 
+      {sheet !== null && (
+        <div className="bld2-sheet" onClick={() => setSheet(null)}>
+          <div className="bld2-sheet-in" onClick={(e) => e.stopPropagation()}>
+            <button className="bld2-sheet-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button>
+            <img className="bld2-big" src={STICKERS[sheet]} alt={NAMES[sheet]} />
+            <p className="bld2-cat">• {catOf(sheet)}</p>
+            <h2>{NAMES[sheet]}</h2>
+            <p className="bld2-p">باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.</p>
+            <div className="bld2-strip">
+              {STICKERS.map((src, i) => (
+                <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
+              ))}
+            </div>
+            <button className="bld2-addp" onClick={() => { add(STICKERS[sheet]); setSheet(null) }}>أضف باتش — {money(PATCH_PRICE)}</button>
+          </div>
+        </div>
+      )}
+
       {tray && (
         <div className="bld2-trayover">
           <div className="bld2-trayhead">
@@ -177,7 +199,7 @@ export function BuildPage() {
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
           <div className="bld2-grid">
-            {STICKERS.map((src) => <button key={src} onClick={() => add(src)}><img src={src} alt="" /></button>)}
+            {STICKERS.map((src, i) => <button key={src} onClick={() => setSheet(i)}><img src={src} alt="" /></button>)}
           </div>
         </div>
       )}
