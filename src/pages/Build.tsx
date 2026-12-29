@@ -39,9 +39,9 @@ export function BuildPage() {
     const cols = 8, rows = 6
     const c = i % cols, r = Math.floor(i / cols) % rows
     const jx = ((i * 37) % 40) - 20, jy = ((i * 53) % 34) - 17
-    return { x: 90 + c * 210 + jx, y: 110 + r * 200 + jy, r: ((i * 29) % 24) - 12 }
+    return { x: 70 + c * 150 + jx * 0.6, y: 80 + r * 150 + jy * 0.6, r: ((i * 29) % 24) - 12 }
   })
-  const [pp, setPp] = useState({ x: -140, y: -90 })
+  const [pp, setPp] = useState({ x: -60, y: -50 })
   const [pz, setPz] = useState(1)
   const panDrag = useRef<{ x: number; y: number; px: number; py: number; vx: number; vy: number; t: number } | null>(null)
   const ptsRef = useRef(new Map<number, { x: number; y: number }>())

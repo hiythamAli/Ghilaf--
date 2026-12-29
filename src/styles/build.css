@@ -300,7 +300,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack .bld2-stack-count { top: auto !important; inset-inline-end: auto !important; bottom: 0 !important; inset-inline-start: 0 !important; }
 
 /* شريط إضافة الباتشات داخل شبكة الاختيار */
-.bld2-traybar { position: sticky; bottom: 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(10,9,8,.92) 40%); }
+.bld2-traybar { flex: 0 0 auto; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(10,9,8,.92) 40%); }
 .bld2-trayadd { display: flex; align-items: center; width: 100%; height: 54px; border: 0; border-radius: 14px; background: #F2EDE4; color: #14110F; font: inherit; font-size: 16px; font-weight: 600; }
 .bld2-trayadd:disabled { opacity: .5; }
 .bld2-trayadd span { flex: 1; padding-inline-start: 18px; text-align: start; }
@@ -314,10 +314,14 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-layer .bld2-it { z-index: 1; }
 
 /* لوحة باتشات حرة: سحب بكل اتجاه مع قصور ذاتي وتكبير بإصبعين */
-.bld2-pan { position: absolute; inset: 44px 0 84px; overflow: hidden; touch-action: none; }
+.bld2-pan { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
 .bld2-world { position: absolute; left: 0; top: 0; width: 1800px; height: 1400px; will-change: transform; }
 .bld2-pin { position: absolute; width: 92px; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .bld2-pin img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
 .bld2-pin-check { position: absolute; top: -4px; inset-inline-end: -4px; width: 22px; height: 22px; border-radius: 50%; background: #14110F; color: #fff; font-size: 12px; display: grid; place-items: center; }
 /* زر إضافة زجاجي (liquid glass) */
 .bld2-stack-add { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.22)); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 8px 24px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -6px 14px rgba(255,255,255,.25); color: #14110F; font-size: 26px; }
+
+.bld2-trayover { display: flex; flex-direction: column; }
+.bld2-world { width: 1500px; height: 1200px; }
+.bld2-pin { width: 78px; }
