@@ -7,7 +7,7 @@ import { getPicked } from '../lib/picked'
 
 const PATCH_PRICE = 15
 
-type Item = { id: string; src: string; x: number; y: number; r: number }
+type Item = { id: string; src: string; x: number; y: number; r: number; ci: number }
 type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
 
 export function BuildPage() {
@@ -42,7 +42,7 @@ export function BuildPage() {
 
   const add = (src: string) => {
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src, x: 50, y: 46, r: 0 }])
+    setItems((v) => [...v, { id, src, x: 50, y: 46, r: 0, ci: active }])
     setSel(id)
     setTray(false)
   }
@@ -94,7 +94,7 @@ export function BuildPage() {
     const x = ((e.clientX - box.left) / box.width) * 100
     const y = ((e.clientY - box.top) / box.height) * 100
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0 }])
+    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, ci: active }])
     setSel(id)
   }
 
@@ -140,7 +140,7 @@ export function BuildPage() {
             ))}
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => setSel(null)}>
               {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
-              {items.map((it) => (
+              {items.filter((i) => i.ci === active).map((it) => (
                 <div
                   key={it.id}
                   className={`bld2-it${sel === it.id ? ' sel' : ''}`}
@@ -193,11 +193,11 @@ export function BuildPage() {
         )}
 
         <div className="bld2-patches">
-          {items.map((it) => (
+          {items.filter((i) => i.ci === active).map((it) => (
             <div key={it.id} className="bld2-chosen" onClick={() => setSel(it.id)}>
-              <img src={it.src} alt="" />
+              <img src={it.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, it.src)} />
               <button className="bld2-x" onClick={(e) => { e.stopPropagation(); setItems((v) => v.filter((i) => i.id !== it.id)) }}>×</button>
-              <span className="bld2-badge">{items.length}</span>
+              <span className="bld2-badge">{items.filter((i) => i.ci === active).length}</span>
             </div>
           ))}
           <button className="bld2-plus" onClick={() => setTray(true)}>+</button>

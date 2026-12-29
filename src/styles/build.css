@@ -1,4 +1,5 @@
-.bld2 { padding-bottom: 40px; }
+.bld2 { padding-bottom: 40px; overflow-x: hidden; max-width: 100vw; }
+html, body { overflow-x: hidden; }
 .bld2-tray { position: relative; background: #F2F2F2; padding: 12px 14px 20px; min-height: 52dvh; }
 .bld2-meta { display: flex; flex-direction: column; align-items: flex-start; text-align: start; gap: 2px; font-size: 11px; line-height: 1.3; color: rgba(0,0,0,.7); }
 .bld2-meta b { font-size: 13px; color: #14110F; }
