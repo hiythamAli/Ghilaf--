@@ -10,12 +10,10 @@ import { STICKERS } from '../data/stickers'
 
 // اختيار الموبايل: أشرطة ملوّنة بعرض الشاشة متل الأصل — الاسم يسار والصورة يمين مع ستيكرات
 const PANELS = [
-  { id: '17-pro-max', label: 'آيفون 17 برو ماكس', sub: 'برو ماكس · برو · 17', bg: '#1F3350', photo: navy, st: [1, 6, 12] },
-  { id: '17', label: 'آيفون 17', sub: 'من ١٢٦ ₪', bg: '#8E1226', photo: burgundy, st: [15, 19, 3] },
-  { id: '16', label: 'آيفون 16', sub: 'من ١٤٢ ₪', bg: '#B54D08', photo: sand, st: [4, 22, 16] },
-  { id: '15', label: 'آيفون 15', sub: 'من ١١٨ ₪', bg: '#1C48B8', photo: charcoal, st: [13, 25, 8] },
-  { id: '14', label: 'آيفون 14', sub: 'من ١١٠ ₪', bg: '#2F4A3A', photo: olive, st: [10, 27, 5] },
-  { id: '13', label: 'آيفون 13', sub: 'من ١٠٠ ₪', bg: '#8A6A3F', photo: cream, st: [11, 29, 17] },
+  { id: '17-pro-max', label: 'آيفون دوو', sub: '٢١٨ ₪', bg: '#1F3350', photo: navy, st: [1, 6, 12] },
+  { id: '17', label: 'آيفون 18', sub: 'من ١٤٣ ₪', bg: '#1F3350', photo: burgundy, st: [15, 19, 3] },
+  { id: '16', label: 'آيفون 17', sub: 'من ١٢٦ ₪', bg: '#1F3350', photo: sand, st: [4, 22, 16] },
+  { id: '15', label: 'آيفون 16', sub: 'من ١٤٢ ₪', bg: '#1F3350', photo: charcoal, st: [13, 25, 8] },
 ]
 
 export function ModelsPage() {

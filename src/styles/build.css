@@ -177,3 +177,30 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 
 .bld2-tray { min-height: 0; }
 .bld2-stage { max-width: 224px; }
+
+/* ==== الكاروسيل بعرض الشاشة، أيقونة السلة بالنص، شبكة «أي آيفون؟»، العارض ==== */
+.bld2-tray { overflow: hidden; }
+.bld2-stagewrap { overflow: visible; }
+.bld2-side { width: 168px; filter: blur(3px); opacity: .5; }
+.bld2-side.l { left: -120px; }
+.bld2-side.r { right: -120px; }
+.bld2-meta { z-index: 8; text-shadow: 0 1px 8px rgba(255,255,255,.75); }
+.bld2-round { display: grid; place-items: center; padding: 0; }
+.bld2-round svg { display: block; }
+.which { position: fixed; inset: 0; z-index: 80; display: flex; justify-content: center; align-items: flex-start; padding: 92px 16px 0; background: rgba(0,0,0,.14); backdrop-filter: blur(8px) saturate(140%); animation: bld2-fade .28s cubic-bezier(.32,.72,0,1) both; }
+.which-card { width: min(344px, 90vw); padding: 16px; border-radius: 24px; background: rgba(122,122,130,.44); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 22px 54px rgba(0,0,0,.3); animation: which-in .34s cubic-bezier(.32,.72,0,1) both; }
+.which-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.which-head h2 { margin: 0; font-size: 20px; font-weight: 600; color: #fff; letter-spacing: -.2px; }
+.which-x { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); color: #fff; font-size: 18px; cursor: pointer; }
+.which-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.which-item { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 14px; border: 0; border-radius: 15px; background: rgba(255,255,255,.26); color: #fff; font: inherit; text-align: start; cursor: pointer; transition: background-color .24s cubic-bezier(.32,.72,0,1), transform .24s cubic-bezier(.32,.72,0,1); }
+.which-item:active { transform: scale(.98); }
+.which-item b { font-size: 16px; font-weight: 600; }
+.which-item span { font-size: 13px; opacity: .92; }
+.which-item.on { background: rgba(255,255,255,.46); }
+@keyframes which-in { from { opacity: 0; transform: translateY(-12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes bld2-fade { from { opacity: 0; } to { opacity: 1; } }
+.bld2-viewer { position: fixed; inset: 0; z-index: 90; background: #000; display: grid; place-items: center; animation: bld2-fade .3s cubic-bezier(.32,.72,0,1) both; }
+.bld2-viewer img { max-height: 86dvh; width: auto; max-width: 92vw; animation: bld2-zoom .42s cubic-bezier(.32,.72,0,1) both; }
+.bld2-viewer-x { position: absolute; right: 22px; bottom: 30px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+@keyframes bld2-zoom { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }

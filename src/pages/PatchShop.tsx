@@ -13,6 +13,8 @@ export function PatchShopPage() {
   const [acc, setAcc] = useState<string | null>(null)
   const [light, setLight] = useState(false)
   const [catOpen, setCatOpen] = useState(false)
+  const [coll, setColl] = useState(false)
+  const [range, setRange] = useState<[number, number]>([0, 60])
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
@@ -27,7 +29,7 @@ export function PatchShopPage() {
   }
   const bUp = () => { drag.current = null }
   const bWheel = (e: React.WheelEvent) => setZoom((z) => Math.max(0.55, Math.min(1.9, z - e.deltaY * 0.0012)))
-  const scatter = (n: number) => ({ x: ((n * 37) % 116) - 12, y: ((n * 61) % 128) - 20, w: 54 + ((n * 37) % 46), r: ((n * 29) % 40) - 20 })
+  const scatter = (n: number) => ({ x: ((n * 37) % 116) - 12, y: ((n * 61) % 128) - 20, w: 46 + ((n * 31) % 40), r: ((n * 29) % 40) - 20 })
   const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => !cat || catOf(p.i) === cat)
 
   return (
@@ -60,8 +62,30 @@ export function PatchShopPage() {
       <div className="ps-catbar">
         <span className="ps-catdot" />
         <span>{cat ? (CATS.find((c) => c.id === cat)?.name || cat) : t('الكل', lang)}</span>
-        <button className="ps-catmenu" onClick={() => setCatOpen((v) => !v)} aria-label="التصنيفات">☰</button>
+        <button className="ps-catmenu" onClick={() => setColl(true)} aria-label="التصنيفات">☰</button>
       </div>
+      {coll && (
+        <div className="ps-coll" onClick={() => setColl(false)}>
+          <div className="ps-coll-in" onClick={(e) => e.stopPropagation()}>
+            <span className="sh-grab" />
+            <h2>{t('المجموعة', lang)}</h2>
+            <div className="ps-coll-list">
+              <button className={!cat ? 'on' : ''} onClick={() => setCat('')}><span>{t('الكل', lang)}</span><b>{STICKERS.length}</b></button>
+              {CATS.map((c) => {
+                const n = STICKERS.filter((_, i) => catOf(i) === c.id).length
+                return <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}><span>{c.name}</span><b>{n}</b></button>
+              })}
+            </div>
+            <div className="ps-coll-price">
+              <div className="ps-coll-top"><span>{t('السعر', lang)}</span><b>{money(range[0])} – {money(range[1])}</b></div>
+              <input type="range" min={0} max={60} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1] - 5), range[1]])} />
+              <input type="range" min={0} max={60} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0] + 5)])} />
+            </div>
+            <button className="ps-coll-done" onClick={() => setColl(false)}>{t('تم', lang)}</button>
+          </div>
+        </div>
+      )}
+
       {catOpen && (
         <div className="ps-cats">
           <button className={!cat ? 'on' : ''} onClick={() => { setCat(''); setCatOpen(false) }}>{t('الكل', lang)}</button>

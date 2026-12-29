@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
-import { addLine, findColor, useStore } from '../lib/store'
+import { addLine, findColor, selectModel, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
@@ -22,6 +22,8 @@ export function BuildPage() {
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
   const [bagged, setBagged] = useState(false)
   const [fly, setFly] = useState(false)
+  const [which, setWhich] = useState(false)
+  const [viewer, setViewer] = useState(false)
   const [sheet, setSheet] = useState<number | null>(null)
   const color = findColor(s, colorId) || s.colors[0]
   const [items, setItems] = useState<Item[]>([])
@@ -40,6 +42,11 @@ export function BuildPage() {
   const available = pickedSrcs
 
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
+  useEffect(() => {
+    const h = () => setWhich(true)
+    window.addEventListener('gh-which', h)
+    return () => window.removeEventListener('gh-which', h)
+  }, [])
   const drag = useRef<Drag | null>(null)
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
@@ -125,6 +132,7 @@ export function BuildPage() {
 
   const others = s.colors.filter((c) => c.id !== colorId).slice(0, 2)
 
+  const basePrice = Math.min(...s.colors.map((c) => c.price))
   const tint = color ? tintOf(color.hex) : '#DCDDDF'
   const accent = color ? accentOf(color.hex) : '#14110F'
   useEffect(() => {
@@ -189,7 +197,7 @@ export function BuildPage() {
         </div>
 
         <div className="bld2-actions">
-          <button className="bld2-round" aria-label="تكبير">⤢</button>
+          <button className="bld2-round" aria-label="تكبير" onClick={() => setViewer(true)}>⤢</button>
           <button className="bld2-round" aria-label="السلة" onClick={addToBag}>
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.4h14l-1.1 11.2H4.1zM7 6.4V4.9a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           </button>
@@ -230,6 +238,32 @@ export function BuildPage() {
         <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang) : t('اضغط «أضف باتشات» وتختار اللي يعجبك.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
 
       </section>
+
+      {which && (
+        <div className="which" onClick={() => setWhich(false)}>
+          <div className="which-card" onClick={(e) => e.stopPropagation()}>
+            <div className="which-head">
+              <h2>{t('أي آيفون؟', lang)}</h2>
+              <button className="which-x" onClick={() => setWhich(false)} aria-label={t('إغلاق', lang)}>×</button>
+            </div>
+            <div className="which-grid">
+              {s.models.slice(0, 4).map((m, n) => (
+                <button key={m.id} className={`which-item${m.id === s.modelId ? ' on' : ''}`} onClick={() => { selectModel(m.id); setWhich(false) }}>
+                  <b>{t(m.name, lang)}</b>
+                  <span>{n === 0 ? money(basePrice + 24) : `${t('من', lang)} ${money(basePrice - n * 9)}`}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewer && color && (
+        <div className="bld2-viewer">
+          <img src={casePhotos[color.id]} alt="" />
+          <button className="bld2-viewer-x" onClick={() => setViewer(false)} aria-label={t('إغلاق', lang)}>×</button>
+        </div>
+      )}
 
       {ghost && (
         <img className="bld2-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y }} />

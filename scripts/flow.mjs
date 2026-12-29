@@ -1,61 +1,28 @@
 import puppeteer from 'puppeteer-core'
-
-const base = 'http://localhost:8099/'
-const browser = await puppeteer.launch({
-  executablePath: '/usr/bin/google-chrome',
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars'],
-})
-const page = await browser.newPage()
-await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 })
-const errors = []
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
-page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message))
-
-const shot = async (n) => { await new Promise(r => setTimeout(r, 500)); await page.screenshot({ path: `/tmp/shots2/${n}.png` }); console.log('shot', n) }
-const clickText = async (t) => {
-  const ok = await page.evaluate((t) => {
-    const els = [...document.querySelectorAll('button, a')]
-    const el = els.find((e) => (e.textContent || '').includes(t))
-    if (!el) return false
-    el.click(); return true
-  }, t)
-  if (!ok) console.log('NOT FOUND:', t)
-  await new Promise(r => setTimeout(r, 400))
-}
-
-await page.goto(base + '#/', { waitUntil: 'networkidle0' })
-await shot('flow-1-home')
-
-await clickText('أضف باتشات')
-await shot('flow-2-sheet')
-await page.evaluate(() => {
-  const tiles = [...document.querySelectorAll('.patch-tile')]
-  ;[0, 6, 4].forEach((i) => tiles[i]?.click())
-})
-await shot('flow-3-picked')
-await clickText('تم — شوف الكفر')
-await shot('flow-4-case')
-
-await clickText('أضف للسلة')
-await shot('flow-5-added')
-await page.goto(base + '#/cart', { waitUntil: 'networkidle0' })
-await shot('flow-6-cart')
-await clickText('إتمام الطلب')
-await new Promise(r => setTimeout(r, 600))
-await shot('flow-7-checkout')
-
-// fill checkout
-await page.type('.checkout-form input', 'هيثم البنا')
-const inputs = await page.$$('.checkout-form input')
-if (inputs[1]) await inputs[1].type('0592375722')
-const ta = await page.$$('.checkout-form textarea')
-if (ta[0]) await ta[0].type('الرمال، شارع الوحدة، جنب مسجد النور')
-await shot('flow-8-filled')
-await clickText('أكّد الطلب')
-await new Promise(r => setTimeout(r, 900))
-await shot('flow-9-order')
-
-console.log('URL', page.url())
-console.log('ERRORS', JSON.stringify(errors.slice(0, 10), null, 1))
-await browser.close()
+const live = process.argv[2] === 'live'
+const base = live ? 'https://hiythamali.github.io/Ghilaf--/?v=' + process.argv[3] : 'http://localhost:4173/?v=flow'
+const tag = live ? 'L' : 'F'
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const p = await b.newPage()
+await p.setViewport({ width: 390, height: 871, deviceScaleFactor: 2 })
+const go = async (h, ms = 1200) => { await p.goto(base + h, { waitUntil: 'networkidle0' }); await new Promise(r => setTimeout(r, ms)) }
+const shot = async (n) => { await p.screenshot({ path: `/downloads/${tag}-${n}.png` }); console.log(n) }
+await go('#/build')
+await shot('BUILD')
+const nl = await p.$$('.nav-link')
+if (nl[0]) { await nl[0].click(); await new Promise(r => setTimeout(r, 600)) }
+await shot('WHICH')
+const wx = await p.$$('.which-x')
+if (wx[0]) { await wx[0].click(); await new Promise(r => setTimeout(r, 400)) }
+const rnd = await p.$$('.bld2-round')
+if (rnd[0]) { await rnd[0].click(); await new Promise(r => setTimeout(r, 600)) }
+await shot('VIEWER')
+await go('#/patches')
+const pin = await p.$$('.ps-pin')
+if (pin[2]) { await pin[2].click(); await new Promise(r => setTimeout(r, 700)) }
+await shot('DETAIL')
+await go('#/models')
+await shot('MODELS')
+await go('#/cart')
+await shot('CART')
+await b.close()
