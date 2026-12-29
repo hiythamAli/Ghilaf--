@@ -5,6 +5,8 @@ import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
 import { getPicked } from '../lib/picked'
+import { accentOf, tintOf } from '../lib/color'
+import { frictionSound } from '../lib/sound'
 
 const PATCH_PRICE = 15
 
@@ -19,6 +21,7 @@ export function BuildPage() {
   const colorId = caseList[active]
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
   const [bagged, setBagged] = useState(false)
+  const [fly, setFly] = useState(false)
   const [sheet, setSheet] = useState<number | null>(null)
   const color = findColor(s, colorId) || s.colors[0]
   const [items, setItems] = useState<Item[]>([])
@@ -44,6 +47,7 @@ export function BuildPage() {
   const cases = caseList.length
 
   const add = (src: string) => {
+    frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
     setItems((v) => [...v, { id, src, x: 50, y: 46, r: 0, ci: active }])
     setSel(id)
@@ -96,6 +100,7 @@ export function BuildPage() {
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
     const x = ((e.clientX - box.left) / box.width) * 100
     const y = ((e.clientY - box.top) / box.height) * 100
+    frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
     setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, ci: active }])
     setSel(id)
@@ -113,35 +118,43 @@ export function BuildPage() {
       colorHex: color.hex,
       patchNames: items.map(() => 'باتش'),
     })
+    setFly(true)
+    window.setTimeout(() => setFly(false), 760)
     setBagged(true)
   }
 
   const others = s.colors.filter((c) => c.id !== colorId).slice(0, 2)
 
-  return (
-    <main className="bld2">
-      <section className="bld2-tray">
-        <div className="bld2-meta">
-          <span>{lang === 'ar' ? `${cases} كفر، ${items.length} باتش` : `${cases} ${cases === 1 ? 'case' : 'cases'}, ${items.length} ${items.length === 1 ? 'patch' : 'patches'}`}</span>
-          <b>{money(total)}</b>
-        </div>
+  const tint = color ? tintOf(color.hex) : '#DCDDDF'
+  const accent = color ? accentOf(color.hex) : '#14110F'
+  const modelName = s.models.find((m) => m.id === s.modelId)?.name || (lang === 'ar' ? 'آيفون 17 برو' : 'iPhone 17 Pro')
 
+  return (
+    <main className="bld2" style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>
+      <section className="bld2-tray">
         <div className="bld2-row">
           <div className="bld2-list">
             {caseList.map((cid, i) => (
               <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
                 <img src={casePhotos[cid]} alt="" />
                 <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
+                {caseList.length > 1 && (
+                  <span className="bld2-tilex" role="button" aria-label={t('شيل', lang)} onClick={(e) => { e.stopPropagation(); setCaseList((v) => v.filter((_, n) => n !== i)); setActive(0) }}>×</span>
+                )}
               </button>
             ))}
             <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>{t('أضف كفر', lang)}</span></button>
           </div>
 
           <div className="bld2-stagewrap">
+            <div className="bld2-meta">
+              <span>{lang === 'ar' ? `${cases} ${cases === 1 ? 'كفر' : 'كفرات'}` : `${cases} ${cases === 1 ? 'case' : 'cases'}`}</span>
+              <b>{money(total)}</b>
+            </div>
             {others.map((c, i) => (
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
-            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => setSel(null)}>
+            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={() => { setSel(null); setPick(false) }}>
               {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
               {items.filter((i) => i.ci === active).map((it) => (
                 <div
@@ -157,11 +170,15 @@ export function BuildPage() {
             </div>
             {pick && (
               <div className="bld2-pop">
-                {s.colors.map((c) => (
-                  <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); setPick(false) }} aria-label={c.name} />
-                ))}
+                <div className="bld2-pop-row">
+                  {s.colors.slice(0, 4).map((c) => (
+                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => setColorId(c.id)} aria-label={c.name} />
+                  ))}
+                </div>
+                <span className="bld2-pop-name">{color ? t(color.name, lang) : ''}</span>
               </div>
             )}
+            {fly && color && <img className="bld2-fly" src={casePhotos[color.id]} alt="" />}
           </div>
         </div>
 
@@ -177,8 +194,8 @@ export function BuildPage() {
         <div className="bld2-head">
           <h1>{t('احكِ', lang)}<br /><em className="serif-i">{t('قصتك', lang)}</em></h1>
           <div className="bld2-pills">
-            <a className="bld2-pill" href="#/models">‹ رجوع</a>
-            <button className="bld2-pill" onClick={() => setMag((v) => !v)}>{mag ? 'ماغ سيف' : 'بدون ماغ سيف'} ⌄</button>
+            <a className="bld2-pill" href="#/models"><span aria-hidden="true">←</span> {t('رجوع', lang)}</a>
+            <span className="bld2-model">{t(modelName, lang)}</span>
           </div>
         </div>
 
@@ -195,6 +212,17 @@ export function BuildPage() {
           </div>
         )}
 
+        <div className="bld2-addwrap">
+          <div className="bld2-peek" aria-hidden="true">
+            {(items.length ? items.slice(-3).map((i) => i.src) : STICKERS.slice(0, 3)).map((src, n) => (
+              <img key={n} src={src} alt="" className="bld2-peek-i" style={{ transform: `rotate(${[-9, 2, 11][n] || 0}deg)`, left: `${[4, 34, 66][n] || 0}%` }} />
+            ))}
+          </div>
+          <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
+        </div>
+
+        <p className="bld2-hint">{t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
+
         <div className="bld2-patches">
           {items.filter((i) => i.ci === active).map((it) => (
             <div key={it.id} className="bld2-chosen" onClick={() => setSel(it.id)}>
@@ -207,7 +235,6 @@ export function BuildPage() {
           <button className="bld2-plus" onClick={() => setTray(true)}>+</button>
         </div>
 
-        <p className="bld2-hint">اسحب الباتش لتحرّكه، أو شيله عن الكفر.<br />توصيل مجاني على هالطلب.</p>
       </section>
 
       {ghost && (

@@ -60,6 +60,11 @@ export function Home() {
         </div>
       )}
       <a className="fd-card fd-card--cases" href="#/models" style={vars} aria-label="كفرات آيفون">
+        <div className="fd-cases-head">
+          <h2>كفرات آيفون</h2>
+          <p className="fd-sub">تميّز أكثر</p>
+          <span className="fd-pill">تسوّق الكفرات</span>
+        </div>
         <div className="fd-cases">
           {s.colors.slice(0, 4).map((c, n) => (
             <span className={`fd-case${rise ? ' on' : ''}`} style={{ transitionDelay: `${n * 90}ms` }} key={c.id}>
