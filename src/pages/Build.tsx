@@ -64,7 +64,7 @@ export function BuildPage() {
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-stage') && !el.closest('.bld2-addcase')) swipe.current = { x: e.clientX, y: e.clientY }
+      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-it') && !el.closest('.bld2-addcase') && !el.closest('button') && !el.closest('.bld2-pop')) swipe.current = { x: e.clientX, y: e.clientY }
     }
     const up = (e: PointerEvent) => {
       const st = swipe.current; swipe.current = null
