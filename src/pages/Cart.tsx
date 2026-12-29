@@ -44,8 +44,10 @@ export function CartPage() {
   return (
     <main className="cart-page">
       <div className="cart-head">
-        <h1>{countAr(s.cart.length)}</h1>
+        <h1>السلة</h1>
+        <a className="cart-back" href="#/">رجوع للمتجر</a>
       </div>
+      <div className="cart-cols"><span>المنتج</span><span>الإجمالي</span></div>
 
       <div className="cart-lines">
         {s.cart.map((l) => (
