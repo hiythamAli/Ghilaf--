@@ -202,7 +202,7 @@ export function BuildPage() {
     if (!d || !e) return
     const box = caseBox()
     if (!box) return
-    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom && !(e.clientX < box.camR && e.clientY < box.camB)
     if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0) }
   }
 
@@ -212,7 +212,7 @@ export function BuildPage() {
     const r = el?.getBoundingClientRect()
     if (!r) return null
     const insetX = r.width * 0.1, insetY = r.height * 0.04
-    return { left: r.left + insetX, right: r.right - insetX, top: r.top + insetY, bottom: r.bottom - insetY }
+    return { left: r.left + insetX, right: r.right - insetX, top: r.top + insetY, bottom: r.bottom - insetY, camR: r.left + r.width * 0.46, camB: r.top + r.height * 0.22 }
   }
   const ghostDown = (e: React.PointerEvent, src: string) => {
     e.preventDefault()
@@ -230,6 +230,8 @@ export function BuildPage() {
     const box = caseBox()
     if (!box) return
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
+    // منطقة الكاميرا: الباتش ما بينزل عليها
+    if (e.clientX < box.camR && e.clientY < box.camB) return
     const x = ((e.clientX - box.left) / (box.right - box.left)) * 100
     const y = ((e.clientY - box.top) / (box.bottom - box.top)) * 100
     frictionSound()

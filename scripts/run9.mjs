@@ -24,7 +24,7 @@ const afterZoom=await p.evaluate(()=>getComputedStyle(document.querySelector('.b
 console.log('pan changed', before!==afterPan, 'zoom scale', (afterZoom.match(/matrix\(([\d.]+)/)||[])[1])
 await p.screenshot({path:'/tmp/keys/u2-zoom.png'})
 // tap a patch -> detail -> add 2 -> close -> board keeps position
-const pin=await box('.bld2-pin'); await tapAt(pin.x,pin.y); await wait(700)
+const pin=await box('.bld2-pin'); if(!pin){console.log('NO PIN');process.exit(1)} await tapAt(pin.x,pin.y); await wait(700)
 await p.screenshot({path:'/tmp/keys/u3-detail.png'})
 let a=await box('.sh-add'); if(a) await tapAt(a.x,a.y)
 let pl=await box('.sh-step button:last-child'); if(pl) await tapAt(pl.x,pl.y)
