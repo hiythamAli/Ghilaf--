@@ -94,3 +94,5 @@
 .cart-also-v { margin-block-start: 8px; font-size: 10px; letter-spacing: .12em; color: rgba(0, 0, 0, .55); }
 .cart-also-n { font-size: 14px; line-height: 19px; }
 .cart-also-p { font-size: 13px; letter-spacing: .08em; }
+
+.sum-note { margin: 8px 0 0; font-size: 11px; line-height: 1.4; color: rgba(0,0,0,.55); }

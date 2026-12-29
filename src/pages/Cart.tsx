@@ -202,6 +202,7 @@ export function CheckoutPage() {
           <div className="sum-row"><span>المجموع</span><span>{money(subtotal)}</span></div>
           <div className="sum-row"><span>التوصيل</span><span>{delivery === 0 ? 'مجاني' : money(delivery)}</span></div>
           <div className="sum-row total"><span>الإجمالي</span><span>{money(total)}</span></div>
+          <p className="sum-note">شامل الضريبة.</p>
         </aside>
       </div>
     </main>

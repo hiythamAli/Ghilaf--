@@ -49,7 +49,7 @@ body.no-tab .tabbar { display: none; }
 body.no-tab { padding-bottom: 0; }
 
 .bld2-patches { direction: ltr; justify-content: flex-start; }
-.bld2-stage { max-width: 292px; }
+.bld2-stage { max-width: 264px; }
 .bld2-side.l { left: -84px; }
 .bld2-side.r { right: -84px; }
 .bld2-row { direction: ltr; }
