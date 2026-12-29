@@ -39,7 +39,7 @@ export function Home() {
   }, [splash])
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = setInterval(() => setI((v) => (v + 1) % MOODS.length), 2400)
+    const id = setInterval(() => setI((v) => (v + 1) % MOODS.length), 3600)
     return () => clearInterval(id)
   }, [])
 
@@ -59,10 +59,7 @@ export function Home() {
           <span>غ</span>
         </div>
       )}
-      <a className="fd-card fd-card--cases" href="#/models" style={vars}>
-        <h1>كفرات آيفون</h1>
-        <p className="fd-sub">تميّز أكثر</p>
-        <span className="fd-pill">تسوّق الكفرات</span>
+      <a className="fd-card fd-card--cases" href="#/models" style={vars} aria-label="كفرات آيفون">
         <div className="fd-cases">
           {s.colors.slice(0, 4).map((c, n) => (
             <span className={`fd-case${rise ? ' on' : ''}`} style={{ transitionDelay: `${n * 90}ms` }} key={c.id}>

@@ -80,10 +80,10 @@ body.no-tab { padding-bottom: 0; }
 .bld2-trayall { margin-inline-start: auto; margin-inline-end: 12px; color: #DFFF4F; font-size: 13px; text-decoration: none; }
 
 /* patch detail sheet (matches the original f178) */
-.sh { position: fixed; inset: 0; z-index: 95; background: #0E0D0C; display: flex; flex-direction: column; animation: sh-in .28s ease both; }
+.sh { position: fixed; inset: 0; z-index: 95; background: #0A0908; display: flex; flex-direction: column; animation: sh-in .28s ease both; }
 @keyframes sh-in { from { opacity: 0 } to { opacity: 1 } }
 .sh-hero { position: relative; flex: 1 1 auto; min-height: 190px; display: grid; place-items: center; overflow: hidden; }
-.sh-blur { position: absolute; inset: -24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; opacity: .22; filter: blur(2px) brightness(.55); pointer-events: none; }
+.sh-blur { position: absolute; inset: -24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; opacity: .16; filter: blur(2px) brightness(.45); pointer-events: none; }
 .sh-blur img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 .sh-big { position: relative; width: 200px; height: 200px; object-fit: contain; filter: drop-shadow(0 12px 26px rgba(0,0,0,.65)); }
 .sh-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 19px; line-height: 1; }
@@ -91,7 +91,7 @@ body.no-tab { padding-bottom: 0; }
 .sh-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
 .sh-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.3) }
 .sh-dots i.on { background: #fff }
-.sh-card { position: relative; background: #1B1917; color: #F5F5F7; border-radius: 18px 18px 0 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); max-height: 62dvh; overflow-y: auto; }
+.sh-card { position: relative; background: #171514; color: #F5F5F7; border-radius: 18px 18px 0 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); max-height: 62dvh; overflow-y: auto; }
 .sh-grab { display: block; width: 44px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); margin: 0 auto 12px; }
 .sh-cat { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.85); }
 .sh-dot { width: 7px; height: 7px; border-radius: 50%; background: #8A8A8A; }

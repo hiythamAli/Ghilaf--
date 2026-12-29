@@ -33,6 +33,9 @@ function Icon({ name }: { name: 'menu' | 'search' | 'bag' | 'user' | 'home' | 'g
 }
 
 export function Nav() {
+  const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''))
+  useEffect(() => { const on = () => setHash(location.hash); addEventListener('hashchange', on); return () => removeEventListener('hashchange', on) }, [])
+  const hideAnnounce = /^#\/(build|cart)/.test(hash)
   const s = useStore()
   const [menu, setMenu] = useState(false)
   const [lang, changeLang] = useLang()
@@ -71,7 +74,7 @@ export function Nav() {
 
   return (
     <>
-      {lines.length > 0 && (
+      {lines.length > 0 && !hideAnnounce && (
         <div className="announce">
           <button className="announce-arrow" onClick={() => setMsg((m) => (m - 1 + lines.length) % lines.length)} aria-label="السابق">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
