@@ -57,7 +57,7 @@ export function BuildPage() {
   const lastTick = useRef(0)
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
-  const total = caseTotal + items.length * PATCH_PRICE
+  const total = caseTotal + order.length * PATCH_PRICE
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
@@ -132,14 +132,14 @@ export function BuildPage() {
     addLine({
       kind: 'case',
       refId: color.id,
-      name: lang === 'ar' ? `كفر ${color.name}${items.length ? ` + ${items.length} باتش` : ''}` : `${t(color.name, lang)} case${items.length ? ` + ${items.length} ${items.length === 1 ? 'patch' : 'patches'}` : ''}`,
+      name: lang === 'ar' ? `كفر ${color.name}${order.length ? ` + ${order.length} باتش` : ''}` : `${t(color.name, lang)} case${order.length ? ` + ${order.length} ${order.length === 1 ? 'patch' : 'patches'}` : ''}`,
       price: total,
       qty: 1,
       modelId: s.modelId || fallbackModel?.id,
       modelName: modelName,
       colorHex: color.hex,
-      patchNames: items.map((it) => { const k = STICKERS.indexOf(it.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
-      patchSrcs: items.map((it) => it.src),
+      patchNames: pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
+      patchSrcs: pickedSrcs.map((p) => p.src),
     })
     setFly(true)
     window.setTimeout(() => setFly(false), 760)
@@ -179,7 +179,7 @@ export function BuildPage() {
 
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
-              <span>{lang === 'ar' ? `${items.length} ${items.length === 1 ? 'باتش' : 'باتشات'}` : `${items.length} ${items.length === 1 ? 'patch' : 'patches'}`}</span>
+              <span>{lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
               <b>{money(total)}</b>
             </div>
             {others.map((c, i) => (
