@@ -169,8 +169,8 @@
 .nav-logo-mid { margin-inline: auto; font-weight: 700; letter-spacing: .02em; }
 .nav-ico-bag { margin-inline-start: 0; }
 .nav-badge { position: absolute; top: -2px; inset-inline-end: -4px; min-width: 17px; height: 17px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
-.cart-line-art { position: relative; display: grid; place-items: center; }
-.cart-line-patches { position: absolute; inset-inline-end: -4px; bottom: -4px; display: flex; align-items: end; }
-.cart-line-patches img { width: 30px; height: 30px; object-fit: contain; margin-inline-start: -10px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+.cart-line-art { position: relative; display: grid; place-items: center; overflow: visible; }
+.cart-line-patches { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-end; z-index: 2; }
+.cart-line-patches img { width: 27px; height: 27px; object-fit: contain; margin-left: -9px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
 .cart-trash { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .16); background: transparent; color: var(--ink); cursor: pointer; }
 .cart-trash:hover { background: rgba(0, 0, 0, .04); }

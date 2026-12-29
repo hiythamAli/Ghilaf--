@@ -435,6 +435,13 @@ export function BuildPage() {
                   if (caseList.length < 2) return
                   const nextList = caseList.filter((_, j) => j !== i)
                   // شيل باتشات الكفر اللي انشال، وارجع ترتيب اللي بعده
+                  // باتشات الكفر المنشال بترجع من الطلب كمان، ما بتضل معلّقة بلا كفر
+                  const gone = items.filter((it) => it.ci === i).map((it) => it.src)
+                  if (gone.length) {
+                    let next = [...order]
+                    gone.forEach((src) => { const pid = idOfSrc(src); if (pid) { const k = next.lastIndexOf(pid); if (k >= 0) next = next.filter((_, j) => j !== k) } })
+                    putOrder(next)
+                  }
                   setItems((v) => v.filter((it) => it.ci !== i).map((it) => (it.ci > i ? { ...it, ci: it.ci - 1 } : it)))
                   setCaseList(nextList)
                   setActive(Math.max(0, Math.min(nextList.length - 1, i === 0 ? 0 : i - 1)))
