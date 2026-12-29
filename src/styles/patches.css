@@ -158,18 +158,18 @@ body[data-route="patches"] .nav { display: none; }
 .sh-step { background: rgba(255,255,255,.14); border: 0; color: #fff; }
 .sh-step button { background: rgba(255,255,255,.22); color: #fff; }
 .sh-step span { color: #fff; }
-/* video: white sheet over the dark board */
-.sh-card { background: #fff; color: #14110F; }
-.sh-cat { color: #14110F; }
-.sh-x { color: #14110F; }
-.sh-head b { color: #14110F; }
-.sh-sub { color: rgba(0,0,0,.6); }
-.sh-acc { color: #14110F; border-top: 1px solid rgba(0,0,0,.12); }
-.sh-body { color: rgba(0,0,0,.55); }
-.sh-add { background: #F1F0EE; color: #14110F; }
-.sh-order { color: rgba(0,0,0,.5); }
-.sh-step { background: #fff; border: 1px solid rgba(0,0,0,.16); color: #14110F; height: 54px; border-radius: 12px; display: flex; align-items: center; margin-top: 14px; }
-.sh-step button { background: transparent; border: 0; color: #14110F; width: 64px; height: 100%; font-size: 22px; }
-.sh-step span { flex: 1; text-align: center; color: #14110F; font-size: 17px; }
+/* الفيديو: شيت غامق فوق البورد الغامق، نص أبيض وزر فاتح */
+.sh-card { background: #171514; color: #F5F5F7; }
+.sh-cat { color: rgba(255,255,255,.6); }
+.sh-x { color: #fff; }
+.sh-head b { color: #fff; }
+.sh-sub { color: rgba(255,255,255,.62); }
+.sh-acc { color: #F5F5F7; border-top: 1px solid rgba(255,255,255,.14); }
+.sh-body { color: rgba(255,255,255,.6); }
+.sh-add { background: #F2EDE4; color: #14110F; }
+.sh-order { color: rgba(255,255,255,.5); }
+.sh-step { background: rgba(255,255,255,.1); border: 0; color: #fff; height: 54px; border-radius: 12px; display: flex; align-items: center; margin-top: 14px; }
+.sh-step button { background: transparent; border: 0; color: #fff; width: 64px; height: 100%; font-size: 22px; }
+.sh-step span { flex: 1; text-align: center; color: #fff; font-size: 17px; }
 /* نص تعليمي مقروء فوق البورد */
 .ps-sub { text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
