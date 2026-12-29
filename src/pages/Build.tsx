@@ -34,6 +34,7 @@ export function BuildPage() {
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
   const [tray, setTray] = useState(false)
+  const [pending, setPending] = useState<string[]>([])
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
@@ -47,7 +48,9 @@ export function BuildPage() {
     .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
   const available = pickedSrcs
   const pickedCount = pickedSrcs.reduce<Record<string, number>>((m, p) => { m[p.src] = (m[p.src] || 0) + 1; return m }, {})
-  const stacks = Object.keys(pickedCount).map((src) => ({ src, left: pickedCount[src] - items.filter((i) => i.src === src && i.ci === active).length }))
+  const stacks = Object.keys(pickedCount)
+    .map((src) => ({ src, left: Math.max(0, pickedCount[src] - items.filter((i) => i.src === src).length) }))
+    .filter((st) => st.left > 0)
 
   useEffect(() => {
     try { if (sessionStorage.getItem('ghilaf.pickcolor')) { sessionStorage.removeItem('ghilaf.pickcolor'); window.setTimeout(() => setPick(true), 520) } } catch { /* ignore */ }
@@ -84,7 +87,8 @@ export function BuildPage() {
   }, [colorId, s.colors])
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
-  const total = caseTotal + order.length * PATCH_PRICE
+  const placedCount = items.length
+  const total = caseTotal + placedCount * PATCH_PRICE
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
@@ -137,7 +141,15 @@ export function BuildPage() {
     }
   }
 
-  const up = () => { drag.current = null }
+  const up = (e?: React.PointerEvent) => {
+    const d = drag.current
+    drag.current = null
+    if (!d || !e) return
+    const box = stage.current?.getBoundingClientRect()
+    if (!box) return
+    const inside = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+    if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0) }
+  }
 
   const ghostDown = (e: React.PointerEvent, src: string) => {
     e.preventDefault()
@@ -150,6 +162,8 @@ export function BuildPage() {
     const g = ghost
     setGhost(null)
     if (!g) return
+    const stock = pickedSrcs.filter((p) => p.src === g.src).length - items.filter((i) => i.src === g.src).length
+    if (stock <= 0) return
     const box = stage.current?.getBoundingClientRect()
     if (!box) return
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
@@ -167,7 +181,7 @@ export function BuildPage() {
     addLine({
       kind: 'case',
       refId: color.id,
-      name: lang === 'ar' ? `كفر ${color.name}${order.length ? ` + ${order.length} باتش` : ''}` : `${t(color.name, lang)} case${order.length ? ` + ${order.length} ${order.length === 1 ? 'patch' : 'patches'}` : ''}`,
+      name: lang === 'ar' ? `كفر ${color.name}${placedCount ? ` + ${placedCount} باتش` : ''}` : `${t(color.name, lang)} case${placedCount ? ` + ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}` : ''}`,
       price: total,
       qty: 1,
       modelId: s.modelId || fallbackModel?.id,
@@ -202,7 +216,7 @@ export function BuildPage() {
         <div className="bld2-row">
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
-              <span>{lang === 'ar' ? `مع ${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `With ${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
+              <span>{lang === 'ar' ? `مع ${placedCount} ${placedCount === 1 ? 'باتش' : 'باتشات'}` : `With ${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`}</span>
               <b>{money(total)}</b>
             </div>
             <button className="bld2-addcase" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { swipeSound(); setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span>{t('أضف كفر', lang)}</button>
@@ -381,7 +395,22 @@ export function BuildPage() {
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
           <div className="bld2-grid">
-            {STICKERS.map((src, i) => <button key={src} onClick={() => setSheet(i)}><img src={src} alt="" /></button>)}
+            {STICKERS.map((src) => (
+              <button key={src} className={pending.includes(src) ? 'on' : ''} onClick={() => setPending((v) => (v.includes(src) ? v.filter((x) => x !== src) : [...v, src]))}>
+                <img src={src} alt="" />
+                {pending.includes(src) && <span className="bld2-grid-check">✓</span>}
+              </button>
+            ))}
+          </div>
+          <div className="bld2-traybar">
+            <button className="bld2-trayadd" disabled={!pending.length} onClick={() => {
+              const ids = pending.map(idOfSrc).filter((x): x is string => !!x)
+              if (ids.length) putOrder([...order, ...ids])
+              frictionSound(); setPending([]); setTray(false)
+            }}>
+              <span>{pending.length ? (lang === 'ar' ? `أضف ${pending.length} ${pending.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${pending.length} ${pending.length === 1 ? 'patch' : 'patches'}`) : t('اختار باتش', lang)}</span>
+              <b>{money(pending.length * PATCH_PRICE)}</b>
+            </button>
           </div>
         </div>
       )}

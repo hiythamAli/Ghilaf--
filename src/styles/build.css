@@ -298,3 +298,13 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack-pile img:nth-child(1), .bld2-stack-pile img:nth-child(2) { filter: drop-shadow(0 2px 4px rgba(0,0,0,.14)); }
 
 .bld2-stack .bld2-stack-count { top: auto !important; inset-inline-end: auto !important; bottom: 0 !important; inset-inline-start: 0 !important; }
+
+/* شريط إضافة الباتشات داخل شبكة الاختيار */
+.bld2-traybar { position: sticky; bottom: 0; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, rgba(10,9,8,.92) 40%); }
+.bld2-trayadd { display: flex; align-items: center; width: 100%; height: 54px; border: 0; border-radius: 14px; background: #F2EDE4; color: #14110F; font: inherit; font-size: 16px; font-weight: 600; }
+.bld2-trayadd:disabled { opacity: .5; }
+.bld2-trayadd span { flex: 1; padding-inline-start: 18px; text-align: start; }
+.bld2-trayadd b { padding: 0 18px; border-inline-start: 1px solid rgba(0,0,0,.15); align-self: stretch; display: flex; align-items: center; font-weight: 500; }
+.bld2-grid button { position: relative; }
+.bld2-grid button.on { outline: 2px solid #fff; outline-offset: -2px; border-radius: 14px; }
+.bld2-grid-check { position: absolute; top: 2px; inset-inline-end: 2px; width: 18px; height: 18px; border-radius: 50%; background: #14110F; color: #fff; font-size: 11px; display: grid; place-items: center; }
