@@ -58,6 +58,8 @@ export function BoardPage() {
   const [pan, setPan] = useState(() => ({ x: (window.innerWidth - 1600) / 2, y: (window.innerHeight - 1500) / 2 }))
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.62 : 1))
   const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null)
+  const pts = useRef(new Map<number, { x: number; y: number }>())
+  const pinch = useRef<{ d: number; z: number } | null>(null)
 
   const colorId = useMemo(() => {
     try { return sessionStorage.getItem('ghilaf.color') || '' } catch { return '' }
@@ -81,9 +83,24 @@ export function BoardPage() {
 
   const onDown = (e: React.PointerEvent) => {
     ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+    pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pts.current.size === 2) {
+      const [a, b] = [...pts.current.values()]
+      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }
+      drag.current = null
+      return
+    }
     drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false }
   }
   const onMove = (e: React.PointerEvent) => {
+    if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinch.current && pts.current.size >= 2) {
+      const [a, b] = [...pts.current.values()]
+      const d = Math.hypot(a.x - b.x, a.y - b.y)
+      const z = Math.min(1.8, Math.max(0.45, (pinch.current.z * d) / (pinch.current.d || d)))
+      setZoom(z)
+      return
+    }
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.x
@@ -91,7 +108,11 @@ export function BoardPage() {
     if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true
     setPan({ x: d.px + dx, y: d.py + dy })
   }
-  const onUp = () => { if (drag.current) drag.current = null }
+  const onUp = (e: React.PointerEvent) => {
+    pts.current.delete(e.pointerId)
+    if (pts.current.size < 2) pinch.current = null
+    if (drag.current) drag.current = null
+  }
 
   return (
     <section className="board" style={{ background: tint }}>
@@ -131,7 +152,8 @@ export function BoardPage() {
           style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
         >
           {shown.map((p, i) => {
-            const sp = SPOTS[i % SPOTS.length]
+            const raw = SPOTS[i % SPOTS.length]
+            const sp = { ...raw, x: 800 + (raw.x - 800) * 1.3, y: 800 + (raw.y - 800) * 1.3 }
             const on = picked.includes(p.id)
             return (
               <button
@@ -200,7 +222,9 @@ export function BoardPage() {
             {t('الكفر فقط', lang)}, {money(total)}
           </span>
           <button className="board-done" onClick={() => (location.hash = '#/build')}>
-            {picked.length ? t(`كمّل على الكفر (${picked.length})`, lang) : t('كمّل على الكفر', lang)}
+            {picked.length
+              ? (lang === 'ar' ? `أضف ${picked.length} ${picked.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}`)
+              : t('اختار باتش', lang)}
           </button>
         </div>
       </div>

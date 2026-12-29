@@ -53,17 +53,6 @@ export function BuildPage() {
     try { if (sessionStorage.getItem('ghilaf.pickcolor')) { sessionStorage.removeItem('ghilaf.pickcolor'); window.setTimeout(() => setPick(true), 520) } } catch { /* ignore */ }
   }, [])
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
-  // لو الطلب محفوظ من قبل وما في باتشات على الكفر، ننزّلها كلها
-  useEffect(() => {
-    if (!order.length || items.length) return
-    const placed = order.map((pid, n) => {
-      const p = s.patches.find((x) => x.id === pid)
-      const src = p && p.art.kind === 'img' ? (p.art as { kind: 'img'; src: string }).src : ''
-      return src ? { id: 'p' + n, src, x: SPOTS[n % SPOTS.length][0], y: SPOTS[n % SPOTS.length][1], r: ((n % 3) - 1) * 8, ci: 0 } : null
-    }).filter((v): v is NonNullable<typeof v> => !!v)
-    if (placed.length) setItems(placed)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   useEffect(() => {
     const h = () => setWhich(true)
     window.addEventListener('gh-which', h)
@@ -71,6 +60,7 @@ export function BuildPage() {
   }, [])
   const drag = useRef<Drag | null>(null)
   const lastTick = useRef(0)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const total = caseTotal + order.length * PATCH_PRICE
@@ -87,8 +77,7 @@ export function BuildPage() {
   const add = (src: string) => {
     frictionSound()
     const pid = idOfSrc(src)
-    if (pid) { putOrder([...order, pid]); placeAt(src, order.length) }
-    setTray(false)
+    if (pid) putOrder([...order, pid])
   }
   const dropOne = (src: string) => {
     const pid = idOfSrc(src)
@@ -188,7 +177,18 @@ export function BuildPage() {
   return (
     <main className={`bld2${landing ? ' landing' : ''}`} style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>
       {landing && landFade ? <div className="picker-fade on landing-out" style={{ '--fade': landFade } as React.CSSProperties} aria-hidden /> : null}
-      <section className="bld2-tray">
+      <section className="bld2-tray"
+        onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }}
+        onPointerUp={(e) => {
+          const st = swipe.current; swipe.current = null
+          if (!st) return
+          const dx = e.clientX - st.x, dy = e.clientY - st.y
+          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || drag.current) return
+          const i = s.colors.findIndex((c) => c.id === colorId)
+          const next = s.colors[(i + (dx < 0 ? 1 : -1) + s.colors.length) % s.colors.length]
+          if (!next) return
+          swipeSound(); setColorId(next.id)
+        }}>
         <div className="bld2-row">
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
@@ -343,6 +343,12 @@ export function BuildPage() {
                 </div>
               )
             })()}
+            {order.length > 0 && (
+              <button className="sh-done" onClick={() => { setSheet(null); setTray(false); setAcc(null) }}>
+                <span>{lang === 'ar' ? `أضف ${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
+                <b>{money(order.length * PATCH_PRICE)}</b>
+              </button>
+            )}
             <p className="sh-order">{lang === 'ar' ? `طلبك: ${order.length} باتش · ${money(order.length * PATCH_PRICE)}` : `Your order: ${order.length} ${order.length === 1 ? 'patch' : 'patches'}, ${money(order.length * PATCH_PRICE)}`}</p>
             <div className="sh-stripwrap">
               <button className="sh-stripnav l" aria-label="السابق" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: -180, behavior: 'smooth' }) }}>‹</button>

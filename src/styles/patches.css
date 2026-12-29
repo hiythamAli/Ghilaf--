@@ -173,3 +173,8 @@ body[data-route="patches"] .nav { display: none; }
 .sh-step span { flex: 1; text-align: center; color: #fff; font-size: 17px; }
 /* نص تعليمي مقروء فوق البورد */
 .ps-sub { text-shadow: 0 1px 10px rgba(0,0,0,.9), 0 0 2px rgba(0,0,0,.9); }
+
+/* زر "أضف N باتشات" أسفل شيت الباتش */
+.sh-done { display: flex; align-items: center; width: 100%; height: 54px; margin-top: 14px; border: 0; border-radius: 12px; background: #F2EDE4; color: #14110F; font: inherit; font-size: 16px; font-weight: 600; }
+.sh-done span { flex: 1; padding-inline-start: 18px; text-align: start; }
+.sh-done b { padding: 0 18px; border-inline-start: 1px solid rgba(0,0,0,.15); align-self: stretch; display: flex; align-items: center; font-weight: 500; }
