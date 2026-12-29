@@ -110,3 +110,5 @@ body.no-tab { padding-bottom: 0; }
 .sh-strip button { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #221F1D; padding: 4px; }
 .sh-strip button.on { border-color: #fff; }
 .sh-strip img { width: 100%; height: 100%; object-fit: contain; }
+
+.serif-i { font-family: 'Newsreader', Georgia, serif; font-style: italic; font-weight: 400; }

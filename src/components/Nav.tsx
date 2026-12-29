@@ -59,7 +59,7 @@ export function Nav() {
 
   return (
     <>
-      <header className="nav">
+      <header className={"nav" + (route === 'models' ? ' nav-over' : '')}>
         <a className="nav-logo" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
         <div className="nav-right">
           {route === 'build' && <a className="nav-link" href="#/models">All iPhones</a>}

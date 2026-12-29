@@ -122,7 +122,7 @@ export function BuildPage() {
     <main className="bld2">
       <section className="bld2-tray">
         <div className="bld2-meta">
-          <span>{lang === 'ar' ? `${cases} كفر، ${items.length} باتش` : `${cases} cases, ${items.length} patches`}</span>
+          <span>{lang === 'ar' ? `${cases} كفر، ${items.length} باتش` : `${cases} ${cases === 1 ? 'case' : 'cases'}, ${items.length} ${items.length === 1 ? 'patch' : 'patches'}`}</span>
           <b>{money(total)}</b>
         </div>
 
@@ -175,7 +175,7 @@ export function BuildPage() {
 
       <section className="bld2-body">
         <div className="bld2-head">
-          <h1>احكِ<br />قصتك</h1>
+          <h1>{t('احكِ', lang)}<br /><em className="serif-i">{t('قصتك', lang)}</em></h1>
           <div className="bld2-pills">
             <a className="bld2-pill" href="#/models">‹ رجوع</a>
             <button className="bld2-pill" onClick={() => setMag((v) => !v)}>{mag ? 'ماغ سيف' : 'بدون ماغ سيف'} ⌄</button>

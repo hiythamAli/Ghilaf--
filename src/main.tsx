@@ -18,4 +18,11 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+// مسار الصفحة على body — بعض الشاشات (قائمة الكفرات) إلها هيدر خاص متل الأصل
+function setRoute() {
+  const seg = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
+  document.body.dataset.route = seg || 'home'
+}
+addEventListener('hashchange', setRoute)
+setRoute()
 requestAnimationFrame(() => startLangObserver())

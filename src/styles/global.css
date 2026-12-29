@@ -888,5 +888,15 @@ html[lang="en"] .italic-serif { font-family: 'Newsreader', Georgia, serif; font-
 .app.has-tabbar { padding-block-end: 0 !important; }
 
 /* على صفحة الكفرات الهيدر شفاف فوق لون الصف متل الأصل */
-body[data-route="models"] .nav { background: transparent; color: #F3EFE7; position: fixed; inset-inline: 0; top: 0; }
-body[data-route="models"] .picker { margin-block-start: -64px; }
+.nav.nav-over { background: transparent !important; color: #F3EFE7; position: fixed; inset-inline: 0; top: 0; }
+body[data-route="models"] .picker, .nav-over + .picker { margin-block-start: -64px; }
+
+/* قائمة الكفرات: الهيدر فوق أول صف بلون الصف متل f240 */
+body[data-route="models"] .nav, body[data-route="models"] .nav.nav-home {
+  background: #1F3350 !important; color: #F3EFE7; position: sticky; top: 0; z-index: 60;
+}
+body[data-route="models"] .nav .nav-link, body[data-route="models"] .nav .nav-logo,
+body[data-route="models"] .nav button { color: #F3EFE7; }
+
+body[data-route="models"] .picker { padding-block-start: 64px; }
+body[data-route="models"] .app { padding-block-start: 0; }
