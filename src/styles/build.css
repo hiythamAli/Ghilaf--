@@ -260,3 +260,10 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 
 /* عدّاد الباتشات والسعر: خلفية خفيفة بلون المسرح حتى لا يتعارض مع الكفر المجاور */
 .bld2-meta { padding: 4px 9px; border-radius: 12px; background: color-mix(in srgb, var(--tint, #DCDDDF) 74%, transparent); backdrop-filter: blur(8px) saturate(140%); }
+
+/* صف الكفرات صار بعرض كامل، وبلاطات "أضف كفر" صغيرة تحت العنوان متل الفيديو */
+.bld2-row { justify-content: center; }
+.bld2-list-row { flex-direction: row; width: auto; flex: 0 0 auto; gap: 8px; margin-bottom: 12px; }
+.bld2-list-row .bld2-tile { width: 74px; min-height: 74px; }
+.bld2-pop { padding: 12px 14px; gap: 11px; }
+.bld2-pop button { width: 28px; height: 28px; }

@@ -168,19 +168,6 @@ export function BuildPage() {
       {landing && landFade ? <div className="picker-fade on landing-out" style={{ '--fade': landFade } as React.CSSProperties} aria-hidden /> : null}
       <section className="bld2-tray">
         <div className="bld2-row">
-          <div className="bld2-list">
-            {caseList.length > 1 && caseList.map((cid, i) => (
-              <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
-                <img src={casePhotos[cid]} alt="" />
-                <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
-                {caseList.length > 1 && (
-                  <span className="bld2-tilex" role="button" aria-label={t('شيل', lang)} onClick={(e) => { e.stopPropagation(); setCaseList((v) => v.filter((_, n) => n !== i)); setActive(0) }}>×</span>
-                )}
-              </button>
-            ))}
-            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>{t('أضف كفر', lang)}</span></button>
-          </div>
-
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
               <span>{lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
@@ -233,6 +220,19 @@ export function BuildPage() {
             <span className="bld2-model">{t(modelName, lang)}</span>
           </div>
         </div>
+
+          <div className="bld2-list bld2-list-row">
+            {caseList.length > 1 && caseList.map((cid, i) => (
+              <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
+                <img src={casePhotos[cid]} alt="" />
+                <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
+                {caseList.length > 1 && (
+                  <span className="bld2-tilex" role="button" aria-label={t('شيل', lang)} onClick={(e) => { e.stopPropagation(); setCaseList((v) => v.filter((_, n) => n !== i)); setActive(0) }}>×</span>
+                )}
+              </button>
+            ))}
+            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>{t('أضف كفر', lang)}</span></button>
+          </div>
 
         <div className="bld2-stacks">
           {stacks.map((st) => (
