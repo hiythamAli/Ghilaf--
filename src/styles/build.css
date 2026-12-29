@@ -346,3 +346,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-chip.on { background: var(--accent, #14110F); color: #fff; }
 .bld2-chip button { width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
 .bld2-chip.on button { background: rgba(255,255,255,.22); }
+
+/* المقبض لازم يكون فوق إطار التحديد، وإلا الضغط بيوصل للباتش وبيحرّكه بدل ما يدوّره */
+.bld2-it.sel::after { pointer-events: none; }
+.bld2-rot { z-index: 4; touch-action: none; }
