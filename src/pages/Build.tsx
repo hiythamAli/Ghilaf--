@@ -249,6 +249,8 @@ export function BuildPage() {
   const addToBag = () => {
     if (!color) return
     bagSound()
+    // الباتشات الملزوقة فعلياً على الكفر بس (مش كل اللي انطلب)
+    const placedSrcs = items.map((i) => i.src)
     // كل كفر بسطر مستقل بالسلة، والباتشات بسطر لحالها
     caseList.forEach((cid, i) => {
       const c = findColor(s, cid) || color
@@ -261,8 +263,8 @@ export function BuildPage() {
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
         colorHex: c.hex,
-        patchNames: i === 0 ? pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }) : [],
-        patchSrcs: i === 0 ? pickedSrcs.map((p) => p.src) : [],
+        patchNames: [],
+        patchSrcs: [],
       })
     })
     if (placedCount > 0) {
@@ -275,8 +277,8 @@ export function BuildPage() {
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
         colorHex: color.hex,
-        patchNames: pickedSrcs.map((p) => { const k = STICKERS.indexOf(p.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
-        patchSrcs: pickedSrcs.map((p) => p.src),
+        patchNames: placedSrcs.map((src) => { const k = STICKERS.indexOf(src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
+        patchSrcs: placedSrcs,
       })
     }
     setFly(true)
