@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
 import { useStore, findModel } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
-import { PatchSVG } from '../components/PatchArt'
+const STICKERS = Object.values(import.meta.glob('../assets/stickers/*.png', { eager: true, import: 'default' })) as string[]
+
+const SHOWN = [0, 1, 3, 4]
+
+// مواضع الستيكرات باللوح الثاني (مقيسة من الأصل: يسار، أعلى نسبةً للوح، عرض)
+const SPOTS: [number, number, number, number][] = [
+  [-47, 275, 187, 0], [27, 332, 203, 4], [71, 275, 146, 12], [133, 290, 194, 7],
+  [193, 393, 161, 15], [237, 249, 220, 2], [265, 355, 188, 21], [-72, 359, 182, 9],
+]
 
 const MOODS = [
   { bg: '#F5F5F7', ink: '#14110F', pill: '#0B57D0', pillInk: '#FFFFFF' },
-  { bg: '#1B2A44', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
-  { bg: '#5E1F27', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
-  { bg: '#C9AA88', ink: '#14110F', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#32445F', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#9F2C19', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#ECDED7', ink: '#14110F', pill: '#FFFFFF', pillInk: '#14110F' },
 ]
 
 export function Home() {
@@ -31,13 +39,13 @@ export function Home() {
 
   return (
     <div className={`fd${ready ? ' in' : ''}`}>
-      <a className="fd-card fd-card--cases" href="#/collections/f" style={vars}>
+      <a className="fd-card fd-card--cases" href="#/models" style={vars}>
         <h1>كفرات آيفون</h1>
         <p className="fd-sub">تميّز أكثر</p>
         <span className="fd-pill">تسوّق الكفرات</span>
-        <div className="fd-cases" key={i}>
+        <div className="fd-cases">
           {s.colors.slice(0, 4).map((c, n) => (
-            <span className="fd-case" style={{ animationDelay: `${n * 80}ms` }} key={c.id}>
+            <span className={`fd-case${n < SHOWN[i] ? ' on' : ''}`} style={{ transitionDelay: `${n * 90}ms` }} key={c.id}>
               <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={[]} showLogo={false} />
             </span>
           ))}
@@ -49,9 +57,9 @@ export function Home() {
         <p className="fd-sub">احكِ قصتك</p>
         <span className="fd-pill">تسوّق الباتشات</span>
         <div className="fd-patches">
-          {s.patches.slice(0, 7).map((p, n) => (
-            <span className="fd-patch" style={{ animationDelay: `${120 + n * 70}ms` }} key={p.id}>
-              <PatchSVG art={p.art} />
+          {SPOTS.map((sp, n) => (
+            <span className="fd-patch" style={{ right: 390 - sp[0] - sp[2], top: sp[1], width: sp[2], animationDelay: `${120 + n * 60}ms` }} key={n}>
+              <img src={STICKERS[(sp[3] || n) % STICKERS.length]} alt="" />
             </span>
           ))}
         </div>

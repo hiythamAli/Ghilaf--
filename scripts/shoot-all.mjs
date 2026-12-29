@@ -1,0 +1,27 @@
+import puppeteer from 'puppeteer-core'
+import { readFile } from 'fs/promises'
+import { extname, join } from 'path'
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json' }
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage'] })
+const p = await b.newPage()
+await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
+await p.setRequestInterception(true)
+p.on('request', async (req) => { let path = new URL(req.url()).pathname; if (!extname(path)) path = '/index.html'; try { req.respond({ status: 200, contentType: types[extname(path)] || 'application/octet-stream', body: await readFile(join('dist', path)) }) } catch { req.respond({ status: 404, body: 'nf' }) } })
+const wait = ms => new Promise(r => setTimeout(r, ms))
+await p.goto('http://gh.local/#/', { waitUntil: 'load' })
+await wait(1200); await p.screenshot({ path: '/tmp/OF-00.png' })
+await wait(2400); await p.screenshot({ path: '/tmp/OF-01.png' })
+await wait(2400); await p.screenshot({ path: '/tmp/OF-02.png' })
+await wait(2400); await p.screenshot({ path: '/tmp/OF-03.png' })
+await p.evaluate(() => { const t=[...document.querySelectorAll('button')].find(x=>/القائمة/.test(x.textContent||'')); if(t) t.click() })
+await wait(900); await p.screenshot({ path: '/tmp/OM-00.png' })
+const p2 = await b.newPage()
+await p2.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 })
+await p2.setRequestInterception(true)
+p2.on('request', async (req) => { let path = new URL(req.url()).pathname; if (!extname(path)) path = '/index.html'; try { req.respond({ status: 200, contentType: types[extname(path)] || 'application/octet-stream', body: await readFile(join('dist', path)) }) } catch { req.respond({ status: 404, body: 'nf' }) } })
+await p2.goto('http://gh.local/#/models', { waitUntil: 'load' }); await wait(1400)
+await p2.screenshot({ path: '/tmp/OP-00.png' })
+await p2.evaluate(() => window.scrollTo(0, 844)); await wait(900); await p2.screenshot({ path: '/tmp/OP-01.png' })
+await p2.close()
+console.log('ok', await p.evaluate(() => document.documentElement.scrollWidth))
+await b.close()

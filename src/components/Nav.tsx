@@ -4,13 +4,13 @@ import { Sheet } from './Sheet'
 import { t, useLang } from '../lib/i18n'
 import { useRoute } from '../lib/router'
 
-const MENU_BIG: [string, string][] = [
+export const MENU_BIG: [string, string][] = [
   ['#/patches', 'الباتشات'],
   ['#/models', 'الكفرات'],
   ['#/pages/contact-us', 'تواصل معنا'],
   ['#/pages/about-us-1', 'من نحن'],
 ]
-const MENU_SMALL: [string, string][] = [
+export const MENU_SMALL: [string, string][] = [
   ['#/pages/shipping-delivery', 'التوصيل'],
   ['#/pages/returns-refunds', 'الاستبدال والإرجاع'],
   ['#/pages/faqs', 'أسئلة متكررة'],
