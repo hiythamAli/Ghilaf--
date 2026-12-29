@@ -54,3 +54,18 @@
 .fd-splash span { display: block; font-size: 210px; line-height: 1; font-weight: 700; color: #EFC9D1; letter-spacing: 0; text-align: center; transform-origin: center; animation: fd-splash-in .6s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes fd-splash-in { from { opacity: 0; transform: scale(.92) } to { opacity: 1; transform: none } }
 @keyframes fd-splash-out { to { opacity: 0; visibility: hidden } }
+/* الفيديو ٣: الضغط على شريط → تلاشي مموّه بلون الشريط ثم الكونفيغيوريتور */
+.picker-fade { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background:
+    radial-gradient(60% 45% at 30% 25%, rgba(255,255,255,.5), transparent 70%),
+    radial-gradient(70% 50% at 70% 70%, rgba(0,0,0,.35), transparent 70%),
+    var(--fade, #10254A);
+  filter: blur(26px) saturate(130%);
+  transition: opacity .62s cubic-bezier(.4,0,.2,1), transform .62s cubic-bezier(.4,0,.2,1);
+  transform: scale(1.06); }
+.picker-fade.on { opacity: 1; }
+.picker-fade.bg-0 { --fade: #6E1024; }
+.picker-fade.bg-1 { --fade: #D93321; }
+.picker-fade.bg-2 { --fade: #1D5FD0; }
+.picker-fade.bg-3 { --fade: #10254A; }
+.picker-row.go { transform: scale(1.02); transition: transform .5s cubic-bezier(.4,0,.2,1); }

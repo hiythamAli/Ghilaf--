@@ -44,6 +44,9 @@ export function BuildPage() {
   const pickedCount = pickedSrcs.reduce<Record<string, number>>((m, p) => { m[p.src] = (m[p.src] || 0) + 1; return m }, {})
   const stacks = Object.keys(pickedCount).map((src) => ({ src, left: pickedCount[src] - items.filter((i) => i.src === src && i.ci === active).length }))
 
+  useEffect(() => {
+    try { if (sessionStorage.getItem('ghilaf.pickcolor')) { sessionStorage.removeItem('ghilaf.pickcolor'); window.setTimeout(() => setPick(true), 520) } } catch { /* ignore */ }
+  }, [])
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   useEffect(() => {
     const h = () => setWhich(true)
