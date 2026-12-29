@@ -23,11 +23,18 @@ export function Home() {
   const model = findModel(s, s.modelId)
   const [i, setI] = useState(0)
   const [ready, setReady] = useState(false)
+  const [splash, setSplash] = useState(() => { try { return !sessionStorage.getItem('gh.splash') } catch { return true } })
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 80)
     return () => clearTimeout(t)
   }, [])
+  useEffect(() => {
+    if (!splash) return
+    try { sessionStorage.setItem('gh.splash', '1') } catch { /* ignore */ }
+    const t = setTimeout(() => setSplash(false), 1900)
+    return () => clearTimeout(t)
+  }, [splash])
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = setInterval(() => setI((v) => (v + 1) % MOODS.length), 2400)
@@ -39,6 +46,11 @@ export function Home() {
 
   return (
     <div className={`fd${ready ? ' in' : ''}`}>
+      {splash && (
+        <div className="fd-splash" aria-hidden="true">
+          <span>غ</span>
+        </div>
+      )}
       <a className="fd-card fd-card--cases" href="#/models" style={vars}>
         <h1>كفرات آيفون</h1>
         <p className="fd-sub">تميّز أكثر</p>
