@@ -312,3 +312,12 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 /* طبقة الباتشات مقصوصة على شكل الكفر: الباتش ما بيطلع برّا حدوده */
 .bld2-layer { position: absolute; inset: 4% 10%; border-radius: 12% / 6%; overflow: hidden; z-index: 2; }
 .bld2-layer .bld2-it { z-index: 1; }
+
+/* لوحة باتشات حرة: سحب بكل اتجاه مع قصور ذاتي وتكبير بإصبعين */
+.bld2-pan { position: absolute; inset: 44px 0 84px; overflow: hidden; touch-action: none; }
+.bld2-world { position: absolute; left: 0; top: 0; width: 1800px; height: 1400px; will-change: transform; }
+.bld2-pin { position: absolute; width: 92px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.bld2-pin img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
+.bld2-pin-check { position: absolute; top: -4px; inset-inline-end: -4px; width: 22px; height: 22px; border-radius: 50%; background: #14110F; color: #fff; font-size: 12px; display: grid; place-items: center; }
+/* زر إضافة زجاجي (liquid glass) */
+.bld2-stack-add { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.55); background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(255,255,255,.22)); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); box-shadow: 0 8px 24px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.9), inset 0 -6px 14px rgba(255,255,255,.25); color: #14110F; font-size: 26px; }

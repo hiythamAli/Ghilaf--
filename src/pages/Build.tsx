@@ -35,6 +35,61 @@ export function BuildPage() {
   const [sel, setSel] = useState<string | null>(null)
   const [tray, setTray] = useState(false)
   const [pending, setPending] = useState<string[]>([])
+  const BOARD_SPOTS = Array.from({ length: 48 }, (_, i) => {
+    const cols = 8, rows = 6
+    const c = i % cols, r = Math.floor(i / cols) % rows
+    const jx = ((i * 37) % 40) - 20, jy = ((i * 53) % 34) - 17
+    return { x: 90 + c * 210 + jx, y: 110 + r * 200 + jy, r: ((i * 29) % 24) - 12 }
+  })
+  const [pp, setPp] = useState({ x: -140, y: -90 })
+  const [pz, setPz] = useState(1)
+  const panDrag = useRef<{ x: number; y: number; px: number; py: number; vx: number; vy: number; t: number } | null>(null)
+  const ptsRef = useRef(new Map<number, { x: number; y: number }>())
+  const pinchRef = useRef<{ d: number; z: number } | null>(null)
+  const inertia = useRef<number | null>(null)
+  const panDown = (e: React.PointerEvent) => {
+    if (inertia.current) { cancelAnimationFrame(inertia.current); inertia.current = null }
+    ptsRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (ptsRef.current.size === 2) {
+      const [a, b] = [...ptsRef.current.values()]
+      pinchRef.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z: pz }
+      panDrag.current = null
+      return
+    }
+    panDrag.current = { x: e.clientX, y: e.clientY, px: pp.x, py: pp.y, vx: 0, vy: 0, t: performance.now() }
+  }
+  const panMove = (e: React.PointerEvent) => {
+    if (ptsRef.current.has(e.pointerId)) ptsRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pinchRef.current && ptsRef.current.size >= 2) {
+      const [a, b] = [...ptsRef.current.values()]
+      const d = Math.hypot(a.x - b.x, a.y - b.y)
+      setPz(Math.min(1.8, Math.max(0.4, (pinchRef.current.z * d) / (pinchRef.current.d || d))))
+      return
+    }
+    const d = panDrag.current
+    if (!d) return
+    const now = performance.now(), dt = Math.max(1, now - d.t)
+    const nx = d.px + (e.clientX - d.x), ny = d.py + (e.clientY - d.y)
+    d.vx = (e.clientX - d.x) / dt * 16
+    d.vy = (e.clientY - d.y) / dt * 16
+    d.t = now
+    setPp({ x: nx, y: ny })
+  }
+  const panUp = (e: React.PointerEvent) => {
+    ptsRef.current.delete(e.pointerId)
+    if (ptsRef.current.size < 2) pinchRef.current = null
+    const d = panDrag.current
+    panDrag.current = null
+    if (!d) return
+    let vx = d.vx, vy = d.vy
+    const step = () => {
+      vx *= 0.92; vy *= 0.92
+      if (Math.abs(vx) < 0.3 && Math.abs(vy) < 0.3) { inertia.current = null; return }
+      setPp((v) => ({ x: v.x + vx, y: v.y + vy }))
+      inertia.current = requestAnimationFrame(step)
+    }
+    if (Math.abs(vx) + Math.abs(vy) > 1) inertia.current = requestAnimationFrame(step)
+  }
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
@@ -404,10 +459,32 @@ export function BuildPage() {
             <a className="bld2-trayall" href="#/board">الطاولة ›</a>
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
-          <div className="bld2-grid">
-            {STICKERS.map((src, i) => (
-              <button key={src} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
-            ))}
+          <div
+            className="bld2-pan"
+            onPointerDown={panDown}
+            onPointerMove={panMove}
+            onPointerUp={panUp}
+            onPointerCancel={panUp}
+            onWheel={(e) => setPz((z) => Math.min(1.8, Math.max(0.4, z - e.deltaY * 0.0012)))}
+          >
+            <div className="bld2-world" style={{ transform: `translate(${pp.x}px, ${pp.y}px) scale(${pz})` }}>
+              {STICKERS.map((src, i) => {
+                const sp = BOARD_SPOTS[i % BOARD_SPOTS.length]
+                const on = pickedSrcs.some((p) => p.src === src)
+                return (
+                  <button
+                    key={src}
+                    className={`bld2-pin${on ? ' on' : ''}`}
+                    style={{ left: sp.x, top: sp.y, transform: `rotate(${sp.r}deg)` }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => setSheet(i)}
+                  >
+                    <img src={src} alt="" draggable={false} />
+                    {on && <span className="bld2-pin-check">✓</span>}
+                  </button>
+                )
+              })}
+            </div>
           </div>
           <div className="bld2-traybar">
             <button className="bld2-trayadd" disabled={!order.length} onClick={() => { frictionSound(); setTray(false) }}>
