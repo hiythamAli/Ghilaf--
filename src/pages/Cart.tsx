@@ -5,6 +5,7 @@ import { cartTotal, findColor, placeOrder, removeLine, setQty, useStore, type Or
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
+import { t, useLang } from '../lib/i18n'
 
 function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
   const s = useStore()
@@ -28,6 +29,7 @@ function countAr(n: number) {
 const zoneFee = (id: string) => zones.find((z) => z.id === id)?.fee ?? 0
 
 export function CartPage() {
+  const [lang] = useLang()
   const [code, setCode] = useState('')
   const [disc, setDisc] = useState(false)
   const [est, setEst] = useState('gaza')
@@ -59,10 +61,17 @@ export function CartPage() {
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
               <LineArt kind={l.kind} refId={l.refId} />
+              {!!l.patchSrcs?.length && (
+                <span className="cart-line-patches">
+                  {l.patchSrcs.slice(0, 3).map((src, i) => (
+                    <img key={i} src={src} alt="" style={{ transform: `rotate(${[-8, 4, 10][i] || 0}deg)`, left: `${[6, 30, 54][i] || 0}px`, top: `${[16, 8, 20][i] || 0}px` }} />
+                  ))}
+                </span>
+              )}
             </div>
             <div className="cart-line-body">
               <h3>{l.name}</h3>
-              {!!l.patchNames?.length && <p className="muted small">باتشات: {l.patchNames.join(' · ')}</p>}
+              {!!l.patchNames?.length && <p className="muted small">{t('باتشات', lang)}: {l.patchNames.join(' · ')}</p>}
               {l.kind === 'case' && !l.modelName && <p className="warn small">ما اخترت الموبايل — بنتصل نتأكد.</p>}
               <div className="qty">
                 <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="قلّل">−</button>

@@ -128,3 +128,27 @@ body[data-route="patches"] .nav { display: none; }
 .ps-title { font-size: 54px; letter-spacing: -2px; }
 .ps-feature { left: 40%; width: 116px; }
 .ps-badge { left: 52%; width: 76px; height: 76px; top: -96px; }
+
+.ps-coll-in { background: #1B1B1F; color: #F5F5F7; border-radius: 24px 24px 0 0; padding: 8px 18px calc(20px + env(safe-area-inset-bottom)); }
+.ps-coll-head { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 14px; }
+.ps-coll-head h2 { margin: 0; font-size: 24px; font-weight: 600; color: #fff; }
+.ps-coll-x { width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(255,255,255,.16); color: #fff; font-size: 18px; cursor: pointer; }
+.ps-coll-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 38dvh; overflow: auto; }
+.ps-coll-list button { display: flex; align-items: center; gap: 8px; padding: 11px 10px; border: 0; border-radius: 12px; background: rgba(255,255,255,.06); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.ps-coll-list button.on { background: rgba(255,255,255,.16); }
+.ps-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.45); flex: 0 0 16px; }
+.ps-coll-list button.on .ps-radio { border-color: #fff; box-shadow: inset 0 0 0 4px #1B1B1F, inset 0 0 0 9px #fff; }
+.ps-coll-list b { margin-inline-start: auto; font-weight: 400; color: rgba(255,255,255,.55); }
+.ps-coll-price { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.14); }
+.ps-coll-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; color: rgba(255,255,255,.85); }
+.ps-track { position: relative; height: 30px; }
+.ps-track::before { content: ""; position: absolute; inset-inline: 0; top: 13px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); }
+.ps-track-fill { position: absolute; top: 13px; height: 4px; border-radius: 2px; background: #fff; }
+.ps-track input { position: absolute; inset-inline: 0; top: 0; width: 100%; height: 30px; margin: 0; background: none; pointer-events: none; appearance: none; -webkit-appearance: none; }
+.ps-track input::-webkit-slider-runnable-track { height: 4px; background: transparent; }
+.ps-track input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.4); cursor: pointer; }
+.ps-coll-done { margin-top: 14px; width: 100%; height: 54px; border: 0; border-radius: 16px; background: #fff; color: #14110F; font: inherit; font-size: 16px; font-weight: 600; }
+.ps-feature { left: 30%; top: -132px; width: 104px; }
+.ps-badge { left: 47%; top: -186px; width: 70px; height: 70px; }
+.ps-badge b { font-size: 19px; }
+.ps-badge i { font-size: 11px; }

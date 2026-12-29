@@ -129,9 +129,11 @@ export function BuildPage() {
       name: lang === 'ar' ? `كفر ${color.name}${items.length ? ` + ${items.length} باتش` : ''}` : `${t(color.name, lang)} case${items.length ? ` + ${items.length} ${items.length === 1 ? 'patch' : 'patches'}` : ''}`,
       price: total,
       qty: 1,
-      modelName: s.models.find((m) => m.id === s.modelId)?.name,
+      modelId: s.modelId || fallbackModel?.id,
+      modelName: modelName,
       colorHex: color.hex,
-      patchNames: items.map(() => 'باتش'),
+      patchNames: items.map((it) => { const k = STICKERS.indexOf(it.src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
+      patchSrcs: items.map((it) => it.src),
     })
     setFly(true)
     window.setTimeout(() => setFly(false), 760)
@@ -149,7 +151,8 @@ export function BuildPage() {
     r.setProperty('--accent', accent)
     return () => { r.removeProperty('--tint'); r.removeProperty('--accent') }
   }, [tint, accent])
-  const modelName = s.models.find((m) => m.id === s.modelId)?.name || (lang === 'ar' ? 'آيفون 17 برو' : 'iPhone 17 Pro')
+  const fallbackModel = s.models[1] || s.models[0]
+  const modelName = s.models.find((m) => m.id === s.modelId)?.name || fallbackModel?.name || ''
 
   return (
     <main className="bld2" style={{ '--tint': tint, '--accent': accent } as React.CSSProperties}>

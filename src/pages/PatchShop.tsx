@@ -47,7 +47,7 @@ export function PatchShopPage() {
           })}
           <div className="ps-mid">
             <span className="ps-feature" aria-hidden="true"><img src={STICKERS[0]} alt="" /></span>
-            <span className="ps-badge" aria-hidden="true"><b>271</b><i>{t('باتش', lang)}</i></span>
+            <span className="ps-badge" aria-hidden="true"><b>{STICKERS.length}</b><i>{t('باتش', lang)}</i></span>
             <h1 className="ps-title">الباتشات</h1>
             <p className="ps-sub">{t('اسحب لتنظر حولك، وقرّب بإصبعك. اضغط باتش تشوف تفاصيله.', lang)}</p>
           </div>
@@ -67,19 +67,30 @@ export function PatchShopPage() {
       {coll && (
         <div className="ps-coll" onClick={() => setColl(false)}>
           <div className="ps-coll-in" onClick={(e) => e.stopPropagation()}>
-            <span className="sh-grab" />
-            <h2>{t('المجموعة', lang)}</h2>
+            <div className="ps-coll-head">
+              <h2>{t('المجموعة', lang)}</h2>
+              <button className="ps-coll-x" onClick={() => setColl(false)} aria-label={t('إغلاق', lang)}>×</button>
+            </div>
             <div className="ps-coll-list">
-              <button className={!cat ? 'on' : ''} onClick={() => setCat('')}><span>{t('الكل', lang)}</span><b>{STICKERS.length}</b></button>
+              <button className={!cat ? 'on' : ''} onClick={() => setCat('')}>
+                <i className="ps-radio" /><span>{t('الكل', lang)}</span><b>{STICKERS.length}</b>
+              </button>
               {CATS.map((c) => {
-                const n = STICKERS.filter((_, i) => catOf(i) === c.id).length
-                return <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}><span>{c.name}</span><b>{n}</b></button>
+                const n = STICKERS.filter((_, i2) => catOf(i2) === c.id).length
+                return (
+                  <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>
+                    <i className="ps-radio" /><span>{c.name}</span><b>{n}</b>
+                  </button>
+                )
               })}
             </div>
             <div className="ps-coll-price">
               <div className="ps-coll-top"><span>{t('السعر', lang)}</span><b>{money(range[0])} – {money(range[1])}</b></div>
-              <input type="range" min={0} max={60} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1] - 5), range[1]])} />
-              <input type="range" min={0} max={60} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0] + 5)])} />
+              <div className="ps-track">
+                <span className="ps-track-fill" style={{ left: `${(range[0] / 60) * 100}%`, right: `${100 - (range[1] / 60) * 100}%` }} />
+                <input type="range" min={0} max={60} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1] - 5), range[1]])} aria-label={t('أقل سعر', lang)} />
+                <input type="range" min={0} max={60} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0] + 5)])} aria-label={t('أعلى سعر', lang)} />
+              </div>
             </div>
             <button className="ps-coll-done" onClick={() => setColl(false)}>{t('تم', lang)}</button>
           </div>

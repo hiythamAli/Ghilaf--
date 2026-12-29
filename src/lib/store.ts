@@ -17,6 +17,7 @@ export type CartLine = {
   colorHex?: string
   patchIds?: string[]
   patchNames?: string[]
+  patchSrcs?: string[]
 }
 
 export type OrderItem = { name: string; price: number; qty: number }
