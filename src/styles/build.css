@@ -287,3 +287,9 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack.done .bld2-stack-count { background: #2F7D4F; }
 .bld2-stack-x { position: absolute; top: 0; inset-inline-end: 0; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #14110F; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
 .bld2-stack-add { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; border: 0; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.1); }
+
+/* دقّة إضافية: الكومة أوضح، زر + عاليمين، وأزرار المسرح جوّا المسرح */
+.bld2-stack-pile img:nth-child(1) { transform: rotate(-13deg) translate(-7px, 5px); }
+.bld2-stack-pile img:nth-child(2) { transform: rotate(9deg) translate(8px, 3px); }
+.bld2-stack-add { margin-inline-start: auto; }
+.bld2-actions { position: absolute; inset-inline: 12px; bottom: 10px; margin: 0; padding: 0; }

@@ -209,7 +209,7 @@ export function BuildPage() {
         </div>
 
         <div className="bld2-actions">
-          <button className="bld2-round" aria-label="تكبير" onClick={() => setViewer(true)}>⤢</button>
+          <button className="bld2-round" aria-label="تكبير" onClick={() => setViewer(true)}><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.5 3.5H16.5V7.5M7.5 16.5H3.5V12.5M16.5 3.5l-5 5M3.5 16.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
           <button className="bld2-round" aria-label="السلة" onClick={addToBag}>
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.4h14l-1.1 11.2H4.1zM7 6.4V4.9a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           </button>
