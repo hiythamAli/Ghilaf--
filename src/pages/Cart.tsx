@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { zones, pickupPoint } from '../data/catalog'
+import { zones, pickupPoint, type CaseColor as CaseColorType } from '../data/catalog'
+import { casePhotos } from '../data/photos'
 import { money, timeAr } from '../lib/format'
 import { cartTotal, findColor, placeOrder, removeLine, saveDesign, setQty, useStore, type Order } from '../lib/store'
 import { setPicked } from '../lib/picked'
@@ -7,6 +8,37 @@ import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
 import { t, useLang } from '../lib/i18n'
+
+const aspectCache = new Map<string, number>()
+
+function CaseThumb({ color, pins }: { color: CaseColorType; pins?: { src: string; x: number; y: number; w: number; r: number }[] }) {
+  const s = useStore()
+  const src = casePhotos[color.id] || ''
+  const [a, setA] = useState(aspectCache.get(src) || 0.56)
+  return (
+    <div className="cart-thumb" style={{ aspectRatio: String(a) }}>
+      <CasePhoto color={color} patches={s.patches} showLogo={false} />
+      <img
+        className="cart-thumb-probe"
+        src={src}
+        alt=""
+        aria-hidden
+        onLoad={(e) => {
+          const im = e.currentTarget
+          const v = im.naturalWidth / im.naturalHeight
+          if (v && Math.abs(v - a) > 0.005) { aspectCache.set(src, v); setA(v) }
+        }}
+      />
+      {!!pins?.length && (
+        <span className="cart-thumb-pins" aria-hidden>
+          {pins.map((p, i) => (
+            <img key={i} src={p.src} alt="" style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, transform: `translate(-50%, -50%) rotate(${p.r}deg)` }} />
+          ))}
+        </span>
+      )}
+    </div>
+  )
+}
 
 function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
   const s = useStore()
@@ -61,19 +93,10 @@ export function CartPage() {
         {s.cart.map((l) => (
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
-              <LineArt kind={l.kind} refId={l.refId} />
-              {!!l.patchPlace?.length && (
-                <span className="cart-line-pin-layer" aria-hidden>
-                  {l.patchPlace.map((p, i) => (
-                    <img
-                      key={i}
-                      src={p.src}
-                      alt=""
-                      style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${26 * (p.sc || 1)}%`, transform: `translate(-50%, -50%) rotate(${p.r}deg)` }}
-                    />
-                  ))}
-                </span>
-              )}
+              {(() => {
+                const c = l.kind === 'case' ? findColor(s, l.refId.split('#')[0]) : undefined
+                return c ? <CaseThumb color={c} pins={l.patchPlace} /> : <LineArt kind={l.kind} refId={l.refId} />
+              })()}
             </div>
             <div className="cart-line-body">
               <span className="cart-brand">GHILAF</span>

@@ -303,6 +303,33 @@ export function BuildPage() {
     setSel(id)
   }
 
+  // من مكان الباتش المرسوم عالشاشة لإحداثيات صورة الكفر نفسها (نسب من عرض/طول الصورة)
+  const placeOnCase = (mine: Item[]) => {
+    const st = stage.current?.getBoundingClientRect()
+    const img = document.querySelector('.bld2-case') as HTMLImageElement | null
+    if (!st || !img || !img.naturalWidth) {
+      return mine.map((it) => ({ src: it.src, x: it.x, y: it.y, w: 26 * it.sc, r: it.r }))
+    }
+    const k = Math.min(st.width / img.naturalWidth, st.height / img.naturalHeight)
+    const cw = img.naturalWidth * k, ch = img.naturalHeight * k
+    const ox = st.left + (st.width - cw) / 2, oy = st.top + (st.height - ch) / 2
+    return mine.map((it) => {
+      const el = document.querySelector(`.bld2-it[data-id="${it.id}"]`) as HTMLElement | null
+      const r = el?.getBoundingClientRect()
+      if (!r) return { src: it.src, x: it.x, y: it.y, w: 26 * it.sc, r: it.r }
+      const w = (r.width / cw) * 100
+      const x = ((r.x + r.width / 2 - ox) / cw) * 100
+      const y = ((r.y + r.height / 2 - oy) / ch) * 100
+      return {
+        src: it.src,
+        x: Math.max(w / 2, Math.min(100 - w / 2, x)),
+        y: Math.max(w / 2, Math.min(100 - w / 2, y)),
+        w,
+        r: it.r,
+      }
+    })
+  }
+
   const addToBag = () => {
     if (!color) return
     bagSound()
@@ -324,7 +351,7 @@ export function BuildPage() {
         colorHex: c.hex,
         patchNames: names,
         patchSrcs: srcs,
-        patchPlace: mine.map((it) => ({ src: it.src, x: it.x, y: it.y, r: it.r, sc: it.sc })),
+        patchPlace: placeOnCase(mine),
       })
     })
     setFly(true)
@@ -371,6 +398,7 @@ export function BuildPage() {
                 <div
                   key={it.id}
                   className={`bld2-it${sel === it.id ? ' sel' : ''}`}
+                  data-id={it.id}
                   style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg) scale(${it.sc})` }}
                   onPointerDown={(e) => down(e, it.id, 'move')}
                   onPointerMove={move}

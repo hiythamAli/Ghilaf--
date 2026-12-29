@@ -18,7 +18,7 @@ export type CartLine = {
   patchIds?: string[]
   patchNames?: string[]
   patchSrcs?: string[]
-  patchPlace?: { src: string; x: number; y: number; r: number; sc: number }[]
+  patchPlace?: { src: string; x: number; y: number; w: number; r: number }[]
 }
 
 export type OrderItem = { name: string; price: number; qty: number }
