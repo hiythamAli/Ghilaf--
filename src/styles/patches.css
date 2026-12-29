@@ -124,3 +124,7 @@ body[data-route="patches"] .nav { display: none; }
 .ps-badge { right: auto; left: 66%; top: -104px; bottom: auto; width: 84px; height: 84px; }
 .ps-title { font-size: 62px; }
 .ps-canvas { inset: -30% -22%; }
+.ps-mid { left: 19%; width: 58%; }
+.ps-title { font-size: 54px; letter-spacing: -2px; }
+.ps-feature { left: 40%; width: 116px; }
+.ps-badge { left: 52%; width: 76px; height: 76px; top: -96px; }

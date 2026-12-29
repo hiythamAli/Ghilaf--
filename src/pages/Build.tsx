@@ -126,7 +126,7 @@ export function BuildPage() {
     addLine({
       kind: 'case',
       refId: color.id,
-      name: `كفر ${color.name}${items.length ? ` + ${items.length} باتش` : ''}`,
+      name: lang === 'ar' ? `كفر ${color.name}${items.length ? ` + ${items.length} باتش` : ''}` : `${t(color.name, lang)} case${items.length ? ` + ${items.length} ${items.length === 1 ? 'patch' : 'patches'}` : ''}`,
       price: total,
       qty: 1,
       modelName: s.models.find((m) => m.id === s.modelId)?.name,

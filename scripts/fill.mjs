@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core'
 const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] })
 const p = await b.newPage()
 await p.setViewport({ width: 390, height: 871, deviceScaleFactor: 2 })
-const base = 'https://hiythamali.github.io/Ghilaf--/?v=8d6c337'
+const base = 'https://hiythamali.github.io/Ghilaf--/?v=cf97ac3'
 console.log('CSS', await (await p.goto(base + '#/build', { waitUntil: 'networkidle0' }), p.evaluate(() => [...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.href).join())))
 await new Promise(r => setTimeout(r, 1300))
 const click = async (sel, i = 0, wait = 500) => { const els = await p.$$(sel); if (els[i]) { await els[i].click(); await new Promise(r => setTimeout(r, wait)) } }
