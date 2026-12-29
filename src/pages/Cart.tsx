@@ -25,7 +25,12 @@ function countAr(n: number) {
   return `${n} منتج بالسلة`
 }
 
+const zoneFee = (id: string) => zones.find((z) => z.id === id)?.fee ?? 0
+
 export function CartPage() {
+  const [code, setCode] = useState('')
+  const [disc, setDisc] = useState(false)
+  const [est, setEst] = useState('gaza')
   const s = useStore()
   const total = cartTotal(s)
   const free = s.settings.freeOver > 0 && total >= s.settings.freeOver
@@ -73,13 +78,28 @@ export function CartPage() {
         ))}
       </div>
 
+      <form className="cart-disc" onSubmit={(e) => { e.preventDefault(); setCode((c) => c.trim()); setDisc(true) }}>
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="أدخل رمز الخصم" aria-label="رمز الخصم" />
+        <button type="submit">تطبيق</button>
+      </form>
+      {disc && !!code && <p className="cart-disc-note">الرمز غير معروف.</p>}
+
       <div className="cart-summary">
         <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
         <div className="sum-row muted"><span>التوصيل</span><span>{free ? 'مجاني' : 'من ١٠ ₪ حسب المنطقة'}</span></div>
         <div className="sum-row total"><span>{free ? 'الإجمالي' : 'الإجمالي قبل التوصيل'}</span><span>{money(total)}</span></div>
+        <p className="sum-note">شامل الضريبة.</p>
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
         <p className="cart-note">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
       </div>
+
+      <section className="cart-est">
+        <h2>تقدير الشحن</h2>
+        <select value={est} onChange={(e) => setEst(e.target.value)} aria-label="المنطقة">
+          {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
+        </select>
+        <p className="muted small">{free ? 'توصيل مجاني على هالطلب.' : `${money(zoneFee(est))} — التوصيل ١–٤ أيام عمل.`}</p>
+      </section>
 
       <section className="cart-also">
         <h2>قد يعجبك أيضاً</h2>
