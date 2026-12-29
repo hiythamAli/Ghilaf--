@@ -76,7 +76,7 @@ export function BoardPage() {
   useEffect(() => { setPicked(picked) }, [picked])
 
   const toggle = (id: string) => {
-    setPickedState((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id]))
+    setPickedState((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   }
 
   const onDown = (e: React.PointerEvent) => {

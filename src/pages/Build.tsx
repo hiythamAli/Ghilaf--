@@ -3,6 +3,7 @@ import { casePhotos } from '../data/photos'
 import { addLine, findColor, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { NAMES, STICKERS, catName } from '../data/stickers'
+import { getPicked } from '../lib/picked'
 
 const PATCH_PRICE = 15
 
@@ -24,6 +25,14 @@ export function BuildPage() {
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
+  const [pickedIds] = useState<string[]>(getPicked)
+  const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
+  const pickedSrcs = pickedIds
+    .map((id) => s.patches.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => !!p && p.art.kind === 'img')
+    .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
+  const placedSrc = items.map((i) => i.src)
+  const available = pickedSrcs.filter((p) => !placedSrc.includes(p.src))
 
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   const drag = useRef<Drag | null>(null)
@@ -68,6 +77,27 @@ export function BuildPage() {
   }
 
   const up = () => { drag.current = null }
+
+  const ghostDown = (e: React.PointerEvent, src: string) => {
+    e.preventDefault()
+    setGhost({ src, x: e.clientX, y: e.clientY })
+  }
+  const ghostMove = (e: React.PointerEvent) => {
+    if (ghost) setGhost({ ...ghost, x: e.clientX, y: e.clientY })
+  }
+  const ghostUp = (e: React.PointerEvent) => {
+    const g = ghost
+    setGhost(null)
+    if (!g) return
+    const box = stage.current?.getBoundingClientRect()
+    if (!box) return
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
+    const x = ((e.clientX - box.left) / box.width) * 100
+    const y = ((e.clientY - box.top) / box.height) * 100
+    const id = 'p' + Math.random().toString(36).slice(2, 7)
+    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0 }])
+    setSel(id)
+  }
 
   const addToBag = () => {
     if (!color) return
@@ -150,6 +180,19 @@ export function BuildPage() {
           </div>
         </div>
 
+        {available.length > 0 && (
+          <div className="bld2-picked" onPointerMove={ghostMove} onPointerUp={ghostUp} onPointerCancel={() => setGhost(null)}>
+            <span className="bld2-picked-l">باتشاتك المختارة — اسحبها على الكفر</span>
+            <div className="bld2-picked-row">
+              {available.map((p) => (
+                <span key={p.id} className="bld2-picked-thumb" onPointerDown={(e) => ghostDown(e, p.src)}>
+                  <img src={p.src} alt="" draggable={false} />
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="bld2-patches">
           {items.map((it) => (
             <div key={it.id} className="bld2-chosen" onClick={() => setSel(it.id)}>
@@ -163,6 +206,10 @@ export function BuildPage() {
 
         <p className="bld2-hint">اسحب الباتش لتحرّكه، أو شيله عن الكفر.<br />توصيل مجاني على هالطلب.</p>
       </section>
+
+      {ghost && (
+        <img className="bld2-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y }} />
+      )}
 
       {bagged && (
         <div className="bld2-bagged">

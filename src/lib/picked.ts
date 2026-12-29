@@ -3,7 +3,7 @@ const KEY = 'ghilaf.picked'
 
 export function getPicked(): string[] {
   try {
-    const raw = sessionStorage.getItem(KEY)
+    const raw = localStorage.getItem(KEY)
     const v = raw ? JSON.parse(raw) : []
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
   } catch {
@@ -12,5 +12,5 @@ export function getPicked(): string[] {
 }
 
 export function setPicked(ids: string[]) {
-  try { sessionStorage.setItem(KEY, JSON.stringify(ids)) } catch { /* ignore */ }
+  try { localStorage.setItem(KEY, JSON.stringify(ids)) } catch { /* ignore */ }
 }
