@@ -1,9 +1,9 @@
 .fd { display: grid; grid-template-rows: 439fr 329fr; height: calc(100dvh - 76px); min-height: 620px; background: #fff; }
 .fd-card { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; color: var(--ink); background: var(--bg); padding: 54px 20px 0; transition: background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
-.fd-card h1, .fd-card h2 { margin: 0; font-size: 44px; line-height: 1.02; font-weight: 700; letter-spacing: -1px; }
-.fd-card--patches h2 { font-size: 40px; }
-.fd-sub { margin: 12px 0 0; font-size: 20px; line-height: 1.2; font-weight: 400; }
-.fd-pill { margin-top: 26px; display: inline-block; padding: 11px 26px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 15px; font-weight: 500; line-height: 20px; transition: background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
+.fd-card h1, .fd-card h2 { position: relative; z-index: 2; margin: 0; font-size: 44px; line-height: 1.02; font-weight: 700; letter-spacing: -1px; }
+.fd-card--patches h2 { font-size: 38px; }
+.fd-sub { position: relative; z-index: 2; margin: 12px 0 0; font-size: 20px; line-height: 1.2; font-weight: 400; }
+.fd-pill { position: relative; z-index: 2; margin-top: 26px; display: inline-block; padding: 11px 26px; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-size: 15px; font-weight: 500; line-height: 20px; transition: background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
 .fd-card h1, .fd-card h2, .fd-sub, .fd-pill { opacity: 0; transform: translateY(14px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1), background-color .7s cubic-bezier(.45, 0, .2, 1), color .7s cubic-bezier(.45, 0, .2, 1); }
 .fd.in .fd-card h1, .fd.in .fd-card h2, .fd.in .fd-sub, .fd.in .fd-pill { opacity: 1; transform: none; }
 .fd.in .fd-card--patches h2 { transition-delay: .08s; }
@@ -17,7 +17,8 @@
 .fd-case:nth-child(2) { left: 93px; width: 131px; z-index: 2; }
 .fd-case:nth-child(3) { left: 174px; width: 127px; z-index: 3; }
 .fd-case:nth-child(4) { left: 248px; width: 139px; z-index: 4; }
-.fd-patches { position: absolute; inset: 0; pointer-events: none; }
+.fd-card--patches { justify-content: flex-start; padding-top: 34px; }
+.fd-patches { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 120px; margin-top: 20px; overflow: hidden; pointer-events: none; z-index: 1; }
 .fd-patch { position: absolute; display: block; }
 .fd-patch img { width: 100%; height: auto; display: block; }
 @keyframes fd-rise { from { opacity: 0; transform: translateY(56px); } to { opacity: 1; transform: translateY(0); } }

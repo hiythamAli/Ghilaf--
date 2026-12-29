@@ -51,8 +51,9 @@ body.no-tab { padding-bottom: 0; }
 .bld2-stage { max-width: 292px; }
 .bld2-side.l { left: -84px; }
 .bld2-side.r { right: -84px; }
-.bld2-row { flex-direction: row-reverse; }
-.bld2-list { order: 2; }
+.bld2-row { direction: ltr; }
+.bld2-list { order: 1; }
+.bld2-stagewrap { order: 2; }
 .bld2-tile { min-height: 62px; }
 .bld2-bagged { position: fixed; inset-inline: 14px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: #14110F; color: #fff; border-radius: 14px; font-size: 13px; z-index: 80; animation: ps-up .3s cubic-bezier(.2,.7,.2,1) both; }
 .bld2-bagged a { color: #DFFF4F; font-weight: 600; text-decoration: none; }
