@@ -108,7 +108,7 @@ export function CartPage() {
         <select value={est} onChange={(e) => setEst(e.target.value)} aria-label="المنطقة">
           {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
         </select>
-        <p className="muted small">{free ? 'توصيل مجاني على هالطلب.' : `${money(zoneFee(est))} — التوصيل ١–٤ أيام عمل.`}</p>
+        <p className="muted small">{free ? t('توصيل مجاني على هالطلب.', lang) : lang === 'ar' ? `${money(zoneFee(est))} — التوصيل ١–٤ أيام عمل.` : `${money(zoneFee(est))} — delivery in 1-4 working days.`}</p>
       </section>
 
       <section className="cart-also">
@@ -126,7 +126,7 @@ export function CartPage() {
             <a className="cart-also-card" href="#/build" key={c.id}>
               <span className="cart-also-img"><CasePhoto color={c} patches={s.patches} showLogo={false} /></span>
               <span className="cart-also-v">غلاف</span>
-              <span className="cart-also-n">كفر {c.name}</span>
+              <span className="cart-also-n">{lang === 'ar' ? `كفر ${c.name}` : `${c.name} case`}</span>
               <span className="cart-also-p">{money(c.price)}</span>
             </a>
           ))}
