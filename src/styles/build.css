@@ -283,7 +283,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack-pile img:nth-child(2) { transform: rotate(6deg) translate(6px, 2px); opacity: .92; }
 .bld2-stack-pile img:nth-child(3) { transform: rotate(-2deg); }
 .bld2-stack-top { position: absolute; width: 58px; left: 8px; top: 10px; cursor: grab; }
-.bld2-stack-count { position: absolute; top: auto; inset-inline-end: auto; bottom: 0; inset-inline-start: 0; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #14110F; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.bld2-stack .bld2-stack-count { position: absolute; top: auto; inset-inline-end: auto; bottom: 0; inset-inline-start: 0; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #14110F; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
 .bld2-stack.done .bld2-stack-count { background: #2F7D4F; }
 .bld2-stack-x { position: absolute; top: 0; inset-inline-end: 0; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #14110F; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
 .bld2-stack-add { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; border: 0; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.1); }
@@ -296,3 +296,5 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 
 .bld2-stack-pile img, .bld2-stack-top { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .bld2-stack-pile img:nth-child(1), .bld2-stack-pile img:nth-child(2) { filter: drop-shadow(0 2px 4px rgba(0,0,0,.14)); }
+
+.bld2-stack .bld2-stack-count { top: auto !important; inset-inline-end: auto !important; bottom: 0 !important; inset-inline-start: 0 !important; }
