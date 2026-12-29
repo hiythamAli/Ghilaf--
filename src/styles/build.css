@@ -267,3 +267,23 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-list-row .bld2-tile { width: 74px; min-height: 74px; }
 .bld2-pop { padding: 12px 14px; gap: 11px; }
 .bld2-pop button { width: 28px; height: 28px; }
+
+/* ==== مطابقة أوضح: صفحة قريبة البياض، المسرح وحده ملوّن بحواف مدوّرة ==== */
+.bld2 { background: #F4F4F5; }
+.bld2-tray { background: var(--tint, #DCDDDF); border-radius: 0 0 28px 28px; transition: background-color .55s cubic-bezier(.32,.72,0,1); }
+.bld2-stagewrap { background: transparent; }
+.bld2-body { background: #F4F4F5; }
+/* بلاطة أضف كفر داخل المسرح على الشمال متل الفيديو */
+.bld2-addcase { position: absolute; z-index: 3; top: 44px; inset-inline-start: 10px; width: 66px; padding: 10px 4px 8px; display: grid; justify-items: center; gap: 4px; border: 1.5px dashed color-mix(in srgb, var(--accent, #14110F) 34%, transparent); border-radius: 12px; background: transparent; color: var(--accent, #14110F); font: inherit; font-size: 10px; line-height: 1.2; cursor: pointer; }
+.bld2-addcase span { font-size: 20px; line-height: 1; }
+/* الستاكس: كومة نسخ متراكبة + عدّاد تحت-يسار + × فوق-يمين */
+.bld2-stack { position: relative; width: 78px; height: 88px; touch-action: none; }
+.bld2-stack-pile img { position: absolute; width: 58px; left: 8px; top: 10px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.bld2-stack-pile img:nth-child(1) { transform: rotate(-10deg) translate(-5px, 4px); opacity: .85; }
+.bld2-stack-pile img:nth-child(2) { transform: rotate(6deg) translate(6px, 2px); opacity: .92; }
+.bld2-stack-pile img:nth-child(3) { transform: rotate(-2deg); }
+.bld2-stack-top { position: absolute; width: 58px; left: 8px; top: 10px; cursor: grab; }
+.bld2-stack-count { position: absolute; bottom: 0; inset-inline-start: 0; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #14110F; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.bld2-stack.done .bld2-stack-count { background: #2F7D4F; }
+.bld2-stack-x { position: absolute; top: 0; inset-inline-end: 0; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #14110F; color: #fff; font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.bld2-stack-add { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; border: 0; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.1); }

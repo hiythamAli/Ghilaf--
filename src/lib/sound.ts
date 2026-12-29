@@ -37,7 +37,7 @@ export function frictionSound() {
   hp.frequency.value = 320
   const g = c.createGain()
   g.gain.setValueAtTime(0.0001, t0)
-  g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.32, t0 + 0.012)
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
   src.connect(bp).connect(hp).connect(g).connect(c.destination)
   src.start(t0)
@@ -50,7 +50,7 @@ export function frictionSound() {
   osc.frequency.setValueAtTime(180, t0)
   osc.frequency.exponentialRampToValueAtTime(92, t0 + 0.1)
   og.gain.setValueAtTime(0.0001, t0)
-  og.gain.exponentialRampToValueAtTime(0.075, t0 + 0.008)
+  og.gain.exponentialRampToValueAtTime(0.14, t0 + 0.008)
   og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13)
   osc.connect(og).connect(c.destination)
   osc.start(t0)
@@ -68,9 +68,56 @@ export function tickSound(kind = 0) {
   o.frequency.setValueAtTime(kind ? 900 : 620, t0)
   o.frequency.exponentialRampToValueAtTime(kind ? 520 : 380, t0 + 0.05)
   g.gain.setValueAtTime(0.0001, t0)
-  g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.006)
+  g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.006)
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07)
   o.connect(g).connect(c.destination)
   o.start(t0)
   o.stop(t0 + 0.08)
 }
+
+// صوت فتح/إغلاق الشيت: نبضة قصيرة ناعمة
+export function popSound(open = true) {
+  const c = ac(); if (!c) return
+  const t0 = c.currentTime
+  const o = c.createOscillator(); const g = c.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(open ? 300 : 220, t0)
+  o.frequency.exponentialRampToValueAtTime(open ? 520 : 150, t0 + 0.09)
+  g.gain.setValueAtTime(0.0001, t0)
+  g.gain.exponentialRampToValueAtTime(0.09, t0 + 0.008)
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12)
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.14)
+}
+
+// صوت الإضافة للسلة: طرقة منخفضة + نقرة
+export function bagSound() {
+  const c = ac(); if (!c) return
+  const t0 = c.currentTime
+  const o = c.createOscillator(); const g = c.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(150, t0)
+  o.frequency.exponentialRampToValueAtTime(70, t0 + 0.12)
+  g.gain.setValueAtTime(0.0001, t0)
+  g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.01)
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18)
+  o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 0.2)
+  tickSound(1)
+}
+
+// صوت تمرير الكفرات: هوشة قصيرة
+export function swipeSound() {
+  const c = ac(); if (!c) return
+  const t0 = c.currentTime, dur = 0.22
+  const len = Math.floor(c.sampleRate * dur)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) { const p = i / len; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * p) }
+  const src = c.createBufferSource(); src.buffer = buf
+  const f = c.createBiquadFilter(); f.type = 'lowpass'
+  f.frequency.setValueAtTime(900, t0); f.frequency.linearRampToValueAtTime(2400, t0 + dur)
+  const g = c.createGain(); g.gain.value = 0.1
+  src.connect(f).connect(g).connect(c.destination); src.start(t0); src.stop(t0 + dur + 0.02)
+}
+
+// فتح قناة الصوت من أول لمسة (شرط المتصفحات)
+export function unlockAudio() { const c = ac(); if (c && c.state === 'suspended') void c.resume() }

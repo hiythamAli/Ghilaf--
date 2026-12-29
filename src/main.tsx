@@ -5,6 +5,7 @@ applyDom(getLang())
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { unlockAudio } from './lib/sound'
 import './styles/global.css'
 import './styles/product.css'
 import './styles/home.css'
@@ -26,3 +27,7 @@ function setRoute() {
 addEventListener('hashchange', setRoute)
 setRoute()
 requestAnimationFrame(() => startLangObserver())
+
+// فتح الصوت من أول لمسة (iOS/Safari ما يسمح غير بعد إيماءة)
+addEventListener('pointerdown', () => { unlockAudio() }, { once: true })
+addEventListener('touchstart', () => { unlockAudio() }, { once: true })

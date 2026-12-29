@@ -6,7 +6,7 @@ import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName } from '../data/stickers'
 import { getPicked, setPicked } from '../lib/picked'
 import { accentOf, tintOf } from '../lib/color'
-import { frictionSound, tickSound } from '../lib/sound'
+import { bagSound, frictionSound, popSound, swipeSound, tickSound } from '../lib/sound'
 
 const PATCH_PRICE = 15
 
@@ -28,6 +28,8 @@ export function BuildPage() {
   const [which, setWhich] = useState(false)
   const [viewer, setViewer] = useState(false)
   const [sheet, setSheet] = useState<number | null>(null)
+  const prevSheet = useRef<number | null>(null)
+  useEffect(() => { if (prevSheet.current === null && sheet !== null) popSound(true); else if (prevSheet.current !== null && sheet === null) popSound(false); else if (prevSheet.current !== null && sheet !== null && prevSheet.current !== sheet) tickSound(1); prevSheet.current = sheet }, [sheet])
   const color = findColor(s, colorId) || s.colors[0]
   const [items, setItems] = useState<Item[]>([])
   const [sel, setSel] = useState<string | null>(null)
@@ -132,6 +134,7 @@ export function BuildPage() {
 
   const addToBag = () => {
     if (!color) return
+    bagSound()
     addLine({
       kind: 'case',
       refId: color.id,
@@ -173,6 +176,7 @@ export function BuildPage() {
               <span>{lang === 'ar' ? `مع ${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `With ${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
               <b>{money(total)}</b>
             </div>
+            <button className="bld2-addcase" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { swipeSound(); setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span>{t('أضف كفر', lang)}</button>
             {others.map((c, i) => (
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
@@ -194,7 +198,7 @@ export function BuildPage() {
               <div className="bld2-pop">
                 <div className="bld2-pop-row">
                   {s.colors.slice(0, 4).map((c) => (
-                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => setColorId(c.id)} aria-label={c.name} />
+                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); tickSound(1) }} aria-label={c.name} />
                   ))}
                 </div>
                 <span className="bld2-pop-name">{color ? t(color.name, lang) : ''}</span>
@@ -221,24 +225,18 @@ export function BuildPage() {
           </div>
         </div>
 
-          <div className="bld2-list bld2-list-row">
-            {caseList.length > 1 && caseList.map((cid, i) => (
-              <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
-                <img src={casePhotos[cid]} alt="" />
-                <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
-                {caseList.length > 1 && (
-                  <span className="bld2-tilex" role="button" aria-label={t('شيل', lang)} onClick={(e) => { e.stopPropagation(); setCaseList((v) => v.filter((_, n) => n !== i)); setActive(0) }}>×</span>
-                )}
-              </button>
-            ))}
-            <button className="bld2-tile add" onClick={() => { const next = s.colors.find((c) => !caseList.includes(c.id))?.id; if (next) { setCaseList((v) => [...v, next]); setActive(caseList.length) } }}><span>+</span><span>{t('أضف كفر', lang)}</span></button>
-          </div>
-
-        <div className="bld2-stacks">
+          <div className="bld2-stacks">
           {stacks.map((st) => (
-            <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`} onPointerDown={(e) => ghostDown(e, st.src)}>
-              <img src={st.src} alt="" draggable={false} />
-              <b>{st.left === 0 ? '✓' : st.left}</b>
+            <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
+              <i className="bld2-stack-pile" aria-hidden="true">
+                <img src={st.src} alt="" /><img src={st.src} alt="" /><img src={st.src} alt="" />
+              </i>
+              <img className="bld2-stack-top" src={st.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, st.src)} />
+              <b className="bld2-stack-count">{st.left === 0 ? '✓' : st.left}</b>
+              <button className="bld2-stack-x" aria-label={t('شيل', lang)} onClick={() => {
+                const pid = idOfSrc(st.src)
+                if (pid) { putOrder(order.filter((o) => o !== pid)); setItems((v) => v.filter((i) => i.src !== st.src)) }
+              }}>×</button>
             </span>
           ))}
           <button className="bld2-stack-add" onClick={() => setTray(true)} aria-label={t('أضف باتشات', lang)}>+</button>
