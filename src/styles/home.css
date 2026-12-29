@@ -70,5 +70,5 @@
 .picker-fade.bg-3 { --fade: #10254A; }
 .picker-row.go { transform: scale(1.02); transition: transform .5s cubic-bezier(.4,0,.2,1); }
 
-.picker-fade.landing-out { opacity: 1; animation: pf-out 1.15s cubic-bezier(.4,0,.2,1) forwards; }
+.picker-fade.landing-out { opacity: 1; animation: pf-out 1.2s cubic-bezier(.4,0,.2,1) 1.05s forwards; }
 @keyframes pf-out { from { opacity: 1 } to { opacity: 0; visibility: hidden } }

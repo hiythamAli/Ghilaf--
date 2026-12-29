@@ -251,7 +251,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .sh-card { animation: sh-up .42s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes sh-up { from { transform: translateY(22%) } to { transform: none } }
 /* الوصول من All iPhones: الكونفيغيوريتور يفتح مموّه وبيوضح */
-.bld2.landing { animation: bld2-land 1.35s cubic-bezier(.32,.72,0,1) both; }
+.bld2.landing { animation: bld2-land .95s cubic-bezier(.32,.72,0,1) 1.1s both; }
 @keyframes bld2-land {
   from { filter: blur(16px); opacity: .55; transform: scale(1.015); }
   to { filter: blur(0); opacity: 1; transform: none; }

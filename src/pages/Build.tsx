@@ -22,7 +22,7 @@ export function BuildPage() {
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
   const [landFade] = useState(() => { try { return sessionStorage.getItem('ghilaf.pickcolor') ? (sessionStorage.getItem('ghilaf.fade') || '') : '' } catch { return '' } })
   const [landing, setLanding] = useState(() => { try { return !!sessionStorage.getItem('ghilaf.pickcolor') } catch { return false } })
-  useEffect(() => { const t = window.setTimeout(() => { setLanding(false); try { sessionStorage.removeItem('ghilaf.pickcolor'); sessionStorage.removeItem('ghilaf.fade') } catch { /* ignore */ } }, 1400); return () => window.clearTimeout(t) }, [])
+  useEffect(() => { const t = window.setTimeout(() => { setLanding(false); try { sessionStorage.removeItem('ghilaf.pickcolor'); sessionStorage.removeItem('ghilaf.fade') } catch { /* ignore */ } }, 2200); return () => window.clearTimeout(t) }, [])
   const [bagged, setBagged] = useState(false)
   const [fly, setFly] = useState(false)
   const [which, setWhich] = useState(false)
@@ -170,7 +170,7 @@ export function BuildPage() {
         <div className="bld2-row">
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
-              <span>{lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
+              <span>{lang === 'ar' ? `مع ${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `With ${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
               <b>{money(total)}</b>
             </div>
             {others.map((c, i) => (
