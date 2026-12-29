@@ -214,8 +214,9 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stack b { position: absolute; top: -2px; inset-inline-end: -2px; width: 22px; height: 22px; border-radius: 50%; background: #14110F; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
 .bld2-stack.done b { background: #2F7D4F; }
 .bld2-stack-add { width: 52px; height: 52px; border-radius: 14px; border: 1px dashed rgba(0,0,0,.3); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
-.bld2-bagged { position: fixed; inset-inline: 0; bottom: 18px; margin: 0 auto; width: max-content; max-width: 88vw; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 999px; background: #14110F; color: #fff; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.28); animation: bld2-toast .34s cubic-bezier(.32,.72,0,1) both; }
-.bld2-bagged a { color: #fff; text-decoration: underline; font-weight: 500; }
+.bld2-bagged { position: fixed; inset-inline: 12px; bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 60; animation: bld2-toast .34s cubic-bezier(.32,.72,0,1) both; }
+.bld2-bagged-pill { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; background: #14110F; color: #fff; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.bld2-bagged-view { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 999px; background: #fff; color: #14110F; font-size: 14px; font-weight: 500; text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
 @keyframes bld2-toast { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* stacks fully visible: the floating CTA is gone, the tray opens from the round + */
@@ -248,7 +249,7 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 /* توقيت الشيت متل الفيديو: الغلاف يظهر بسرعة والكارت يطلع من تحت */
 .sh { animation: sh-in .24s ease both; }
 .sh-card { animation: sh-up .42s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes sh-up { from { transform: translateY(22%); opacity: .6 } to { transform: none; opacity: 1 } }
+@keyframes sh-up { from { transform: translateY(22%) } to { transform: none } }
 /* الوصول من All iPhones: الكونفيغيوريتور يفتح مموّه وبيوضح */
 .bld2.landing { animation: bld2-land 1.35s cubic-bezier(.32,.72,0,1) both; }
 @keyframes bld2-land {
@@ -256,3 +257,6 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
   to { filter: blur(0); opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bld2.landing, .sh-card { animation-duration: .01s; } }
+
+/* عدّاد الباتشات والسعر: خلفية خفيفة بلون المسرح حتى لا يتعارض مع الكفر المجاور */
+.bld2-meta { padding: 4px 9px; border-radius: 12px; background: color-mix(in srgb, var(--tint, #DCDDDF) 74%, transparent); backdrop-filter: blur(8px) saturate(140%); }

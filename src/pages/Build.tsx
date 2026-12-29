@@ -289,8 +289,8 @@ export function BuildPage() {
 
       {bagged && (
         <div className="bld2-bagged">
-          <span>{t('أضفنا للسلة', lang)}</span>
-          <a href="#/cart">{t('عرض السلة', lang)}</a>
+          <span className="bld2-bagged-pill">{t('أضفنا للسلة', lang)}</span>
+          <a className="bld2-bagged-view" href="#/cart">{t('عرض السلة', lang)}</a>
         </div>
       )}
 
