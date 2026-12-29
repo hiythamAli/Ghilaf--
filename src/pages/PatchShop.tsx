@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { t, useLang } from '../lib/i18n'
 import { money } from '../lib/format'
 import { STICKERS, NAMES, CATS, catOf, catName, priceOf } from '../data/stickers'
+import { getPicked, setPicked } from '../lib/picked'
 
 const PRICE = 15
 
@@ -9,7 +10,10 @@ export function PatchShopPage() {
   const [lang] = useLang()
   const [cat, setCat] = useState('')
   const [open, setOpen] = useState<number | null>(null)
-  const [picked, setPicked] = useState<number[]>([])
+  const [picked, setPickedLocal] = useState<number[]>(() => getPicked().map((id) => Number(String(id).replace('p-', '')) - 1).filter((n) => n >= 0))
+  const [added, setAdded] = useState<Record<number, number>>({})
+  const addOne = (i: number) => { setPicked([...getPicked(), `p-${i + 1}`]); setPickedLocal((v) => [...v, i]); setAdded((a) => ({ ...a, [i]: (a[i] || 0) + 1 })) }
+  const removeOne = (i: number) => { const ids = getPicked(); const k = ids.lastIndexOf(`p-${i + 1}`); if (k >= 0) { ids.splice(k, 1); setPicked(ids) } setPickedLocal((v) => { const c = [...v]; const j = c.lastIndexOf(i); if (j >= 0) c.splice(j, 1); return c }); setAdded((a) => ({ ...a, [i]: Math.max(0, (a[i] || 0) - 1) })) }
   const [acc, setAcc] = useState<string | null>(null)
   const [light, setLight] = useState(false)
   const [catOpen, setCatOpen] = useState(false)
@@ -105,7 +109,7 @@ export function PatchShopPage() {
       )}
 
       <div className="ps-bar">
-        <span className="ps-count">{lang === 'ar' ? `كفر فقط، ${money(picked.length ? picked.reduce((n, i) => n + priceOf(i), 0) : 45)}` : `Case only, ${money(picked.length ? picked.reduce((n, i) => n + priceOf(i), 0) : 45)}`}</span>
+        <span className="ps-count">{picked.length ? (lang === 'ar' ? `${picked.length} باتش، ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : `${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(picked.reduce((n, i) => n + priceOf(i), 0))}`) : (lang === 'ar' ? 'ما في باتشات، ٠ ₪' : 'No patches yet, ₪0')}</span>
         <button className="ps-done" onClick={() => { location.hash = '#/build' }}>{t('تم', lang)}</button>
       </div>
 
@@ -129,7 +133,15 @@ export function PatchShopPage() {
             {acc === 'd' && <p className="sh-body">{t('٤ × ٤ سم · لاصق قوي', lang)}</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والاسترجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
             {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة · استرجاع ٣ أيام', lang)}</p>}
-            <button className="sh-add" onClick={() => { setPicked((v) => [...v, open]); setOpen(null) }}><span>{t('أضف الباتش', lang)}</span><b>{money(PRICE)}</b></button>
+            {(added[open] || 0) > 0 ? (
+              <div className="sh-step">
+                <button onClick={() => removeOne(open)} aria-label="-">−</button>
+                <span>{added[open]}</span>
+                <button onClick={() => addOne(open)} aria-label="+">+</button>
+              </div>
+            ) : (
+              <button className="sh-add" onClick={() => addOne(open)}><span>{t('أضف الباتش', lang)}</span><b>{money(PRICE)}</b></button>
+            )}
             <p className="sh-order">{lang === 'ar' ? `طلبك: ${picked.length} باتش · ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : `Your order: ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(picked.reduce((n, i) => n + priceOf(i), 0))}`}</p>
             <div className="sh-strip">
               {STICKERS.map((src, i) => (

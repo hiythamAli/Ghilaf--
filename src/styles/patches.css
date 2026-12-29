@@ -152,3 +152,22 @@ body[data-route="patches"] .nav { display: none; }
 .ps-badge { left: 47%; top: -186px; width: 70px; height: 70px; }
 .ps-badge b { font-size: 19px; }
 .ps-badge i { font-size: 11px; }
+.sh-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 52px; padding: 0 8px; border-radius: 14px; background: #fff; border: 1px solid rgba(0,0,0,.12); }
+.sh-step button { width: 44px; height: 40px; border-radius: 10px; border: 0; background: #F1F1F3; font-size: 20px; cursor: pointer; }
+.sh-step span { font-size: 17px; font-weight: 600; }
+.sh-step { background: rgba(255,255,255,.14); border: 0; color: #fff; }
+.sh-step button { background: rgba(255,255,255,.22); color: #fff; }
+.sh-step span { color: #fff; }
+/* video: white sheet over the dark board */
+.sh-card { background: #fff; color: #14110F; }
+.sh-cat { color: #14110F; }
+.sh-x { color: #14110F; }
+.sh-head b { color: #14110F; }
+.sh-sub { color: rgba(0,0,0,.6); }
+.sh-acc { color: #14110F; border-top: 1px solid rgba(0,0,0,.12); }
+.sh-body { color: rgba(0,0,0,.55); }
+.sh-add { background: #F1F0EE; color: #14110F; }
+.sh-order { color: rgba(0,0,0,.5); }
+.sh-step { background: #fff; border: 1px solid rgba(0,0,0,.16); color: #14110F; height: 54px; border-radius: 12px; display: flex; align-items: center; margin-top: 14px; }
+.sh-step button { background: transparent; border: 0; color: #14110F; width: 64px; height: 100%; font-size: 22px; }
+.sh-step span { flex: 1; text-align: center; color: #14110F; font-size: 17px; }

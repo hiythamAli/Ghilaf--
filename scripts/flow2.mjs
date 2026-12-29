@@ -1,33 +1,21 @@
 import puppeteer from 'puppeteer-core'
-const base = 'http://localhost:8099/'
-const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars'] })
-const errors = []
-const page = await browser.newPage()
-page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message))
-await page.setViewport({ width: 1440, height: 900 })
-await page.goto(base + '#/', { waitUntil: 'networkidle0' })
-const clickText = async (t) => { await page.evaluate((t) => { const el = [...document.querySelectorAll('button,a')].find((e) => (e.textContent || '').includes(t)); el?.click() }, t); await new Promise(r => setTimeout(r, 350)) }
-await clickText('أضف باتشات')
-for (const i of [0, 6, 3, 8]) {
-  await page.evaluate((i) => { const tiles = [...document.querySelectorAll('.patch-tile')]; tiles[i]?.click() }, i)
-  await new Promise(r => setTimeout(r, 250))
-}
-await page.screenshot({ path: '/tmp/shots2/v2-sheet.png' })
-await clickText('تم — شوف الكفر')
-await new Promise(r => setTimeout(r, 400))
-await page.screenshot({ path: '/tmp/shots2/v2-case.png' })
-await clickText('شو موبايلك')
-await new Promise(r => setTimeout(r, 400))
-await page.type('input[aria-label="ابحث عن موبايلك"]', 'a15')
-await new Promise(r => setTimeout(r, 400))
-await page.screenshot({ path: '/tmp/shots2/v2-picker.png' })
-await page.close()
-const m = await browser.newPage()
-m.on('pageerror', (e) => errors.push('M-PAGEERROR ' + e.message))
-await m.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true })
-await m.goto(base + '#/', { waitUntil: 'networkidle0' })
-await new Promise(r => setTimeout(r, 600))
-await m.screenshot({ path: '/tmp/shots2/v2-mobile.png' })
-await m.screenshot({ path: '/tmp/shots2/v2-mobile-full.png', fullPage: true })
-console.log('ERRORS', JSON.stringify(errors))
-await browser.close()
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] })
+const p = await b.newPage()
+await p.setViewport({ width: 390, height: 871, deviceScaleFactor: 2 })
+const base = 'http://localhost:4173/?v=f2'
+await p.goto(base + '#/patches', { waitUntil: 'networkidle0' })
+await new Promise(r => setTimeout(r, 1400))
+await p.evaluate(() => { const els = [...document.querySelectorAll('.ps-pin')]; const v = els.find((e) => { const r = e.getBoundingClientRect(); return r.top > 200 && r.bottom < 800 && r.left > 0 && r.right < 390 }); (v || els[0]).click() }); await new Promise(r => setTimeout(r, 900))
+await p.screenshot({ path: '/downloads/F2-DETAIL.png' })
+const add = await p.$$('.sh-add'); if (add[0]) { await add[0].click(); await new Promise(r => setTimeout(r, 600)) }
+const plus = await p.$$('.sh-step button'); if (plus[1]) { await plus[1].click(); await new Promise(r => setTimeout(r, 300)); await plus[1].click(); await new Promise(r => setTimeout(r, 500)) }
+await p.screenshot({ path: '/downloads/F2-STEP.png' })
+await p.goto(base + '#/build', { waitUntil: 'networkidle0' })
+await new Promise(r => setTimeout(r, 1200))
+await p.screenshot({ path: '/downloads/F2-BUILD.png' })
+const st = await p.$$('.bld2-stack'); if (st[0]) { await st[0].click(); await new Promise(r => setTimeout(r, 700)) }
+await p.screenshot({ path: '/downloads/F2-PLACED.png' })
+const bag = await p.$$('.bld2-round'); if (bag[1]) { await bag[1].click(); await new Promise(r => setTimeout(r, 900)) }
+await p.screenshot({ path: '/downloads/F2-TOAST.png' })
+await b.close()
+console.log('ok')

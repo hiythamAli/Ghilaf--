@@ -40,6 +40,8 @@ export function BuildPage() {
     .filter((p): p is NonNullable<typeof p> => !!p && p.art.kind === 'img')
     .map((p) => ({ id: p.id, src: (p.art as { kind: 'img'; src: string }).src }))
   const available = pickedSrcs
+  const pickedCount = pickedSrcs.reduce<Record<string, number>>((m, p) => { m[p.src] = (m[p.src] || 0) + 1; return m }, {})
+  const stacks = Object.keys(pickedCount).map((src) => ({ src, left: pickedCount[src] - items.filter((i) => i.src === src && i.ci === active).length }))
 
   useEffect(() => { document.body.classList.add('no-tab'); return () => document.body.classList.remove('no-tab') }, [])
   useEffect(() => {
@@ -173,7 +175,7 @@ export function BuildPage() {
 
           <div className="bld2-stagewrap">
             <div className="bld2-meta">
-              <span>{lang === 'ar' ? `${cases} ${cases === 1 ? 'كفر' : 'كفرات'}` : `${cases} ${cases === 1 ? 'case' : 'cases'}`}</span>
+              <span>{lang === 'ar' ? `${items.length} ${items.length === 1 ? 'باتش' : 'باتشات'}` : `${items.length} ${items.length === 1 ? 'patch' : 'patches'}`}</span>
               <b>{money(total)}</b>
             </div>
             {others.map((c, i) => (
@@ -224,18 +226,15 @@ export function BuildPage() {
           </div>
         </div>
 
-        {available.length > 0 && (
-          <div className="bld2-picked" onPointerMove={ghostMove} onPointerUp={ghostUp} onPointerCancel={() => setGhost(null)}>
-            <span className="bld2-picked-l">باتشاتك المختارة — اسحبها على الكفر</span>
-            <div className="bld2-picked-row">
-              {available.map((p) => (
-                <span key={p.id} className="bld2-picked-thumb" onPointerDown={(e) => ghostDown(e, p.src)}>
-                  <img src={p.src} alt="" draggable={false} />
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
+        <div className="bld2-stacks">
+          {stacks.map((st) => (
+            <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`} onPointerDown={(e) => ghostDown(e, st.src)}>
+              <img src={st.src} alt="" draggable={false} />
+              <b>{st.left === 0 ? '✓' : st.left}</b>
+            </span>
+          ))}
+          <button className="bld2-stack-add" onClick={() => setTray(true)} aria-label={t('أضف باتشات', lang)}>+</button>
+        </div>
 
         <div className="bld2-addwrap">
           <div className="bld2-peek" aria-hidden="true">
@@ -246,19 +245,7 @@ export function BuildPage() {
           <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
         </div>
 
-        {items.filter((i) => i.ci === active).length > 0 && (
-          <div className="bld2-placed">
-            {items.filter((i) => i.ci === active).map((it) => (
-              <div key={it.id} className="bld2-chosen">
-                <img src={it.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, it.src)} />
-                <span className="bld2-x" role="button" aria-label={t('شيل', lang)} onClick={() => setItems((v) => v.filter((i) => i.id !== it.id))}>×</span>
-                <span className="bld2-check" aria-hidden="true">✓</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang) : t('اضغط «أضف باتشات» وتختار اللي يعجبك.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
+        <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('أضف كفر، أو اشتري الباتشات لحالها.', lang)}<br /><b>{items.filter((i) => i.ci === active).length ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
 
       </section>
 
@@ -294,8 +281,8 @@ export function BuildPage() {
 
       {bagged && (
         <div className="bld2-bagged">
-          <span>كفراتك بالسلة</span>
-          <a href="#/cart">عرض السلة</a>
+          <span>{t('أضفنا للسلة', lang)}</span>
+          <a href="#/cart">{t('عرض السلة', lang)}</a>
         </div>
       )}
 
@@ -319,8 +306,19 @@ export function BuildPage() {
             {acc === 'd' && <p className="sh-body">قصّة دايك-كت بحواف بيضاء، يلزق على قماش الكفر وبينشال بدون أثر. المقاس ٦×٦ سم تقريباً.</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>التوصيل والإرجاع<span>{acc === 'r' ? '−' : '+'}</span></button>
             {acc === 'r' && <p className="sh-body">توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.</p>}
-            <button className="sh-add bld2-addp" onClick={() => { add(STICKERS[sheet]); setSheet(null) }}><span>أضف الباتش</span><b>{money(PATCH_PRICE)}</b></button>
-            <p className="sh-order">طلبك: {cases} كفر، {items.length} باتش، {money(total)}</p>
+            {(() => {
+              const n = items.filter((i) => i.src === STICKERS[sheet]).length
+              return n === 0 ? (
+                <button className="sh-add bld2-addp" onClick={() => add(STICKERS[sheet])}><span>أضف الباتش</span><b>{money(PATCH_PRICE)}</b></button>
+              ) : (
+                <div className="sh-step">
+                  <button aria-label="أنقص" onClick={() => setItems((v) => { const k = v.map((i) => i.src).lastIndexOf(STICKERS[sheet]); return k < 0 ? v : v.filter((_, j) => j !== k) })}>−</button>
+                  <span>{n}</span>
+                  <button aria-label="زيد" onClick={() => add(STICKERS[sheet])}>+</button>
+                </div>
+              )
+            })()}
+            <p className="sh-order">{lang === 'ar' ? `طلبك: ${items.length} باتش · ${money(items.length * PATCH_PRICE)}` : `Your order: ${items.length} ${items.length === 1 ? 'patch' : 'patches'}, ${money(items.length * PATCH_PRICE)}`}</p>
             <div className="sh-strip">
               {STICKERS.map((src, i) => (
                 <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>

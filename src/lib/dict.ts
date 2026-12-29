@@ -1,5 +1,10 @@
 // قاموس عربي/إنجليزي — الإنجليزية هي الافتراضي، والعربي خلف مفتاح «العربية»
 export const DICT: Record<string,string> = {
+  "اسحب الباتش على الكفر، أو اضغطه.": "Drag a patch onto the case, or tap it.",
+  "أضف كفر، أو اشتري الباتشات لحالها.": "Add a case, or buy the patches on their own.",
+  "توصيل مجاني على هذا الطلب.": "Free delivery on this one",
+  "توصيل مجاني على الطلبات فوق ٢٠٠ ₪.": "Free delivery on orders over ₪200",
+  "أضفنا للسلة": "Added to your bag",
   "أي آيفون؟": "Which iPhone?",
   "المجموعة": "Collection",
   "السعر": "Price",
