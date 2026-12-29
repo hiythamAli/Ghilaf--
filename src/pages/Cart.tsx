@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { zones, pickupPoint } from '../data/catalog'
 import { money, timeAr } from '../lib/format'
-import { cartTotal, findColor, placeOrder, removeLine, setQty, useStore, type Order } from '../lib/store'
+import { cartTotal, findColor, placeOrder, removeLine, saveDesign, setQty, useStore, type Order } from '../lib/store'
+import { setPicked } from '../lib/picked'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
@@ -60,10 +61,13 @@ export function CartPage() {
         {s.cart.map((l) => (
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
-              {l.patchSrcs?.length ? (
-                <img className="cart-line-patch" src={l.patchSrcs[0]} alt="" />
-              ) : (
-                <LineArt kind={l.kind} refId={l.refId} />
+              <LineArt kind={l.kind} refId={l.refId} />
+              {!!l.patchSrcs?.length && (
+                <span className="cart-line-patches">
+                  {l.patchSrcs.slice(0, 3).map((src, i) => (
+                    <img key={i} src={src} alt="" style={{ transform: `rotate(${[-8, 3, 10][i] || 0}deg)` }} />
+                  ))}
+                </span>
               )}
             </div>
             <div className="cart-line-body">
@@ -174,6 +178,9 @@ export function CheckoutPage() {
       subtotal, delivery, total,
     })
     setBusy(false)
+    // الطلب خلص: نفضّي التصميم كمان مش بس السلة
+    saveDesign({ caseList: [], active: 0, items: [], order: [] })
+    setPicked([])
     navigate(`/order/${order.id}`)
   }
 

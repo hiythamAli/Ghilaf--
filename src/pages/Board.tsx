@@ -48,9 +48,11 @@ export function BoardPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [pan, setPan] = useState(() => ({ x: -18, y: -8 }))
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.82 : 1))
-  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null)
+  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean; t: number; vx: number; vy: number } | null>(null)
   const pts = useRef(new Map<number, { x: number; y: number }>())
-  const pinch = useRef<{ d: number; z: number } | null>(null)
+  const pinch = useRef<{ d: number; z: number; mid: { x: number; y: number }; pan: { x: number; y: number } } | null>(null)
+  const inertia = useRef<number | null>(null)
+  const moved = useRef(false)
 
   const colorId = useMemo(() => {
     try { return sessionStorage.getItem('ghilaf.color') || '' } catch { return '' }
@@ -79,35 +81,62 @@ export function BoardPage() {
   const save = (next: string[]) => { setPickedState(next); setPicked(next) }
   const toggle = (id: string) => save(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
 
+  const stopInertia = () => { if (inertia.current) { cancelAnimationFrame(inertia.current); inertia.current = null } }
   const onDown = (e: React.PointerEvent) => {
+    stopInertia()
+    moved.current = false
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pts.current.size === 2) {
       const [a, b] = [...pts.current.values()]
-      pinch.current = { d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom }
+      pinch.current = {
+        d: Math.hypot(a.x - b.x, a.y - b.y), z: zoom,
+        mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, pan: { x: pan.x, y: pan.y },
+      }
       drag.current = null
       return
     }
-    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false }
+    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false, t: performance.now(), vx: 0, vy: 0 }
   }
   const onMove = (e: React.PointerEvent) => {
     if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-    if (pinch.current && pts.current.size >= 2) {
+    const pc = pinch.current
+    if (pc && pts.current.size >= 2) {
       const [a, b] = [...pts.current.values()]
       const d = Math.hypot(a.x - b.x, a.y - b.y)
-      setZoom(Math.min(1.9, Math.max(0.5, (pinch.current.z * d) / (pinch.current.d || d))))
+      const nz = Math.min(2.2, Math.max(0.45, (pc.z * d) / (pc.d || d)))
+      const k = nz / pc.z
+      // الزووم بيمسك على مكان الأصابع: النقطة اللي بين إيديك بتضل مكانها
+      setPan({ x: pc.mid.x - (pc.mid.x - pc.pan.x) * k, y: pc.mid.y - (pc.mid.y - pc.pan.y) * k })
+      setZoom(nz)
+      moved.current = true
       return
     }
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.x, dy = e.clientY - d.y
-    if (Math.abs(dx) + Math.abs(dy) > 8) d.moved = true
-    if (d.moved) setPan({ x: d.px + dx, y: d.py + dy })
+    if (Math.abs(dx) + Math.abs(dy) > 6) { d.moved = true; moved.current = true }
+    if (!d.moved) return
+    const now = performance.now()
+    d.vx = (dx / Math.max(1, now - d.t)) * 16
+    d.vy = (dy / Math.max(1, now - d.t)) * 16
+    d.t = now
+    setPan({ x: d.px + dx, y: d.py + dy })
   }
   const onUp = (e: React.PointerEvent) => {
     pts.current.delete(e.pointerId)
     if (pts.current.size < 2) pinch.current = null
     const d = drag.current
     drag.current = null
+    if (d && d.moved) {
+      let vx = d.vx, vy = d.vy
+      const step = () => {
+        vx *= 0.94; vy *= 0.94
+        if (Math.abs(vx) < 0.4 && Math.abs(vy) < 0.4) { inertia.current = null; return }
+        setPan((v) => ({ x: v.x + vx, y: v.y + vy }))
+        inertia.current = requestAnimationFrame(step)
+      }
+      if (Math.abs(vx) + Math.abs(vy) > 1.5) inertia.current = requestAnimationFrame(step)
+    }
     return d
   }
 
@@ -145,8 +174,7 @@ export function BoardPage() {
                 key={p.id}
                 className={`board-sticker${on ? ' on' : ''}`}
                 style={{ left: sp.x, top: sp.y, width: sp.s, height: sp.s, rotate: `${sp.r}deg` }}
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={() => setOpen(p.id)}
+                onClick={() => { if (!moved.current) setOpen(p.id) }}
                 aria-label={p.name}
               >
                 <PatchSVG art={p.art} className="board-sticker-art" />

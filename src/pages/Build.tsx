@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { casePhotos } from '../data/photos'
-import { addLine, findColor, selectModel, useStore } from '../lib/store'
+import { addLine, findColor, saveDesign, selectModel, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName, priceOf } from '../data/stickers'
@@ -12,14 +12,15 @@ import { bagSound, frictionSound, popSound, swipeSound, tickSound } from '../lib
 const priceOfSrc = (src: string) => { const k = STICKERS.indexOf(src); return k >= 0 ? priceOf(k) : 15 }
 const priceOfId = (id: string) => { const m = /^p-(\d+)$/.exec(id); const k = m ? Number(m[1]) - 1 : -1; return k >= 0 && k < STICKERS.length ? priceOf(k) : 15 }
 
-type Item = { id: string; src: string; x: number; y: number; r: number; ci: number }
+type Item = { id: string; src: string; x: number; y: number; r: number; sc: number; ci: number }
 type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
 
 export function BuildPage() {
   const s = useStore()
   const [lang] = useLang()
-  const [caseList, setCaseList] = useState<string[]>([s.colors[0]?.id || 'burgundy'])
-  const [active, setActive] = useState(0)
+  const d0 = s.design
+  const [caseList, setCaseList] = useState<string[]>(() => (d0?.caseList?.length ? d0.caseList : [s.colors[0]?.id || 'burgundy']))
+  const [active, setActive] = useState(() => Math.min(Math.max(0, d0?.active || 0), Math.max(0, (d0?.caseList?.length || 1) - 1)))
   const colorId = caseList[active]
   const setColorId = (id: string) => setCaseList((v) => v.map((c, i) => (i === active ? id : c)))
   const [landFade] = useState(() => { try { return sessionStorage.getItem('ghilaf.pickcolor') ? (sessionStorage.getItem('ghilaf.fade') || '') : '' } catch { return '' } })
@@ -33,7 +34,7 @@ export function BuildPage() {
   const prevSheet = useRef<number | null>(null)
   useEffect(() => { if (prevSheet.current === null && sheet !== null) popSound(true); else if (prevSheet.current !== null && sheet === null) popSound(false); else if (prevSheet.current !== null && sheet !== null && prevSheet.current !== sheet) tickSound(1); prevSheet.current = sheet }, [sheet])
   const color = findColor(s, colorId) || s.colors[0]
-  const [items, setItems] = useState<Item[]>([])
+  const [items, setItems] = useState<Item[]>(() => (d0?.items || []).map((i) => ({ ...i, sc: i.sc ?? 1 })))
   const [sel, setSel] = useState<string | null>(null)
   const [tray, setTray] = useState(false)
   const [pending, setPending] = useState<string[]>([])
@@ -100,8 +101,10 @@ export function BuildPage() {
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
   const stage = useRef<HTMLDivElement>(null)
-  const [order, setOrder] = useState<string[]>(getPicked)
+  const [order, setOrder] = useState<string[]>(() => (d0?.order?.length ? d0.order : getPicked()))
   const putOrder = (next: string[]) => { setOrder(next); setPicked(next) }
+  // التصميم كامل بينحفظ: الكفرات، الباتشات ومكانها وحجمها، والاختيار
+  useEffect(() => { saveDesign({ caseList, active, items, order }) }, [caseList, active, items, order])
   const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
   const srcOfId = (id: string) => {
     const p = s.patches.find((x) => x.id === id)
@@ -129,6 +132,8 @@ export function BuildPage() {
     return () => window.removeEventListener('gh-which', h)
   }, [])
   const drag = useRef<Drag | null>(null)
+  const itemPts = useRef(new Map<number, { x: number; y: number }>())
+  const itemPinch = useRef<{ id: string; d: number; a: number; sc: number; r: number } | null>(null)
   const lastTick = useRef(0)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   useEffect(() => {
@@ -166,7 +171,7 @@ export function BuildPage() {
   const placeAt = (src: string, n: number) => {
     const [x, y] = SPOTS[n % SPOTS.length]
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src, x, y, r: ((n % 3) - 1) * 8, ci: active }])
+    setItems((v) => [...v, { id, src, x, y, r: ((n % 3) - 1) * 8, sc: 1, ci: active }])
   }
   const add = (src: string) => {
     frictionSound()
@@ -185,12 +190,30 @@ export function BuildPage() {
     const box = stage.current?.getBoundingClientRect()
     const it = items.find((i) => i.id === id)
     if (!box || !it) return
-    drag.current = { id, mode, dx: e.clientX - (box.left + (it.x / 100) * box.width), dy: e.clientY - (box.top + (it.y / 100) * box.height) }
     setSel(id)
+    itemPts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (itemPts.current.size === 2) {
+      const [a, b] = [...itemPts.current.values()]
+      itemPinch.current = { id, d: Math.hypot(a.x - b.x, a.y - b.y), a: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, sc: it.sc || 1, r: it.r }
+      drag.current = null
+      return
+    }
+    drag.current = { id, mode, dx: e.clientX - (box.left + (it.x / 100) * box.width), dy: e.clientY - (box.top + (it.y / 100) * box.height) }
     try { (e.target as Element).setPointerCapture(e.pointerId) } catch { /* ignore */ }
   }
 
   const move = (e: React.PointerEvent) => {
+    if (itemPts.current.has(e.pointerId)) itemPts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const g = itemPinch.current
+    if (g && itemPts.current.size >= 2) {
+      const [a, b] = [...itemPts.current.values()]
+      const dist = Math.hypot(a.x - b.x, a.y - b.y)
+      const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
+      setItems((v) => v.map((i) => (i.id === g.id
+        ? { ...i, sc: Math.max(0.4, Math.min(2.6, g.sc * (dist / (g.d || dist)))), r: Math.round(g.r + (ang - g.a)) }
+        : i)))
+      return
+    }
     const d = drag.current
     const box = stage.current?.getBoundingClientRect()
     if (!d || !box) return
@@ -213,6 +236,8 @@ export function BuildPage() {
   }
 
   const up = (e?: React.PointerEvent) => {
+    if (e) itemPts.current.delete(e.pointerId)
+    if (itemPts.current.size < 2) itemPinch.current = null
     const d = drag.current
     drag.current = null
     if (!d || !e) return
@@ -252,45 +277,33 @@ export function BuildPage() {
     const y = ((e.clientY - box.top) / (box.bottom - box.top)) * 100
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, ci: active }])
+    setItems((v) => [...v, { id, src: g.src, x: Math.max(6, Math.min(94, x)), y: Math.max(6, Math.min(94, y)), r: 0, sc: 1, ci: active }])
     setSel(id)
   }
 
   const addToBag = () => {
     if (!color) return
     bagSound()
-    // الباتشات الملزوقة فعلياً على الكفر بس (مش كل اللي انطلب)
-    const placedSrcs = items.map((i) => i.src)
-    // كل كفر بسطر مستقل بالسلة، والباتشات بسطر لحالها
+    // كل كفر بسطر مستقل، ومعه الباتشات اللي ملزوقة عليه هو بس
     caseList.forEach((cid, i) => {
       const c = findColor(s, cid) || color
+      const mine = items.filter((it) => it.ci === i)
+      const srcs = mine.map((it) => it.src)
+      const names = srcs.map((src) => { const k = STICKERS.indexOf(src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) })
+      const extra = mine.reduce((n, it) => n + priceOfSrc(it.src), 0)
       addLine({
         kind: 'case',
         refId: `${c.id}#${i}`,
         name: lang === 'ar' ? `كفر ${c.name}` : `${t(c.name, lang)} case`,
-        price: c.price,
+        price: c.price + extra,
         qty: 1,
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
         colorHex: c.hex,
-        patchNames: [],
-        patchSrcs: [],
+        patchNames: names,
+        patchSrcs: srcs,
       })
     })
-    if (placedCount > 0) {
-      addLine({
-        kind: 'case',
-        refId: 'patches',
-        name: lang === 'ar' ? `${placedCount} باتش` : `${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`,
-        price: patchTotal,
-        qty: 1,
-        modelId: s.modelId || fallbackModel?.id,
-        modelName: modelName,
-        colorHex: color.hex,
-        patchNames: placedSrcs.map((src) => { const k = STICKERS.indexOf(src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) }),
-        patchSrcs: placedSrcs,
-      })
-    }
     setFly(true)
     window.setTimeout(() => setFly(false), 760)
     setBagged(true)
@@ -333,8 +346,11 @@ export function BuildPage() {
                 <div
                   key={it.id}
                   className={`bld2-it${sel === it.id ? ' sel' : ''}`}
-                  style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg)` }}
+                  style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg) scale(${it.sc})` }}
                   onPointerDown={(e) => down(e, it.id, 'move')}
+                  onPointerMove={move}
+                  onPointerUp={up}
+                  onPointerCancel={up}
                 >
                   <img src={it.src} alt="" draggable={false} />
                   {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>↻</span>}

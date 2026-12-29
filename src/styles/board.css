@@ -12,16 +12,16 @@
   background-image: radial-gradient(rgba(20, 17, 15, .16) 1.1px, transparent 1.1px);
 }
 
-.board-title {
+.board-title { transform-origin: 0 0; 
   position: absolute; left: 12px; top: 64px; z-index: 1;
   font-family: var(--font); font-size: 62px; font-weight: 700; letter-spacing: -.035em;
   line-height: .9; white-space: nowrap; pointer-events: none;
   transform-origin: 0 0; color: #fff;
 }
-.board.light .board-title { color: #14110F; }
+.board.light .board-title { transform-origin: 0 0;  color: #14110F; }
 
 .board-canvas { position: absolute; inset: 0; z-index: 2; touch-action: none; }
-.board-world { position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; transform-origin: 0 0; }
+.board-world { transform-origin: 0 0;  position: absolute; left: 0; top: 0; width: 1000px; height: 2200px; transform-origin: 0 0; }
 
 .board-sticker {
   position: absolute; padding: 0; border: 0; background: transparent;
@@ -160,7 +160,7 @@
 .pd-stripnav { background: none; border: 0; color: #fff; font-size: 20px; width: 22px; padding: 0; }
 
 @media (min-width: 820px) {
-  .board-title { font-size: 96px; top: 84px; }
+  .board-title { transform-origin: 0 0;  font-size: 96px; top: 84px; }
   .board-foot { inset-inline: auto; width: 560px; margin-inline: auto; }
 }
 
@@ -169,7 +169,8 @@
 .nav-logo-mid { margin-inline: auto; font-weight: 700; letter-spacing: .02em; }
 .nav-ico-bag { margin-inline-start: 0; }
 .nav-badge { position: absolute; top: -2px; inset-inline-end: -4px; min-width: 17px; height: 17px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10px; display: grid; place-items: center; padding: 0 4px; }
-.cart-line-patch { width: 100%; height: 100%; object-fit: contain; display: block; }
-.cart-line-art { display: grid; place-items: center; }
+.cart-line-art { position: relative; display: grid; place-items: center; }
+.cart-line-patches { position: absolute; inset-inline-end: -4px; bottom: -4px; display: flex; align-items: end; }
+.cart-line-patches img { width: 30px; height: 30px; object-fit: contain; margin-inline-start: -10px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
 .cart-trash { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .16); background: transparent; color: var(--ink); cursor: pointer; }
 .cart-trash:hover { background: rgba(0, 0, 0, .04); }

@@ -41,7 +41,11 @@ export type Order = {
 
 export type Settings = { whatsapp: string; pickupNote: string; announcement: string; freeOver: number }
 
+export type DesignItem = { id: string; src: string; x: number; y: number; r: number; sc?: number; ci: number }
+export type Design = { caseList: string[]; active: number; items: DesignItem[]; order: string[] }
+
 type Persisted = {
+  design: Design
   cart: CartLine[]
   orders: Order[]
   models: PhoneModel[]
@@ -60,6 +64,7 @@ function LS(): Storage | null {
 }
 
 const initial: Persisted = {
+  design: { caseList: [], active: 0, items: [], order: [] },
   cart: [],
   orders: [],
   models: seedModels,
@@ -139,6 +144,7 @@ export function setQty(id: string, qty: number) {
 
 export function removeLine(id: string) { commit({ ...state, cart: state.cart.filter((l) => l.id !== id) }) }
 export function clearCart() { commit({ ...state, cart: [] }) }
+export function saveDesign(d: Design) { commit({ ...state, design: d }) }
 export function selectModel(id: string | null) { commit({ ...state, modelId: id }) }
 
 export async function placeOrder(input: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>): Promise<Order> {
