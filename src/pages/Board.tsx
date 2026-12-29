@@ -14,7 +14,6 @@ const CATS = [
   { id: 'arabic', name: 'عربي' },
   { id: 'coffee', name: 'قهوة' },
   { id: 'sport', name: 'رياضة' },
-  { id: 'cars', name: 'سيارات' },
   { id: 'gym', name: 'جيم' },
   { id: 'life', name: 'حياة' },
 ]
