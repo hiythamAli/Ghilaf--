@@ -380,8 +380,11 @@ p { line-height: 1.65; }
   .case-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .case-card-visual .caseart { width: 92px; height: 184px; }
   .patch-grid { grid-template-columns: repeat(3, 1fr); }
-  .cart-line { grid-template-columns: 64px 1fr; }
-  .cart-line-side { grid-column: 1 / -1; justify-items: stretch; text-align: end; }
+  .cart-line { grid-template-columns: 72px 1fr; gap: 12px; padding: 12px; align-items: start; }
+  .cart-line-art { width: 72px; height: 88px; padding: 6px; }
+  .cart-line .cart-line-art .casephoto { width: 44px; }
+  .cart-line-art svg { height: 52px; width: 52px; }
+  .cart-line-side { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; text-align: start; margin-block-start: 6px; }
   .hero-facts { gap: 12px; font-size: 12px; }
 }
 
