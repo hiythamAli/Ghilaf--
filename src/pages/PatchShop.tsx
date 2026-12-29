@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { t, useLang } from '../lib/i18n'
 import { money } from '../lib/format'
 import { STICKERS, NAMES, CATS, catOf, catName, priceOf } from '../data/stickers'
@@ -11,33 +11,67 @@ export function PatchShopPage() {
   const [open, setOpen] = useState<number | null>(null)
   const [picked, setPicked] = useState<number[]>([])
   const [acc, setAcc] = useState<string | null>(null)
+  const [light, setLight] = useState(false)
+  const [catOpen, setCatOpen] = useState(false)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = useState(1)
+  const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
+  const moved = useRef(false)
+  const bDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; moved.current = false }
+  const bMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d) return
+    const dx = e.clientX - d.x, dy = e.clientY - d.y
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved.current = true
+    setPan({ x: d.px + dx, y: d.py + dy })
+  }
+  const bUp = () => { drag.current = null }
+  const bWheel = (e: React.WheelEvent) => setZoom((z) => Math.max(0.55, Math.min(1.9, z - e.deltaY * 0.0012)))
+  const scatter = (n: number) => ({ x: ((n * 37) % 116) - 12, y: ((n * 61) % 128) - 20, w: 54 + ((n * 37) % 46), r: ((n * 29) % 40) - 20 })
   const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => !cat || catOf(p.i) === cat)
 
   return (
-    <main className="ps">
-      <div className="ps-top">
-        <a className="ps-round" href="#/search" aria-label="بحث">⌕</a>
-        <span className="ps-round">+</span>
-        <a className="ps-round" href="#/" aria-label="إغلاق">×</a>
+    <main className={`ps${light ? ' lit' : ''}`}>
+      <div className="ps-board" onPointerDown={bDown} onPointerMove={bMove} onPointerUp={bUp} onPointerCancel={bUp} onWheel={bWheel}>
+        <div className="ps-canvas" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+          {list.map((p, n) => {
+            const sc = scatter(n)
+            return (
+              <button key={p.i} className="ps-pin" style={{ left: `${sc.x}%`, top: `${sc.y}%`, width: sc.w, transform: `rotate(${sc.r}deg)` }}
+                onClick={(e) => { e.stopPropagation(); if (!moved.current) setOpen(p.i) }}>
+                <img src={p.src} alt={NAMES[p.i]} draggable={false} />
+              </button>
+            )
+          })}
+        </div>
+        <div className="ps-top">
+          <a className="ps-round" href="#/search" aria-label="بحث">⌕</a>
+          <button className="ps-round" onClick={() => setLight((v) => !v)} aria-label="إضاءة">☀</button>
+          <a className="ps-round" href="#/" aria-label="إغلاق">×</a>
+        </div>
+        <div className="ps-mid">
+          <span className="ps-feature" aria-hidden="true">{list[0] && <img src={list[0].src} alt="" />}</span>
+          <span className="ps-badge" aria-hidden="true"><b>271</b><i>{t('باتش', lang)}</i></span>
+          <h1 className="ps-title">الباتشات</h1>
+          <p className="ps-sub">{t('اسحب لتنظر حولك، وقرّب بإصبعك. اضغط باتش تشوف تفاصيله.', lang)}</p>
+        </div>
       </div>
-      <h1 className="ps-title">الباتشات</h1>
-      <p className="ps-sub">قرّب بإصبعك، واضغط باتش تشوف تفاصيله.</p>
 
-      <div className="ps-chips">
-        <button className={!cat ? 'on' : ''} onClick={() => setCat('')}>الكل</button>
-        {CATS.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{c.name}</button>)}
+      <div className="ps-catbar">
+        <span className="ps-catdot" />
+        <span>{cat ? (CATS.find((c) => c.id === cat)?.name || cat) : t('الكل', lang)}</span>
+        <button className="ps-catmenu" onClick={() => setCatOpen((v) => !v)} aria-label="التصنيفات">☰</button>
       </div>
-
-      <div className="ps-grid">
-        {list.map((p) => (
-          <button key={p.i} onClick={() => setOpen(p.i)}><img src={p.src} alt={NAMES[p.i]} /></button>
-        ))}
-      </div>
+      {catOpen && (
+        <div className="ps-cats">
+          <button className={!cat ? 'on' : ''} onClick={() => { setCat(''); setCatOpen(false) }}>{t('الكل', lang)}</button>
+          {CATS.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => { setCat(c.id); setCatOpen(false) }}>{c.name}</button>)}
+        </div>
+      )}
 
       <div className="ps-bar">
-        <button className="ps-pill">الكل</button>
-        <span className="ps-count">{picked.length ? `${picked.length} باتش · ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : 'ما في باتشات · ٠ ₪'}</span>
-        <button className="ps-done" onClick={() => { location.hash = '#/build' }}>تم</button>
+        <span className="ps-count">{lang === 'ar' ? `كفر فقط، ${money(picked.length ? picked.reduce((n, i) => n + priceOf(i), 0) : 45)}` : `Case only, ${money(picked.length ? picked.reduce((n, i) => n + priceOf(i), 0) : 45)}`}</span>
+        <button className="ps-done" onClick={() => { location.hash = '#/build' }}>{t('تم', lang)}</button>
       </div>
 
       {open !== null && (

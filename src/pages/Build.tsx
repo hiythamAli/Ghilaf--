@@ -127,6 +127,12 @@ export function BuildPage() {
 
   const tint = color ? tintOf(color.hex) : '#DCDDDF'
   const accent = color ? accentOf(color.hex) : '#14110F'
+  useEffect(() => {
+    const r = document.documentElement.style
+    r.setProperty('--tint', tint)
+    r.setProperty('--accent', accent)
+    return () => { r.removeProperty('--tint'); r.removeProperty('--accent') }
+  }, [tint, accent])
   const modelName = s.models.find((m) => m.id === s.modelId)?.name || (lang === 'ar' ? 'آيفون 17 برو' : 'iPhone 17 Pro')
 
   return (
@@ -134,7 +140,7 @@ export function BuildPage() {
       <section className="bld2-tray">
         <div className="bld2-row">
           <div className="bld2-list">
-            {caseList.map((cid, i) => (
+            {caseList.length > 1 && caseList.map((cid, i) => (
               <button key={i} className={`bld2-tile${active === i ? ' on' : ''}`} onClick={() => { setActive(i); setPick(true) }}>
                 <img src={casePhotos[cid]} alt="" />
                 <span>{lang === 'ar' ? `كفر ${i + 1}` : `Case ${i + 1}`}</span>
@@ -192,7 +198,7 @@ export function BuildPage() {
 
       <section className="bld2-body">
         <div className="bld2-head">
-          <h1>{t('احكِ', lang)}<br /><em className="serif-i">{t('قصتك', lang)}</em></h1>
+          <h1>{lang === 'ar' ? 'احكِ' : 'Stick your'}<br /><em className="serif-i">{lang === 'ar' ? 'قصتك' : 'story'}</em></h1>
           <div className="bld2-pills">
             <a className="bld2-pill" href="#/models"><span aria-hidden="true">←</span> {t('رجوع', lang)}</a>
             <span className="bld2-model">{t(modelName, lang)}</span>
@@ -221,19 +227,7 @@ export function BuildPage() {
           <button className="bld2-addbtn" onClick={() => setTray(true)}>{t('أضف باتشات', lang)}</button>
         </div>
 
-        <p className="bld2-hint">{t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
-
-        <div className="bld2-patches">
-          {items.filter((i) => i.ci === active).map((it) => (
-            <div key={it.id} className="bld2-chosen" onClick={() => setSel(it.id)}>
-              <img src={it.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, it.src)} />
-              <button className="bld2-x" onClick={(e) => { e.stopPropagation(); setItems((v) => v.filter((i) => i.id !== it.id)) }}>×</button>
-              <span className="bld2-badge">{items.filter((i) => i.ci === active).length}</span>
-              <span className="bld2-check" aria-hidden="true">✓</span>
-            </div>
-          ))}
-          <button className="bld2-plus" onClick={() => setTray(true)}>+</button>
-        </div>
+        <p className="bld2-hint">{items.filter((i) => i.ci === active).length ? t('اسحب الباتش لتحرّكه، أو شيله عن الكفر.', lang) : t('اضغط «أضف باتشات» وتختار اللي يعجبك.', lang)}<br /><b>{t('توصيل مجاني على هالطلب.', lang)}</b></p>
 
       </section>
 

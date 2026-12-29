@@ -1,5 +1,8 @@
 // قاموس عربي/إنجليزي — الإنجليزية هي الافتراضي، والعربي خلف مفتاح «العربية»
 export const DICT: Record<string,string> = {
+  "اسحب لتنظر حولك، وقرّب بإصبعك. اضغط باتش تشوف تفاصيله.": "Pull to look around, pinch to zoom in or out. Tap a patch to see it.",
+  "باتش": "patches",
+  "كفر فقط": "Case only",
   "11 برو": "iPhone 11 Pro",
   "11 برو ماكس": "iPhone 11 Pro Max",
   "12 برو": "iPhone 12 Pro",
@@ -162,7 +165,6 @@ export const DICT: Record<string,string> = {
   "اوبو": "Oppo",
   "ايتل": "Etel",
   "ايفون": "iPhone",
-  "باتش": "Patch",
   "باتش قماش مخملي بحدود مخيطة، بيلزق على أي كفر وبيتحمل الماء.": "Velvet patch with stitched edges, sticks to any case and handles water.",
   "باتش مخملي بقصّة دايك-كت وحواف بيضاء، بيلزق على قماش الكفر وبينشال بدون أثر.": "Velvet die-cut patch with white edges, sticks to the case fabric and peels off clean.",
   "باتشات": "Patches",

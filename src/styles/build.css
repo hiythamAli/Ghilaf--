@@ -160,3 +160,20 @@ body.no-tab { padding-bottom: 0; }
 .bld2-plus { width: 52px; height: 52px; font-size: 20px; margin: 8px 0 0 4px; background: #fff; border-radius: 14px; }
 .bld2-tilex { position: absolute; top: -7px; inset-inline-end: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: #14110F; color: #fff; font-size: 12px; line-height: 1; cursor: pointer; }
 .bld2-hint { margin: 18px 0 0; }
+
+/* ==== قسم أعلى بعرض الشاشة ملوّن بلون الكفر، والهيدر معه ==== */
+body[data-route="build"] .nav { background: var(--tint, #F2F2F2); border-bottom: 0; transition: background-color .55s cubic-bezier(.32,.72,0,1); }
+body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: var(--accent, #14110F); }
+.bld2-tray { background: var(--tint, #F2F2F2); border-radius: 0 0 30px 30px; padding-bottom: 18px; transition: background-color .55s cubic-bezier(.32,.72,0,1); }
+.bld2-stagewrap { background: transparent; border-radius: 0; }
+.bld2-stagewrap::before { display: none; }
+.bld2-stage { max-width: 196px; }
+.bld2-actions { margin-top: 4px; }
+.bld2-round { background: rgba(255,255,255,.75); }
+.bld2-round:last-child { background: var(--accent, #14110F); color: #fff; border-color: var(--accent, #14110F); }
+.bld2-tile.add { min-height: 112px; border-radius: 16px; }
+.bld2-list { width: 74px; flex-basis: 74px; }
+.bld2-head h1 { font-size: 46px; }
+
+.bld2-tray { min-height: 0; }
+.bld2-stage { max-width: 224px; }
