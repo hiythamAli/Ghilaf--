@@ -16,6 +16,14 @@
 @font-face { font-family: 'Plex AR'; src: url('../assets/fonts/plex-ar-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'Plex AR'; src: url('../assets/fonts/plex-ar-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 
+/* رمز الشيكل ₪ مش موجود بالخطوط المرفقة، فمنعطيه وجه من خطوط النظام */
+@font-face {
+  font-family: 'ShekelFix';
+  src: local('DejaVu Sans'), local('Arial'), local('Helvetica'), local('Noto Sans'), local('Segoe UI Symbol');
+  unicode-range: U+20AA;
+  font-display: swap;
+}
+
 :root {
   --stage: #EFF1F4;
   --ink: #14110F;
@@ -27,8 +35,8 @@
   --white: #ffffff;
   --radius: 22px;
   --glide: .5s cubic-bezier(.4, 0, .2, 1);
-  --font: 'Plex AR', 'Inter Tight', system-ui, -apple-system, sans-serif;
-  --latin: 'Inter Tight', system-ui, sans-serif;
+  --font: 'ShekelFix', 'Plex AR', 'Inter Tight', system-ui, -apple-system, sans-serif;
+  --latin: 'ShekelFix', 'Inter Tight', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

@@ -3,12 +3,14 @@ import { casePhotos } from '../data/photos'
 import { addLine, findColor, selectModel, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
-import { NAMES, STICKERS, catName } from '../data/stickers'
+import { NAMES, STICKERS, catName, priceOf } from '../data/stickers'
 import { getPicked, setPicked } from '../lib/picked'
 import { accentOf, tintOf } from '../lib/color'
 import { bagSound, frictionSound, popSound, swipeSound, tickSound } from '../lib/sound'
 
-const PATCH_PRICE = 15
+// سعر الباتش من نفس المصدر اللي بيستعمله البورد والسلة (مش رقم ثابت)
+const priceOfSrc = (src: string) => { const k = STICKERS.indexOf(src); return k >= 0 ? priceOf(k) : 15 }
+const priceOfId = (id: string) => { const m = /^p-(\d+)$/.exec(id); const k = m ? Number(m[1]) - 1 : -1; return k >= 0 && k < STICKERS.length ? priceOf(k) : 15 }
 
 type Item = { id: string; src: string; x: number; y: number; r: number; ci: number }
 type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
@@ -153,7 +155,9 @@ export function BuildPage() {
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const placedCount = items.length
-  const total = (findColor(s, colorId)?.price || 0) + placedCount * PATCH_PRICE
+  const patchTotal = items.reduce((n, it) => n + priceOfSrc(it.src), 0)
+  const orderTotal = order.reduce((n, id) => n + priceOfId(id), 0)
+  const total = (findColor(s, colorId)?.price || 0) + patchTotal
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
@@ -278,7 +282,7 @@ export function BuildPage() {
         kind: 'case',
         refId: 'patches',
         name: lang === 'ar' ? `${placedCount} باتش` : `${placedCount} ${placedCount === 1 ? 'patch' : 'patches'}`,
-        price: placedCount * PATCH_PRICE,
+        price: patchTotal,
         qty: 1,
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
@@ -471,7 +475,7 @@ export function BuildPage() {
           <div className="sh-card" onClick={(e) => e.stopPropagation()}>
             <span className="sh-grab" />
             <div className="sh-cat"><span className="sh-dot" />{t(catName(sheet), lang)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
-            <div className="sh-head"><h2>{t(NAMES[sheet], lang)}</h2><b>{money(PATCH_PRICE)}</b></div>
+            <div className="sh-head"><h2>{t(NAMES[sheet], lang)}</h2><b>{money(priceOfSrc(STICKERS[sheet]))}</b></div>
             <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${catName(sheet)}` : `Embroidered felt patch — ${t(catName(sheet), lang)}`}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.', lang)}</p>}
@@ -480,7 +484,7 @@ export function BuildPage() {
             {(() => {
               const n = pickedSrcs.filter((p) => p.src === STICKERS[sheet]).length
               return n === 0 ? (
-                <button className="sh-add bld2-addp" onClick={() => add(STICKERS[sheet])}><span>أضف الباتش</span><b>{money(PATCH_PRICE)}</b></button>
+                <button className="sh-add bld2-addp" onClick={() => add(STICKERS[sheet])}><span>أضف الباتش</span><b>{money(priceOfSrc(STICKERS[sheet]))}</b></button>
               ) : (
                 <div className="sh-step">
                   <button aria-label="أنقص" onClick={() => dropOne(STICKERS[sheet])}>−</button>
@@ -492,10 +496,10 @@ export function BuildPage() {
             {order.length > 0 && (
               <button className="sh-done" onClick={() => { setSheet(null); setTray(false); setAcc(null) }}>
                 <span>{lang === 'ar' ? `أضف ${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'}` : `Add ${order.length} ${order.length === 1 ? 'patch' : 'patches'}`}</span>
-                <b>{money(order.length * PATCH_PRICE)}</b>
+                <b>{money(orderTotal)}</b>
               </button>
             )}
-            <p className="sh-order">{lang === 'ar' ? `طلبك: ${order.length} باتش · ${money(order.length * PATCH_PRICE)}` : `Your order: ${order.length} ${order.length === 1 ? 'patch' : 'patches'}, ${money(order.length * PATCH_PRICE)}`}</p>
+            <p className="sh-order">{lang === 'ar' ? `طلبك: ${order.length} باتش · ${money(orderTotal)}` : `Your order: ${order.length} ${order.length === 1 ? 'patch' : 'patches'}, ${money(orderTotal)}`}</p>
             <div className="sh-stripwrap">
               <button className="sh-stripnav l" aria-label="السابق" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: -180, behavior: 'smooth' }) }}>‹</button>
               <div className="sh-strip">
@@ -545,7 +549,7 @@ export function BuildPage() {
           </div>
           <div className="bld2-traybar">
             <button className="bld2-trayadd" disabled={!order.length} onClick={() => { frictionSound(); setTray(false) }}>
-              <span>{order.length ? (lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'} · ${money(order.length * PATCH_PRICE)}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'} · ${money(order.length * PATCH_PRICE)}`) : t('اختار باتش', lang)}</span>
+              <span>{order.length ? (lang === 'ar' ? `${order.length} ${order.length === 1 ? 'باتش' : 'باتشات'} · ${money(orderTotal)}` : `${order.length} ${order.length === 1 ? 'patch' : 'patches'} · ${money(orderTotal)}`) : t('اختار باتش', lang)}</span>
               <b>{t('تم', lang)}</b>
             </button>
           </div>

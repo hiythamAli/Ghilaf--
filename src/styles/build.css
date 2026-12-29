@@ -335,8 +335,8 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .sh-hero { flex: 1 1 auto; min-height: 180px; }
 
 /* الحالة الفاضية: بيل زجاجي عريض فوقه باتشات مروّحة (زي الفيديو) */
-.bld2-addwrap { margin-top: 62px; padding-bottom: 6px; }
-.bld2-peek { height: 92px; top: -52px; }
+.bld2-addwrap { margin-top: 74px; margin-bottom: 26px; padding-bottom: 6px; }
+.bld2-peek { height: 84px; top: -46px; }
 .bld2-peek-i { width: 72px; }
 .bld2-addbtn { height: 62px; border-radius: 999px; font-size: 18px; font-weight: 600; letter-spacing: -.1px; background: rgba(255,255,255,.62); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 10px 30px rgba(0,0,0,.10), inset 0 1px 0 rgba(255,255,255,.85); }
 
@@ -350,3 +350,6 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 /* المقبض لازم يكون فوق إطار التحديد، وإلا الضغط بيوصل للباتش وبيحرّكه بدل ما يدوّره */
 .bld2-it.sel::after { pointer-events: none; }
 .bld2-rot { z-index: 4; touch-action: none; }
+
+.cart-brand { display: block; font-size: 10px; letter-spacing: .16em; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+.cart-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }

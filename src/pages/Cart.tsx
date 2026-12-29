@@ -70,7 +70,13 @@ export function CartPage() {
               )}
             </div>
             <div className="cart-line-body">
+              <span className="cart-brand">GHILAF</span>
               <h3>{l.name}</h3>
+              {l.kind === 'case' && (() => {
+                const c = findColor(s, l.refId.split('#')[0])
+                const meta = [l.modelName, c ? t(c.name, lang) : ''].filter(Boolean).join(' · ')
+                return meta ? <p className="cart-meta">{meta}</p> : null
+              })()}
               {!!l.patchNames?.length && <p className="muted small">{t('باتشات', lang)}: {l.patchNames.join(' · ')}</p>}
               {l.kind === 'case' && !l.modelName && <p className="warn small">ما اخترت الموبايل — بنتصل نتأكد.</p>}
               <div className="qty">
