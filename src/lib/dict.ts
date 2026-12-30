@@ -226,7 +226,7 @@ export const DICT: Record<string,string> = {
   "بومة": "Owl",
   "بيتزا": "Pizza",
   "بيكسل": "Pixel",
-  "بينحسب عند الدفع.": "Calculated at checkout.",
+  "بينحسب عند الدفع.": "Confirmed on WhatsApp.",
   "تأكيد": "Confirm",
   "تاج": "Crown",
   "ترتيب": "Sort",
