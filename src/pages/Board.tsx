@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
-import { getState, saveDesign, storeNameOf } from '../lib/store'
+import { getState, merchantLocation, saveDesign, storeNameOf } from '../lib/store'
 import { getPicked, setPicked } from '../lib/picked'
 import { useStore } from '../lib/store'
 import { CATS } from '../data/stickers'
@@ -39,7 +39,9 @@ export function BoardPage() {
   const [coll, setColl] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
-  const [storeF, setStoreF] = useState('')
+  const [storeSel, setStoreSel] = useState<string[]>([]) // متاجر مختارة (فاضي = الكل)
+  const [storeOpen, setStoreOpen] = useState(false)
+  const toggleStore = (id: string) => setStoreSel((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))
   const [light, setLight] = useState(false)
   const priceMin = useMemo(() => Math.min(...s.patches.map((p) => p.price)), [s.patches])
   const priceMax = useMemo(() => Math.max(...s.patches.map((p) => p.price)), [s.patches])
@@ -72,11 +74,11 @@ export function BoardPage() {
   const shown = useMemo(
     () => s.patches.filter((p) =>
       (cat === 'all' || p.category === cat) &&
-      (!storeF || (p.merchantId || 'ghilaf') === storeF) &&
+      (!storeSel.length || storeSel.includes(p.merchantId || 'ghilaf')) &&
       p.price >= range[0] && p.price <= range[1] &&
       (!q || p.name.includes(q) || storeNameOf(s, p.merchantId).includes(q)),
     ),
-    [s.patches, s.merchants, cat, range, q, storeF],
+    [s.patches, s.merchants, cat, range, q, storeSel],
   )
 
   const patchSum = picked.reduce((n, id) => n + (s.patches.find((p) => p.id === id)?.price || 0), 0)
@@ -207,6 +209,12 @@ export function BoardPage() {
             <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" />
           </svg>
         </button>
+        <button className="board-circle board-filterbtn" onClick={() => setStoreOpen(true)} aria-label={t('فلتر المتاجر', lang)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z" />
+          </svg>
+          {storeSel.length > 0 && <span className="board-filterbadge">{storeSel.length}</span>}
+        </button>
         <button className="board-circle" onClick={() => setLight((v) => !v)} aria-label={t('الثيم', lang)}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
             <circle cx="12" cy="12" r="4.2" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" />
@@ -271,9 +279,9 @@ export function BoardPage() {
             </div>
             {s.merchants.length > 0 && (
               <div className="store-chips" aria-label="فلتر المتجر">
-                <button className={`chip ${storeF === '' ? 'on' : ''}`} onClick={() => setStoreF('')}>كل المتاجر</button>
-                <button className={`chip ${storeF === 'ghilaf' ? 'on' : ''}`} onClick={() => setStoreF('ghilaf')}>غلاف</button>
-                {s.merchants.map((m) => <button key={m.id} className={`chip ${storeF === m.id ? 'on' : ''}`} onClick={() => setStoreF(m.id)}>{m.storeName}</button>)}
+                <button className={`chip ${storeSel.length === 0 ? 'on' : ''}`} onClick={() => setStoreSel([])}>كل المتاجر</button>
+                <button className={`chip ${storeSel.includes('ghilaf') ? 'on' : ''}`} onClick={() => toggleStore('ghilaf')}>غلاف</button>
+                {s.merchants.map((m) => <button key={m.id} className={`chip ${storeSel.includes(m.id) ? 'on' : ''}`} onClick={() => toggleStore(m.id)}>{m.storeName}</button>)}
               </div>
             )}
             <div className="coll-price">
@@ -281,6 +289,33 @@ export function BoardPage() {
               <input type="range" min={priceMin} max={priceMax} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
               <div className="coll-price-l"><span>{money(range[0])}</span><span>{money(range[1])}</span></div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {storeOpen && (
+        <div className="coll" onClick={() => setStoreOpen(false)}>
+          <div className="coll-card" onClick={(e) => e.stopPropagation()}>
+            <div className="coll-head">
+              <b>{t('فلتر المتاجر', lang)}</b>
+              <button onClick={() => setStoreOpen(false)} aria-label={t('سكّر', lang)}>×</button>
+            </div>
+            <div className="coll-grid">
+              <button className={storeSel.length === 0 ? 'on' : ''} onClick={() => setStoreSel([])}>
+                <i /><span>كل المتاجر</span><b>{s.patches.length}</b>
+              </button>
+              <button className={storeSel.includes('ghilaf') ? 'on' : ''} onClick={() => toggleStore('ghilaf')}>
+                <i /><span>غلاف · فلسطين · غزة</span><b>{s.patches.filter((p) => !p.merchantId).length}</b>
+              </button>
+              {s.merchants.map((m) => (
+                <button key={m.id} className={storeSel.includes(m.id) ? 'on' : ''} onClick={() => toggleStore(m.id)}>
+                  <i /><span>{m.storeName} · {merchantLocation(m)}</span><b>{s.patches.filter((p) => p.merchantId === m.id).length}</b>
+                </button>
+              ))}
+            </div>
+            <button className="pd-add" onClick={() => setStoreOpen(false)}>
+              <span>{lang === 'ar' ? `عرض ${shown.length} ستيكر` : `Show ${shown.length} stickers`}</span>
+            </button>
           </div>
         </div>
       )}

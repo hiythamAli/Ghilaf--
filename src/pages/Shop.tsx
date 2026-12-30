@@ -235,14 +235,15 @@ export function PatchesPage() {
   const [sort, setSort] = useState('featured')
   const [open, setOpen] = useState(false)
   const acc = { price: (p: (typeof s.patches)[number]) => p.price, stock: (p: (typeof s.patches)[number]) => p.stock, key: (p: (typeof s.patches)[number]) => p.category }
-  const [storeF, setStoreF] = useState('ghilaf') // الافتراضي أولًا وخفيف؛ «كل المتاجر» موجودة
+  const [storeSel, setStoreSel] = useState<string[]>(['ghilaf']) // الافتراضي أولًا وخفيف؛ اختيار متعدد للمتاجر
+  const toggleStore = (id: string) => setStoreSel((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))
   const base = useMemo(() => {
     const nq = norm(q)
-    return s.patches.filter((p) => (!cat || cat === 'all' || p.category === cat) && (!storeF || (p.merchantId || 'ghilaf') === storeF) && (!nq || norm(p.name).includes(nq) || norm(storeNameOf(s, p.merchantId)).includes(nq)))
-  }, [s.patches, s.merchants, cat, q, storeF])
+    return s.patches.filter((p) => (!cat || cat === 'all' || p.category === cat) && (!storeSel.length || storeSel.includes(p.merchantId || 'ghilaf')) && (!nq || norm(p.name).includes(nq) || norm(storeNameOf(s, p.merchantId)).includes(nq)))
+  }, [s.patches, s.merchants, cat, q, storeSel])
   const list = sortBy(filterBy(base, f, acc), sort, acc)
   const inStock = s.patches.filter((p) => p.stock > 0).length
-  const { count, sentinel, hasMore } = useChunked(list.length, 48, `${cat}|${q}|${storeF}|${sort}|${JSON.stringify(f)}`)
+  const { count, sentinel, hasMore } = useChunked(list.length, 48, `${cat}|${q}|${storeSel.join(',')}|${sort}|${JSON.stringify(f)}`)
 
   return (
     <main className="collection">
@@ -275,9 +276,9 @@ export function PatchesPage() {
       </div>
       {s.merchants.length > 0 && (
           <div className="store-chips" aria-label="فلتر المتجر">
-            <button className={`chip ${storeF === '' ? 'on' : ''}`} onClick={() => setStoreF('')}>كل المتاجر</button>
-            <button className={`chip ${storeF === 'ghilaf' ? 'on' : ''}`} onClick={() => setStoreF('ghilaf')}>غلاف</button>
-            {s.merchants.map((m) => <button key={m.id} className={`chip ${storeF === m.id ? 'on' : ''}`} onClick={() => setStoreF(m.id)}>{m.storeName}</button>)}
+            <button className={`chip ${storeSel.length === 0 ? 'on' : ''}`} onClick={() => setStoreSel([])}>كل المتاجر</button>
+            <button className={`chip ${storeSel.includes('ghilaf') ? 'on' : ''}`} onClick={() => toggleStore('ghilaf')}>غلاف</button>
+            {s.merchants.map((m) => <button key={m.id} className={`chip ${storeSel.includes(m.id) ? 'on' : ''}`} onClick={() => toggleStore(m.id)}>{m.storeName}</button>)}
             <a className="chip" href="#/stores">قسم المتاجر ←</a>
           </div>
         )}
