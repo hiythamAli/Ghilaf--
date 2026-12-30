@@ -135,6 +135,7 @@ export function addLine(line: Omit<CartLine, 'id'>) {
   )
   if (same) commit({ ...state, cart: state.cart.map((l) => (l.id === same.id ? { ...l, qty: l.qty + line.qty } : l)) })
   else commit({ ...state, cart: [...state.cart, { ...line, id: uid('line') }] })
+  try { window.dispatchEvent(new CustomEvent('gh-added', { detail: line.name })) } catch { /* ignore */ }
 }
 
 export function setQty(id: string, qty: number) {
