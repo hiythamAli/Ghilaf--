@@ -89,7 +89,7 @@ function Footer() {
       </div>
       <div className="footer-base">
         <span>غلاف.</span>
-        <span>دفع عند الاستلام · توصيل لكل مناطق غزة</span>
+        <span>كفرات وباتشات على ذوقك · غزة</span>
       </div>
     </footer>
   )

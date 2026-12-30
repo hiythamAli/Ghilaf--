@@ -106,7 +106,7 @@ function CollBar({
         <SortSelect value={sort} onChange={setSort} />
         <div className="coll-bar-right">
           <button className={`btn ghost filter-toggle ${activeTotal ? 'on' : ''}`} onClick={() => setOpen(!open)}>
-            تصفية{activeTotal ? ` (${activeTotal})` : ''}
+            {t('تصفية', lang)}{activeTotal ? ` (${activeTotal})` : ''}
           </button>
           <div className="density" aria-hidden="true">
             <svg viewBox="0 0 20 20" width="17" height="17"><g fill="currentColor"><rect x="1" y="2" width="7" height="7" rx="1" /><rect x="12" y="2" width="7" height="7" rx="1" /><rect x="1" y="11" width="7" height="7" rx="1" /><rect x="12" y="11" width="7" height="7" rx="1" /></g></svg>

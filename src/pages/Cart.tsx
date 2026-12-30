@@ -139,7 +139,7 @@ export function CartPage() {
         <p className="sum-note">شامل الضريبة.</p>
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
         <button className="cart-gpay" type="button" aria-label="Google Pay"><span className="cart-gpay-g">G</span> Pay</button>
-        <p className="cart-note">دفع عند الاستلام. بنتصل نتأكد من العنوان قبل التوصيل.</p>
+        <p className="cart-note">بنتفق على الدفع والتوصيل معك على واتساب.</p>
       </div>
 
       <section className="cart-est">
@@ -224,7 +224,7 @@ export function CheckoutPage() {
       <header className="page-head">
         <p className="eyebrow">الطلب</p>
         <h1>وين بنوصّل؟</h1>
-        <p className="lede">دفع عند الاستلام. الطلب بينحفظ عندك حتى لو النت قطع، وبينبعت أول ما يرجع.</p>
+        <p className="lede">طلبك بينحفظ عندك حتى لو النت قطع، وبينبعت أول ما يرجع. وبنأكد الدفع والتوصيل على واتساب.</p>
       </header>
 
       <div className="checkout-layout">

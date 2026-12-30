@@ -1,6 +1,7 @@
 import { money } from '../lib/format'
 import { zones } from '../data/catalog'
 import { useStore } from '../lib/store'
+import { t, useLang } from '../lib/i18n'
 
 const shell = (title: string, eyebrow: string, body: JSX.Element) => (
   <main className="page narrow">
@@ -71,6 +72,7 @@ export function FaqPage() {
 
 export function ContactPage() {
   const s = useStore()
+  const [lang] = useLang()
   const wa = s.settings.whatsapp ? `https://wa.me/${s.settings.whatsapp.replace(/[^\d]/g, '')}` : ''
   return shell('تواصل معنا', 'خدمة الزبائن', (
     <div className="prose">
@@ -78,7 +80,7 @@ export function ContactPage() {
       {wa
         ? <p><a className="btn primary" href={wa} target="_blank" rel="noreferrer">افتح الواتساب</a></p>
         : <p className="note-box">رقم المتجر بينضاف من لوحة التاجر ← الإعدادات.</p>}
-      <p className="muted">غزة — {s.settings.pickupNote}</p>
+      <p className="muted">{t('غزة', lang)} — {s.settings.pickupNote}</p>
     </div>
   ))
 }

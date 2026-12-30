@@ -742,7 +742,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .case-card-visual .casephoto { width: auto; height: 100%; }
 
 /* بانينات التصنيف: تدرّج وخطوط أنعم متل الأصل */
-.cat-tile { background: linear-gradient(158deg, #C6C6C6 0%, #A6A6A6 46%, #8A8A8A 100%); }
+.cat-tile { background: linear-gradient(180deg, #CCCCCC 0%, #B7B7B7 40%, #9C9C9C 62%, #737373 100%); }
 .cat-art svg [fill="none"] { stroke-width: 1.15; }
 .cat-label { font-weight: 600; letter-spacing: .02em; text-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
 
@@ -954,10 +954,11 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 
 /* mobile parity with original patch shop */
 @media (max-width: 720px) {
-  .patches-title { font-size: 34px; letter-spacing: -.01em; }
-  .patches-head { padding-inline: 18px; padding-block: 16px 14px; }
-  .cat-grid { gap: 8px; padding: 0 18px 24px; }
-  .cat-label { inset-block-end: 10px; inset-inline-start: 10px; font-size: 15px; }
+  .patches-title { font-size: 43px; letter-spacing: -.025em; }
+  .patches-head { padding-inline: 15px; padding-block: 12px 72px; }
+  .cat-grid { gap: 10px; padding: 0 15px 24px; }
+  .cat-tile { aspect-ratio: 1 / 1; }
+  .cat-label { inset-block-end: 12px; inset-inline-start: 16px; font-size: 15px; letter-spacing: .04em; }
 }
 
 /* filter drawer (parity with original) */
@@ -991,7 +992,7 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 .facets-sort .sort-label { display: none; }
 .facets-sort select { border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--muted); padding: 0 4px 0 0; }
 
-.announce { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0D0D0D; color: #fff; padding: 9px 14px; }
+.announce { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #000; color: #fff; padding: 6px 10px; min-height: 46px; border-bottom: 0; }
 .announce-t { flex: 1; text-align: center; font-size: 12.5px; letter-spacing: .01em; }
 .announce-arrow { border: 0; background: none; color: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0 4px; }
 
