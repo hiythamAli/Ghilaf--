@@ -74,3 +74,21 @@ merchant admin, lightweight build).
   bag button now opens the drawer (empty state inside drawer, like reference),
   toast «انضاف للسلة» + View bag works from home too.
 - docs/ refreshed from production build.
+
+## Collage clipping fix 2026-12-30 (home patches board)
+- Defect: patches-board sticker collage clipped at board edges on desktop
+  (eagle wing, pigeon, headphones cut at left edge; also top/right) — old
+  spots were design-canvas coordinates with negative offsets scaled by
+  container width. Measured before fix: 8/16 stickers clipped at 1920,
+  8/16 at 1280, 7/16 at 390.
+- Fix (`src/pages/Home.tsx` SPOTS + `src/styles/home.css` `.fd-patch`):
+  spots are now fractions (fx, fy in 0..1) of the space remaining after
+  the sticker's own size, with per-sticker aspect ratio; width is
+  `min(32cqw, 52cqh) * scale`. Every sticker is mathematically fully
+  inside the board at any viewport, collage overlap preserved.
+- Verified: `npm run build` passes; headless-Chrome screenshots +
+  bounding-box measurement at 1920×1080, 1280×800, 390×844 —
+  clipped = 0 at all three widths, no console/page errors.
+- `docs/` refreshed from production build (new hashed assets
+  `index-BbPEgjxa.js`, `index-D2MHgo8h.css`; previous
+  `index-Cxbg4FSg.js` / `index-BWXXM4eV.css` removed).
