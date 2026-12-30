@@ -137,7 +137,6 @@ export function CasesPage() {
     <main className="collection">
       <section className="cg-hero">
         <img className="cg-hero-img" src={casesHero} alt="" />
-        <span className="cg-mark">غلاف</span>
         <h1 className="cg-title">كفرات</h1>
       </section>
 
@@ -240,7 +239,7 @@ export function PatchesPage() {
         <h1 className="patches-title">تسوّق الباتشات</h1>
       </div>
       <div className="cat-grid">
-        {[...patchCategories, { id: 'all', name: 'كل الباتشات' }].map((c) => (
+        {patchCategories.map((c) => (
           <button
             key={c.id}
             className={`cat-tile ${cat === c.id ? 'on' : ''}`}
@@ -370,6 +369,7 @@ export function ProductPage({ id }: { id: string }) {
           </nav>
 
           <h1 className="pp-title">كفر {color.name}</h1>
+          <div className="p-stars" aria-label="5/5">★★★★★</div>
           <div className="pp-price">{money(total)}</div>
           <p className="pp-tax">شامل الضريبة. <a href="#/shipping">التوصيل</a> بينحسب عند الدفع.</p>
 
@@ -429,6 +429,23 @@ export function ProductPage({ id }: { id: string }) {
           </div>
         </div>
 
+
+          <section className="similar">
+            <h2>{t('منتجات مشابهة', lang)}</h2>
+            <div className="patch-grid page-grid coll-grid">
+              {s.colors.filter((c) => c.id !== color.id).slice(0, 4).map((c) => (
+                <article key={c.id} className="patch-card">
+                  <a href={`#/p/${c.id}`} className="patch-card-art" aria-label={`كفر ${c.name}`}>
+                    <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
+                  </a>
+                  <div className="patch-card-body">
+                    <h3>كفر {c.name}</h3>
+                    <div className="patch-card-buy"><span className="price">{money(c.price)}</span></div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         <div className="pp-bar">
           <span className="pp-bar-price">{money(total)}</span>
           <button className={`pp-bar-cta ${model ? 'ready' : ''}`} onClick={cta}>
@@ -453,6 +470,7 @@ export function ProductPage({ id }: { id: string }) {
             <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/shop-patches">الباتشات</a><span>/</span><span className="pp-crumb-cur">{patch.name}</span>
           </nav>
           <h1 className="pp-title pp-title-up">{patch.name}</h1>
+          <div className="p-stars" aria-label="5/5">★★★★★</div>
           <div className="pp-price">{money(patch.price)}</div>
           <p className="pp-tax">شامل الضريبة. <a href="#/shipping">التوصيل</a> بينحسب عند الدفع.</p>
           <div className="pp-stack">
