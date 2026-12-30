@@ -23,3 +23,9 @@ menu sheet, checkout, build screen, board, patch detail sheet, filter panel, lig
 - COLOR row (case colour swatches), TYPE row (Non-MagSafe / MagSafe, +₪10), visible "How it works" 4-point block, BUY IT NOW in the sticky bar.
 - Cart merge key now includes the line name so MagSafe and non-MagSafe lines stay separate.
 - Open decision for user: keep MagSafe +₪10 or make it the same price.
+
+## Pass 2026-12-30 10:35–10:50 (measured from originals at 390)
+- Announcement bar: BLACK #000, white 13px text, thin ‹ › chevrons at 10px inset, min-height 46px on every inner page (all four originals sampled: rgb(0,0,0) at y=20). Home has no bar.
+- Patch shop (/collections/shop-patches) mobile, measured from cloud-browser-20261230-072227.png: title cap height 31px → font-size 43px, x starts 17px; title→grid gap ~85px; tiles 175x175 (aspect 1/1), gap 10px, side margin 15px; tile gradient #CCCCCC (top) → #B7B7B7 40% → #9C9C9C 62% → #737373 (bottom), 180deg; label white 15px at 12px/16px inset, uppercase.
+- English default must contain zero Arabic except the «العربية» switch and the غ logo glyph. Audit script: scripts/langaudit.mjs (21 routes). Fixed leaks: cases intro, about paragraphs (3), filter button "تصفية", contact "غزة", product tax line.
+- Store terms with no source (removed): cash-on-delivery-only, 1–2/1–4 day delivery, free over ₪150, 3-day exchange, 7-day patch returns, per-zone fees and times, "delivery to every area in Gaza" announcement line. Cart/checkout/footer/policies now say payment and delivery are confirmed on WhatsApp.
