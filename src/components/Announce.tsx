@@ -3,8 +3,8 @@ import { useLang } from '../lib/i18n'
 
 // شريط إعلانات بنفس مكان الأصل — نصوص حقيقية عن المتجر فقط
 const MSGS: [string, string][] = [
-  ['الدفع عند الاستلام في كل مناطق غزة', 'Cash on delivery across Gaza'],
-  ['توصيل لكل مناطق غزة', 'Delivery to every area in Gaza'],
+  ['كفرات وباتشات — غلاف', 'GHILAF — cases and patches'],
+  ['كفرك، على ذوقك', 'Stick your story'],
 ]
 
 export function Announce() {

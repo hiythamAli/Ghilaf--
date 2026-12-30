@@ -125,7 +125,7 @@ export function StagePage() {
         <p className="stage-note">
           {t('اضغط «أضف باتشات» وتختار اللي يعجبك.', lang)}
           <br />
-          <span className="stage-note-hi">{t('توصيل مجاني فوق 150 ₪', lang)}</span>
+          <span className="stage-note-hi">{t('بنأكد التوصيل معك على واتساب.', lang)}</span>
         </p>
 
         <div className="stage-colors">

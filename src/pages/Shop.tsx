@@ -25,7 +25,7 @@ const SKETCH: Record<string, string> = {
 import { ModelPicker } from '../components/ModelPicker'
 import { t, useLang } from '../lib/i18n'
 import { DICT } from '../lib/dict'
-export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات. الدفع عند الاستلام، والتوصيل لكل مناطق غزة.'
+export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات. بنأكد التوصيل معك على واتساب.'
 import { navigate } from '../lib/router'
 import type { ReactNode } from 'react'
 import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCount, emptyFacets } from '../components/Facets'
@@ -427,7 +427,7 @@ export function ProductPage({ id }: { id: string }) {
 
           <div className="pp-acc">
             <details><summary>كيف بيشتغل؟</summary><p>اختار الموديل واللون، وبعدها بتقدر تضيف باتشات على الكفر من صفحة التركيب.</p></details>
-            <details><summary>التوصيل والدفع</summary><p>توصيل ١–٢ يوم لكل مناطق غزة، والدفع كاش عند الاستلام.</p></details>
+            <details><summary>التوصيل والدفع</summary><p>بنوصّل لكل مناطق غزة، وبنتفق على التفاصيل معك على واتساب.</p></details>
           </div>
         </div>
 

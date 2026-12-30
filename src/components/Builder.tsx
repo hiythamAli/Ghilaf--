@@ -217,9 +217,9 @@ export function Builder() {
         </p>
 
         <div className="hero-facts">
-          <span>دفع عند الاستلام</span>
-          <span>توصيل ١–٢ يوم</span>
-          <span>استبدال ٣ أيام</span>
+          <span>باتشات مخمّلة</span>
+          <span>كفرات لكل الموديلات</span>
+          <span>تبديل بلا حدود</span>
         </div>
       </div>
 

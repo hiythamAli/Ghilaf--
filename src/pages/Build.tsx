@@ -618,7 +618,7 @@ export function BuildPage() {
           </div>
         )}
 
-        <p className="bld2-hint">{t('اسحب الباتش على الكفر، أو اضغطه.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
+        <p className="bld2-hint">{t('اسحب الباتش على الكفر، أو اضغطه.', lang)}<br /><b>{t('بنأكد التوصيل معك على واتساب.', lang)}</b></p>
 
       </section>
 
@@ -694,7 +694,7 @@ export function BuildPage() {
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.', lang)}</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والإرجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
-            {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة خلال ٢-٤ أيام، والدفع عند الاستلام. الإرجاع خلال ٧ أيام إذا كان الباتش ما استعمل.', lang)}</p>}
+            {acc === 'r' && <p className="sh-body">{t('بنوصّل لكل مناطق غزة، وبنتفق على التفاصيل معك على واتساب.', lang)}</p>}
             {(() => {
               const n = pickedSrcs.filter((p) => p.src === STICKERS[sheet]).length
               return n === 0 ? (

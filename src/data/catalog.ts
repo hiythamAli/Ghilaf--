@@ -52,8 +52,8 @@ export const store = {
   email: '',
   currency: '₪',
   city: 'غزة',
-  freeOver: 150,
-  notice: 'توصيل لكل مناطق غزة · دفع عند الاستلام',
+  freeOver: 0,
+  notice: 'كفرات وباتشات — غلاف',
 }
 
 export const caseColors: CaseColor[] = [
@@ -263,10 +263,10 @@ export const patches: Patch[] = stickerPatches
 
 export type Zone = { id: string; name: string; fee: number; days: string }
 export const zones: Zone[] = [
-  { id: 'north', name: 'شمال غزة (جباليا، بيت لاهيا)', fee: 15, days: '١–٢ يوم' },
-  { id: 'gaza', name: 'مدينة غزة', fee: 10, days: 'نفس اليوم' },
-  { id: 'middle', name: 'الوسط (دير البلح، النصيرات)', fee: 12, days: '١ يوم' },
-  { id: 'khan', name: 'خان يونس', fee: 15, days: '١–٢ يوم' },
-  { id: 'rafah', name: 'رفح', fee: 20, days: '٢ يوم' },
+  { id: 'north', name: 'شمال غزة (جباليا، بيت لاهيا)', fee: 0, days: '' },
+  { id: 'gaza', name: 'مدينة غزة', fee: 0, days: '' },
+  { id: 'middle', name: 'الوسط (دير البلح، النصيرات)', fee: 0, days: '' },
+  { id: 'khan', name: 'خان يونس', fee: 0, days: '' },
+  { id: 'rafah', name: 'رفح', fee: 0, days: '' },
 ]
 export const pickupPoint = { name: 'استلام من نقطة — شارع عمر المختار، غزة', fee: 0 }

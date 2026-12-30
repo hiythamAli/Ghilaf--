@@ -134,7 +134,7 @@ export function CartPage() {
 
       <div className="cart-summary">
         <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
-        <div className="sum-row muted"><span>التوصيل</span><span>{free ? 'مجاني' : 'من ١٠ ₪ حسب المنطقة'}</span></div>
+        <div className="sum-row muted"><span>التوصيل</span><span>بيتأكد على واتساب</span></div>
         <div className="sum-row total"><span>{free ? 'الإجمالي' : 'الإجمالي قبل التوصيل'}</span><span>{money(total)}</span></div>
         <p className="sum-note">شامل الضريبة.</p>
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
@@ -147,7 +147,7 @@ export function CartPage() {
         <select value={est} onChange={(e) => setEst(e.target.value)} aria-label="المنطقة">
           {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
         </select>
-        <p className="muted small">{free ? t('توصيل مجاني على هالطلب.', lang) : lang === 'ar' ? `${money(zoneFee(est))} — التوصيل ١–٤ أيام عمل.` : `${money(zoneFee(est))} — delivery in 1-4 working days.`}</p>
+        <p className="muted small">{t('بنأكد موعد التوصيل ورسومه معك على واتساب قبل ما نرسل الطلب.', lang)}</p>
       </section>
 
       <section className="cart-also">
@@ -177,6 +177,7 @@ export function CartPage() {
 
 export function CheckoutPage() {
   const s = useStore()
+  const [lang] = useLang()
   const subtotal = cartTotal(s)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -272,7 +273,7 @@ export function CheckoutPage() {
             </div>
           ))}
           <div className="sum-row"><span>المجموع</span><span>{money(subtotal)}</span></div>
-          <div className="sum-row"><span>التوصيل</span><span>{delivery === 0 ? 'مجاني' : money(delivery)}</span></div>
+          <div className="sum-row"><span>التوصيل</span><span>{t('بيتأكد على واتساب', lang)}</span></div>
           <div className="sum-row total"><span>الإجمالي</span><span>{money(total)}</span></div>
           <p className="sum-note">شامل الضريبة.</p>
         </aside>
@@ -283,6 +284,7 @@ export function CheckoutPage() {
 
 export function OrderPage({ id }: { id: string }) {
   const s = useStore()
+  const [lang] = useLang()
   const order: Order | undefined = s.orders.find((o) => o.id === id)
   const [copied, setCopied] = useState(false)
 
@@ -299,7 +301,7 @@ export function OrderPage({ id }: { id: string }) {
       '',
       ...lines,
       '',
-      `التوصيل: ${order.delivery === 0 ? 'مجاني' : money(order.delivery)}`,
+      `التوصيل: بيتأكد على واتساب`,
       `الإجمالي: ${money(order.total)}`,
     ].filter(Boolean).join('\n')
   }, [order])
@@ -332,7 +334,7 @@ export function OrderPage({ id }: { id: string }) {
         {order.items.map((i, n) => (
           <div key={n} className="sum-row"><span>{i.name} × {i.qty}</span><span>{money(i.price * i.qty)}</span></div>
         ))}
-        <div className="sum-row"><span>التوصيل</span><span>{order.delivery === 0 ? 'مجاني' : money(order.delivery)}</span></div>
+        <div className="sum-row"><span>التوصيل</span><span>{t('بيتأكد على واتساب', lang)}</span></div>
         <div className="sum-row total"><span>الإجمالي</span><span>{money(order.total)}</span></div>
       </div>
 

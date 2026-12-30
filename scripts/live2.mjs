@@ -1,14 +1,12 @@
 import pp from 'puppeteer-core'
-const V=Date.now()
 const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
-for (const w of [390,360]){
-  const p=await b.newPage(); await p.setViewport({width:w,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2})
-  await p.setCacheEnabled(false)
-  await p.goto(`https://hiythamali.github.io/Ghilaf--/?v=${V}#/models`,{waitUntil:'networkidle2',timeout:60000})
-  await new Promise(r=>setTimeout(r,2500))
-  const h=await p.evaluate(()=>document.querySelectorAll('.picker-row').length)
-  await p.screenshot({path:`/tmp/live-${w}.png`})
-  console.log(w,'rows',h, 'css', await p.evaluate(()=>[...document.styleSheets].map(s=>s.href).join(',')))
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const jobs=[[768,1024,'L768','/'],[360,530,'L360b','/build'],[360,530,'L360h','/']]
+for (const [w,h,tag,r] of jobs) {
+  const p=await b.newPage()
+  await p.setViewport({width:w,height:h,isMobile:w<600,hasTouch:w<600,deviceScaleFactor:2})
+  await p.goto('https://hiythamali.github.io/Ghilaf--/?v=lv9#'+r,{waitUntil:'networkidle2'}); await wait(1800)
+  await p.screenshot({path:`/downloads/${tag}.png`})
   await p.close()
 }
-await b.close()
+console.log('ok'); await b.close()

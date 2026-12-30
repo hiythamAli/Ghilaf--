@@ -149,7 +149,7 @@ export function PatchShopPage() {
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>{t('التفاصيل', lang)}<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('٤ × ٤ سم · لاصق قوي', lang)}</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والاسترجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
-            {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة · استرجاع ٣ أيام', lang)}</p>}
+            {acc === 'r' && <p className="sh-body">{t('توصيل لكل مناطق غزة', lang)}</p>}
             {(added[open] || 0) > 0 ? (
               <div className="sh-step">
                 <button onClick={() => removeOne(open)} aria-label="-">−</button>
