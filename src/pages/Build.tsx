@@ -120,7 +120,7 @@ export function BuildPage() {
   const putOrder = (next: string[]) => { setOrder(next); setPicked(next) }
   // التصميم كامل بينحفظ: الكفرات، الباتشات ومكانها وحجمها، والاختيار
   useEffect(() => { saveDesign({ caseList, active, items, order }) }, [caseList, active, items, order])
-  const [ghost, setGhost] = useState<{ src: string; x: number; y: number } | null>(null)
+  const [ghost, setGhost] = useState<{ src: string; x: number; y: number; sx: number; sy: number } | null>(null)
   const srcOfId = (id: string) => {
     const p = s.patches.find((x) => x.id === id)
     if (p && p.art.kind === 'img') return (p.art as { kind: 'img'; src: string }).src
@@ -192,7 +192,7 @@ export function BuildPage() {
   const placedCount = items.length
   const patchTotal = items.reduce((n, it) => n + priceOfSrc(it.src), 0)
   const orderTotal = order.reduce((n, id) => n + priceOfId(id), 0)
-  const total = (findColor(s, colorId)?.price || 0) + patchTotal
+  const total = caseTotal + patchTotal
   const cases = caseList.length
 
   const idOfSrc = (src: string) => s.patches.find((p) => p.art.kind === 'img' && p.art.src === src)?.id
@@ -351,7 +351,7 @@ export function BuildPage() {
   }
   const ghostDown = (e: React.PointerEvent, src: string) => {
     e.preventDefault()
-    setGhost({ src, x: e.clientX, y: e.clientY })
+    setGhost({ src, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY })
   }
   const ghostMove = (e: React.PointerEvent) => {
     if (ghost) setGhost({ ...ghost, x: e.clientX, y: e.clientY })
@@ -362,6 +362,17 @@ export function BuildPage() {
     if (!g) return
     const stock = pickedSrcs.filter((p) => p.src === g.src).length - items.filter((i) => i.src === g.src).length
     if (stock <= 0) return
+    // ضغطة بدون سحب: الباتش بينزل على الكفر بمكان جاهز (متل المرجع)
+    if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 8) {
+      frictionSound()
+      const spot = SPOTS[items.length % SPOTS.length]
+      const id = 'p' + Math.random().toString(36).slice(2, 7)
+      const c = clampTo(spot[0], spot[1], 1)
+      const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: ((items.length % 3) - 1) * 8, sc: 1, ci: active }]
+      const r = resolveOverlap(next)
+      if (!r) { tickSound(0); return }
+      setItems(r); setSel(id); return
+    }
     const box = caseBox()
     if (!box) return
     if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return

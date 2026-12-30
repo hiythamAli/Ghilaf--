@@ -24,7 +24,7 @@ const SKETCH: Record<string, string> = {
   life: skLife,
 }
 import { ModelPicker } from '../components/ModelPicker'
-import { t, useLang } from '../lib/i18n'
+import { t, translateName, useLang } from '../lib/i18n'
 import { DICT } from '../lib/dict'
 export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبتختار موديلك والباتش اللي بيعجبك من قسم الباتشات. بنأكد التوصيل معك على واتساب.'
 import { navigate } from '../lib/router'
@@ -173,7 +173,7 @@ export function CasesPage() {
                     ))}
                   </span>
                 </div>
-                <a className="cg-name" href={`#/p/${c.id}`}>كفر {c.name}</a>
+                <a className="cg-name" href={`#/p/${c.id}`}>{translateName(`كفر ${c.name}`, lang)}</a>
                 <div className="cg-price">{money(c.price)}</div>
               </div>
             </li>
@@ -368,7 +368,7 @@ export function ProductPage({ id }: { id: string }) {
             <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/f">الكفرات</a><span>/</span>
           </nav>
 
-          <h1 className="pp-title">كفر {color.name}</h1>
+          <h1 className="pp-title">{translateName(`كفر ${color.name}`, lang)}</h1>
           <div className="p-stars" aria-label="5/5">★★★★★</div>
           <div className="pp-price">{money(total)}</div>
           <p className="pp-tax">شامل الضريبة. <a href="#/shipping">التوصيل</a> بينحسب عند الدفع.</p>
@@ -384,7 +384,7 @@ export function ProductPage({ id }: { id: string }) {
           </fieldset>
 
           <fieldset className="pp-field">
-            <legend>اللون: {color.name}</legend>
+            <legend>{t('اللون', lang)}: {t(color.name, lang)}</legend>
             <div className="pp-swatches">
               {s.colors.map((c) => (
                 <a key={c.id} href={`#/p/${c.id}`} className={`pp-swatch ${c.id === color.id ? 'on' : ''}`} style={{ background: c.hex }} aria-label={c.name} />
@@ -439,7 +439,7 @@ export function ProductPage({ id }: { id: string }) {
                     <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
                   </a>
                   <div className="patch-card-body">
-                    <h3>كفر {c.name}</h3>
+                    <h3>{translateName(`كفر ${c.name}`, lang)}</h3>
                     <div className="patch-card-buy"><span className="price">{money(c.price)}</span></div>
                   </div>
                 </article>

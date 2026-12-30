@@ -7,15 +7,12 @@ import { setPicked } from '../lib/picked'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
-import { t, useLang, type Lang } from '../lib/i18n'
+import { t, translateName, useLang, type Lang } from '../lib/i18n'
 
 
 // اسم السطر بينبنى بالعربي وقت الإضافة — ترجم أسماء الألوان عند العرض
-export function lineName(name: string, lang: Lang, colors: { name: string }[]) {
-  if (lang === 'ar') return name
-  let out = name
-  for (const c of colors) out = out.split(c.name).join(t(c.name, lang))
-  return out.replace(/^Case /, 'Case ')
+export function lineName(name: string, lang: Lang, _colors?: { name: string }[]) {
+  return translateName(name, lang)
 }
 
 const aspectCache = new Map<string, number>()
