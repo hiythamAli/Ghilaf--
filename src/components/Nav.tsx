@@ -9,6 +9,7 @@ import { PatchSVG } from './PatchArt'
 export const MENU_BIG: [string, string][] = [
   ['#/patches', 'الباتشات'],
   ['#/cases', 'الكفرات'],
+  ['#/stores', 'المتاجر'],
   ['#/pages/contact-us', 'تواصل معنا'],
   ['#/pages/about-us-1', 'من نحن'],
 ]
@@ -29,6 +30,7 @@ const NAV_ROW: [string, string, string][] = [
   ['#/', 'الرئيسية', 'home'],
   ['#/collections/shop-patches', 'الباتشات', 'collections'],
   ['#/cases', 'الكفرات', 'cases'],
+  ['#/stores', 'المتاجر', 'stores'],
   ['#/pages/contact-us', 'تواصل معنا', 'contact'],
   ['#/pages/about-us-1', 'من نحن', 'about'],
 ]
