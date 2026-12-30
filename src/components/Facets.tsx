@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 
 export type FacetState = { inStock: boolean; outStock: boolean; from: string; to: string; picks: string[] }
@@ -6,13 +7,17 @@ export const emptyFacets: FacetState = { inStock: false, outStock: false, from: 
 export function FacetSection({
   title, active, onReset, children,
 }: { title: string; active: boolean; onReset: () => void; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
   return (
-    <section className={`facet ${active ? 'on' : ''}`}>
+    <section className={`facet ${active ? 'on' : ''} ${open ? 'exp' : ''}`}>
       <div className="facet-head">
-        <h3>{title}</h3>
+        <button className="facet-toggle" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+          <h3>{title}</h3>
+          <span className="facet-arrow" aria-hidden="true">→</span>
+        </button>
         {active && <button className="facet-reset" onClick={onReset}>مسح</button>}
       </div>
-      <div className="facet-body">{children}</div>
+      {open && <div className="facet-body">{children}</div>}
     </section>
   )
 }

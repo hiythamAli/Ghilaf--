@@ -49,21 +49,38 @@ function CollectionHero({ title, sub, img, wide }: { title: string; sub: string;
 }
 
 function FacetsAside({
-  f, open, setOpen, groups,
+  f, open, setOpen, groups, count, onClear,
 }: {
   f: FacetState
   open: boolean
   setOpen: (v: boolean) => void
   groups: { title: string; active: boolean; onReset: () => void; body: ReactNode }[]
+  count?: number
+  onClear?: () => void
 }) {
   return (
     <>
       <aside className={`facets ${open ? 'open' : ''}`}>
-        {groups.map((g) => (
-          <FacetSection key={g.title} title={g.title} active={g.active} onReset={g.onReset}>
-            {g.body}
-          </FacetSection>
-        ))}
+        <header className="facets-head">
+          <div>
+            <h2>تصفية وترتيب</h2>
+            {count !== undefined && <p className="facets-count">{count} {count === 1 ? 'منتج' : 'منتجات'}</p>}
+          </div>
+          <button className="facets-x" aria-label="سكّر" onClick={() => setOpen(false)}>
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2l12 12M14 2 2 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" fill="none" /></svg>
+          </button>
+        </header>
+        <div className="facets-body">
+          {groups.map((g) => (
+            <FacetSection key={g.title} title={g.title} active={g.active} onReset={g.onReset}>
+              {g.body}
+            </FacetSection>
+          ))}
+        </div>
+        <footer className="facets-foot">
+          <button className="facets-apply" onClick={() => setOpen(false)}>تطبيق</button>
+          <button className="facets-clear" onClick={() => { onClear?.(); groups.forEach((g) => g.onReset()) }}>مسح</button>
+        </footer>
       </aside>
       {open && <button className="facet-backdrop" aria-label="سكّر الفلاتر" onClick={() => setOpen(false)} />}
     </>
@@ -157,7 +174,7 @@ export function CasesPage() {
         </ul>
       </section>
 
-      <FacetsAside f={f} open={open} setOpen={setOpen}
+      <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)}
         groups={[
           {
             title: 'التوفر', active: f.inStock || f.outStock,
@@ -239,7 +256,7 @@ export function PatchesPage() {
         {cat && <button className="chip on" onClick={() => setCat('')}>← كل التصنيفات</button>}
       </div>
       <div className="coll-layout">
-        <FacetsAside f={f} open={open} setOpen={setOpen}
+        <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)}
           groups={[
             {
               title: 'التصنيف', active: f.picks.length > 0,

@@ -18,3 +18,8 @@ Verified vs anzrout mobile (393x780) this run: home header, home hero, cases pag
 
 ## Not yet compared to original screenshots
 menu sheet, checkout, build screen, board, patch detail sheet, filter panel, light/dark, preview, full patch purchase flow.
+
+## Added this run (product page, live index-Dypyxp2m.js)
+- COLOR row (case colour swatches), TYPE row (Non-MagSafe / MagSafe, +₪10), visible "How it works" 4-point block, BUY IT NOW in the sticky bar.
+- Cart merge key now includes the line name so MagSafe and non-MagSafe lines stay separate.
+- Open decision for user: keep MagSafe +₪10 or make it the same price.
