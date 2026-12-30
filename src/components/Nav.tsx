@@ -22,7 +22,7 @@ export const MENU_SMALL: [string, string][] = [
   ['#/policies/refund-policy', 'سياسة الاسترجاع'],
   ['#/policies/shipping-policy', 'سياسة التوصيل'],
   ['#/policies/terms-of-service', 'شروط الخدمة'],
-  ['#/admin', 'حسابي'],
+  ['#/account', 'حسابي'],
 ]
 
 const NAV_ROW: [string, string, string][] = [
@@ -189,7 +189,7 @@ export function Nav() {
           <a className="nav-logo" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
           <div className="nav-theme-side nav-theme-end">
             <button className="nav-ico" onClick={() => setSearchOpen(true)} aria-label={t('بحث', lang)}>{Ico.search}</button>
-            <a className="nav-ico" href="#/admin" aria-label={t('حسابي', lang)}>{Ico.account}</a>
+            <a className="nav-ico" href="#/account" aria-label={t('حسابي', lang)}>{Ico.account}</a>
             <button className="nav-ico nav-ico-bag" onClick={() => setBagOpen(true)} aria-label={t('السلة', lang)}>
               {Ico.bag}
               {n > 0 && <span className="nav-badge">{n}</span>}
