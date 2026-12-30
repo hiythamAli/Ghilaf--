@@ -90,7 +90,10 @@ function load(): Persisted {
       ...initial,
       ...parsed,
       models: parsed.models?.length ? parsed.models : initial.models,
-      patches: parsed.patches?.length ? parsed.patches : initial.patches,
+      // دمج: الباتشات الجديدة من الكتالوج بتظهر حتى عند الزبون القديم، وتعديلات التاجر بتضل
+      patches: parsed.patches?.length
+        ? [...parsed.patches, ...initial.patches.filter((sp) => !parsed.patches.some((pp: Patch) => pp.id === sp.id))]
+        : initial.patches,
       colors: parsed.colors?.length ? parsed.colors : initial.colors,
       settings: { ...initial.settings, ...(parsed.settings || {}) },
     }
