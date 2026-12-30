@@ -24,6 +24,7 @@ const SKETCH: Record<string, string> = {
 }
 import { ModelPicker } from '../components/ModelPicker'
 import { t, useLang } from '../lib/i18n'
+import { DICT } from '../lib/dict'
 export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات. الدفع عند الاستلام، والتوصيل لكل مناطق غزة.'
 import { navigate } from '../lib/router'
 import type { ReactNode } from 'react'
@@ -450,8 +451,9 @@ export function SearchResultsPage() {
   const [q, setQ] = useState('')
   const model = findModel(s, s.modelId)
   const nq = norm(q)
-  const cases = nq ? s.colors.filter((c) => norm(c.name).includes(nq)) : []
-  const patches = nq ? s.patches.filter((p) => norm(p.name).includes(nq)).slice(0, 12) : []
+  const hay = (...vals: (string | undefined)[]) => vals.filter(Boolean).map((v) => norm(String(v)) + ' ' + norm(DICT[String(v)] ?? '')).join(' ')
+  const cases = nq ? s.colors.filter((c) => hay(c.name, 'case', 'كفر').includes(nq)) : []
+  const patches = nq ? s.patches.filter((p) => hay(p.name, p.category, 'patch', 'باتش').includes(nq)).slice(0, 12) : []
   const total = cases.length + patches.length
   return (
     <main className="srch">
