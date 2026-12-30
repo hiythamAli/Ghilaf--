@@ -475,7 +475,11 @@ export function SearchResultsPage() {
         </span>
       </div>
       <p className="srch-count">
-        {nq ? `${total} ${t(total === 1 ? 'نتيجة' : 'نتائج', lang).toLowerCase()} ${t('عن', lang)} “${q}”` : t('اكتب شي تدوّر عليه', lang)}
+        {nq
+          ? lang === 'en'
+            ? `${total} ${total === 1 ? 'result' : 'results'} found for “${q}”`
+            : `${total} ${t(total === 1 ? 'نتيجة' : 'نتائج', lang)} ${t('عن', lang)} “${q}”`
+          : t('اكتب شي تدوّر عليه', lang)}
       </p>
       {total > 0 && (
         <ul className="cg-grid srch-grid">
@@ -485,6 +489,9 @@ export function SearchResultsPage() {
                 <a href={`#/p/${c.id}`} className="cg-media-link" aria-label={`كفر ${c.name}`}>
                   <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
                 </a>
+                <button className="cg-cart" aria-label="أضف للسلة" onClick={() => addLine({ kind: 'case', refId: c.id, name: `كفر ${c.name}`, price: c.price, qty: 1 })}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2 3h2.5l2.6 12h11l2.4-8H6" /></svg>
+                </button>
               </div>
               <div className="cg-info">
                 <span className="cg-vendor">{t('غلاف', lang)}</span>
@@ -499,6 +506,9 @@ export function SearchResultsPage() {
                 <a href="#/collections/shop-patches" className="cg-media-link" aria-label={pt.name}>
                   <PatchSVG art={pt.art} />
                 </a>
+                <button className="cg-cart" aria-label="أضف للسلة" onClick={() => addLine({ kind: 'patch', refId: pt.id, name: `باتش ${pt.name}`, price: pt.price, qty: 1 })}>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2 3h2.5l2.6 12h11l2.4-8H6" /></svg>
+                </button>
               </div>
               <div className="cg-info">
                 <span className="cg-vendor">{t('غلاف', lang)}</span>

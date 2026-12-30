@@ -946,3 +946,9 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 .srch-grid { padding: 0 16px; }
 
 .cart-back, .cart-empty-btn { text-transform: uppercase; letter-spacing: .12em; }
+
+.srch-grid .cg-media { position: relative; }
+.srch-grid .cg-cart {
+  position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%;
+  border: 0; background: #111; color: #fff; display: grid; place-items: center; cursor: pointer;
+}
