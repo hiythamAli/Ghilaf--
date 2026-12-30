@@ -39,9 +39,9 @@
 .fd-patch { animation: fd-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
 @media (prefers-reduced-motion: reduce) { .fd-case, .fd-patch { animation: none; opacity: 1; transform: none; } .fd-card h1, .fd-card h2, .fd-sub, .fd-pill { opacity: 1; transform: none; } }
 @media (min-width: 900px) { .fd { display: grid; grid-template-columns: 1fr 1fr; height: calc(100dvh - 96px); } .fd-card { padding-top: 96px; height: auto; } .fd-card--patches { min-height: 0; } }
-.nav-min { height: 76px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; background: #fff; }
-.nav-min .logo { font-size: 22px; font-weight: 600; letter-spacing: -.44px; color: #14110F; text-decoration: none; }
-.nav-min-right { display: flex; align-items: center; gap: 18px; font-size: 14px; line-height: 20px; color: #14110F; }
+.nav-min { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 16px; background: #fff; }
+.nav-min .logo { font-size: 21px; font-weight: 600; letter-spacing: -.44px; color: #14110F; text-decoration: none; }
+.nav-min-right { display: flex; align-items: center; gap: 20px; font-size: 13px; line-height: 20px; color: #14110F; }
 .nav-min-right a, .nav-min-right button { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: none; }
 .fd-card--patches { --bg: #F5F5F7; --ink: #14110F; --pill: #0B57D0; --pill-ink: #FFFFFF; }
 .picker { display: block; }

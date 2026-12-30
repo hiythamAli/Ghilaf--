@@ -820,7 +820,7 @@ body { font-size: 15px; line-height: 1.8; color: #14110F; background: #fff; }
 .cg-hero { position: relative; height: 250px; background: #000; overflow: hidden; }
 .cg-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .cg-mark { position: absolute; inset-block-start: 12px; inset-inline: 0; text-align: center; color: #fff; font-size: 19px; font-weight: 700; letter-spacing: .06em; line-height: 1.15; }
-.cg-title { position: absolute; inset-block-end: 28px; inset-inline-start: 15px; margin: 0; color: #fff; font-size: 50px; line-height: 55.4px; font-weight: 700; letter-spacing: -.01em; text-transform: uppercase; }
+.cg-title { position: absolute; inset-block-end: 26px; inset-inline-start: 22px; margin: 0; color: #fff; font-size: 52px; line-height: 55.4px; font-weight: 700; letter-spacing: -.01em; text-transform: uppercase; }
 .cg-desc { margin: 0; padding: 34px 15px 30px; font-size: 15px; line-height: 26px; color: rgba(0, 0, 0, .6); }
 .cg-wrap { padding: 45px 15px 54px; }
 .cg-bar { width: 100%; min-height: 40px; background: #000; color: #DFFF4F; border: 0; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 8px 20px 6px; font-family: inherit; font-size: 12px; font-weight: 600; line-height: 14.4px; letter-spacing: 1.4px; text-transform: uppercase; cursor: pointer; }
