@@ -48,7 +48,7 @@ export const store = {
   latin: 'ghilaf',
   tagline: 'كفرك، على ذوقك',
   whatsapp: '',
-  instagram: 'https://instagram.com',
+  instagram: 'https://instagram.com/hithmstudio',
   email: '',
   currency: '₪',
   city: 'غزة',
