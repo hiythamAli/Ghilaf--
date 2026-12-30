@@ -14,6 +14,7 @@ export type CaseColor = {
   letter: string
   price: number
   stock: number
+  merchantId?: string
 }
 
 import { stickerPatches } from './stickers'
@@ -39,9 +40,10 @@ export type Patch = {
   size: 's' | 'm' | 'l'
   art: PatchArt
   desc?: string
+  merchantId?: string
 }
 
-export type PhoneModel = { id: string; brand: string; name: string; layout: CameraLayout; aka?: string[] }
+export type PhoneModel = { id: string; brand: string; name: string; layout: CameraLayout; aka?: string[]; merchantId?: string }
 export type Brand = { id: string; name: string; nameAr: string; aka: string[] }
 
 export const store = {
