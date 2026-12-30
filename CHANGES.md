@@ -92,3 +92,42 @@ merchant admin, lightweight build).
 - `docs/` refreshed from production build (new hashed assets
   `index-BbPEgjxa.js`, `index-D2MHgo8h.css`; previous
   `index-Cxbg4FSg.js` / `index-BWXXM4eV.css` removed).
+
+## Mobile bug fixes 2026-12-30 (toast / language / admin / sheets / bars / builder)
+- Toast: `left:50%` capped width at half the viewport, wrapping text into a
+  huge oval. Now a compact bottom pill (inset-inline 16px, width fit-content,
+  max 92vw, 14px, 2-line clamp, safe-area aware, raised above product/builder
+  bars). Verified 390px: 358×60px.
+- Language: new `translateName()` in `src/lib/i18n.ts` decomposes compound
+  Arabic product names («كفر زيتي — iPhone 17 Pro Max» → "Case Olive — …",
+  «باتش X» → "Patch X"); used by toast, bag drawer, cart/checkout lines,
+  product title/colour legend/similar/search names. EN legend now
+  "Colour: Olive".
+- Admin gate: PIN input `min-width:0` + fixed 52px heights; submit button
+  fully inside viewport (verified right edge 374/390).
+- Patch detail sheets (`.sh-big`, `.pd-big`): image constrained to hero area
+  (max-height, object-fit contain, hero overflow hidden, card z-index above);
+  title/price/description fully readable, no overlap.
+- Patches page: route is bare (no announce/nav/footer), bars fixed above
+  safe-area stacked with 8px gap (All bar bottom 84px, count/Done bottom
+  12px), page exactly 100dvh, no scroll/gaps.
+- Builder vs reference recording: swipe carousel with peeking side cases +
+  dashed Add-case slot, live top-right "With N patches / price", tap-case
+  colour popover (4 dots + name), tray ×/✓ badges + add tile, drag-or-tap
+  patch sticks with count/price update, hint + WhatsApp delivery line.
+  Fixed gaps: tap-to-place (was drag-only), touch swipe (`touch-action:
+  pan-y` on tray), multi-case total. Verified at 390px incl. touch swipe
+  Burgundy→Charcoal, drag (₪57) and tap (₪60) placement, ✓ badge, no
+  console errors. Screenshots in `~/workspace/ghilaf-fix-shots/fix-*.png`.
+- `docs/` refreshed from production build (new hashed assets
+  `index-CMH8K1Ij.js`, `index-DwzEI9mY.css`; previous
+  `index-BbPEgjxa.js` / `index-D2MHgo8h.css` removed).
+
+## Motion polish (reference videos)
+- Home mobile: vertical scroll-snap, each board full-screen (100dvh-52px), snap-stop always; desktop side-by-side unchanged.
+- Toast moved to top pill under header, slides down (reference style).
+- Bag + menu drawers slide fully from edge (.44s ease-out cubic .32,.72,0,1); menu links stagger, serif-italic big links.
+- Bottom sheets rise .44s; search panel .38s; page-enter .38s/10px.
+- Press states scale .96–.985, hover lift on cards (hover-capable only), card stagger-in on grids, image fade-in.
+- Horizontal strips: momentum + scroll-snap proximity.
+- All transform/opacity; prefers-reduced-motion disables.
