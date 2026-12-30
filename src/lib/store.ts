@@ -4,6 +4,7 @@ import {
   store as seedStore, type CaseColor, type Patch, type PhoneModel,
 } from '../data/catalog'
 import { uid } from './format'
+import { demoMerchants, demoPatches } from '../data/demoStores'
 
 export type CartLine = {
   id: string
@@ -60,6 +61,7 @@ export type Merchant = {
   city?: string // المدينة
   area?: string // المنطقة/الحي
   createdAt: string
+  demo?: boolean
 }
 
 export type Settings = { whatsapp: string; pickupNote: string; announcement: string; freeOver: number }
@@ -93,7 +95,7 @@ const initial: Persisted = {
   cart: [],
   orders: [],
   models: seedModels,
-  patches: seedPatches,
+  patches: [...seedPatches, ...demoPatches],
   colors: seedColors,
   settings: {
     whatsapp: seedStore.whatsapp,
@@ -103,7 +105,7 @@ const initial: Persisted = {
   },
   modelId: null,
   adminPin: '1234',
-  merchants: [],
+  merchants: demoMerchants,
   activeStoreSlug: null,
 }
 
@@ -122,6 +124,8 @@ function load(): Persisted {
         : initial.patches,
       colors: parsed.colors?.length ? parsed.colors : initial.colors,
       settings: { ...initial.settings, ...(parsed.settings || {}) },
+      // دمج: المتاجر التجريبية بتظهر عند الزبون القديم بدون ما تمس تجاره
+      merchants: [...(parsed.merchants || []), ...demoMerchants.filter((d) => !(parsed.merchants || []).some((m: Merchant) => m.id === d.id))],
     }
   } catch {
     return { ...initial }
