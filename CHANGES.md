@@ -262,3 +262,13 @@ merchant admin, lightweight build).
   Pages ignores _headers (10-min default cache; hashed filenames mean
   updates still land immediately) — rules ready if hosting moves.
 - Design unchanged.
+
+## Demo stores + board store filter
+- Seeded 5 demo stores (لمار غزة، كفرات الجنوب خان يونس، ستيكر هاوس رام الله،
+  عمّان كيسز الأردن، رياض ستور السعودية) with clearly-demo WhatsApp placeholders
+  and 100 stickers (20 each) reusing existing art, varied categories/prices.
+  Merged into existing visitors' storage without touching their own merchants.
+- Board: filter icon in top circles beside search/theme opens multi-select
+  store picker (name + location + count); board shows selected stores'
+  stickers to drag freely. Collection sheet chips and patches page filter
+  are the same multi-select. Design unchanged.
