@@ -411,8 +411,8 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 }
 
 /* المسرح أغمق شوي حتى يبان النص الأبيض متل الأصل */
-.bld2-stagewrap { background: color-mix(in srgb, var(--tint, #DCDDDF) 74%, #4A463C) !important; }
-.bld2-stagewrap::before { background: color-mix(in srgb, var(--tint, #EAEAEB) 66%, #55513F) !important; }
+.bld2-stagewrap { background: color-mix(in srgb, var(--tint, #DCDDDF) 58%, var(--accent, #4A463C)) !important; }
+.bld2-stagewrap::before { background: color-mix(in srgb, var(--tint, #EAEAEB) 48%, var(--accent, #55513F)) !important; }
 .bld2-meta span, .bld2-meta b { color: #fff !important; }
 .bld2-meta { background: none !important; border: 0 !important; padding: 0 !important; }
 .bld2-side { filter: brightness(.94) saturate(.92); }
