@@ -128,7 +128,7 @@ export const cartTotal = (s: Persisted) => s.cart.reduce((n, l) => n + l.price *
 
 export function addLine(line: Omit<CartLine, 'id'>) {
   const same = state.cart.find(
-    (l) => l.kind === line.kind && l.refId === line.refId &&
+    (l) => l.kind === line.kind && l.refId === line.refId && l.name === line.name &&
       (l.modelId || '') === (line.modelId || '') &&
       JSON.stringify(l.patchIds || []) === JSON.stringify(line.patchIds || []) &&
       JSON.stringify(l.patchSrcs || []) === JSON.stringify(line.patchSrcs || []),
