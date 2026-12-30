@@ -90,7 +90,7 @@ export const DICT: Record<string,string> = {
   "اختار الموديل أول": "Pick your model first",
   "اختار الموديل واللون، وبعدها بتقدر تضيف باتشات على الكفر من صفحة التركيب.": "Pick the model and colour, then add patches to the case from the builder.",
   "اختار باتش": "Pick a patch",
-  "ارجع للسوق": "Back to shop",
+  "ارجع للسوق": "Return to shop",
   "اس اي": "SE",
   "استبدال ٣ أيام": "3-day exchange",
   "استلام من نقطة": "Pickup point",

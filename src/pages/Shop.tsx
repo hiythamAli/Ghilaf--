@@ -453,8 +453,9 @@ export function SearchResultsPage() {
   const nq = norm(q)
   const hay = (...vals: (string | undefined)[]) => vals.filter(Boolean).map((v) => norm(String(v)) + ' ' + norm(DICT[String(v)] ?? '')).join(' ')
   const cases = nq ? s.colors.filter((c) => hay(c.name, 'case', 'كفر').includes(nq)) : []
-  const patches = nq ? s.patches.filter((p) => hay(p.name, p.category, 'patch', 'باتش').includes(nq)).slice(0, 12) : []
-  const total = cases.length + patches.length
+  const patchHits = nq ? s.patches.filter((p) => hay(p.name, p.category, 'patch', 'باتش').includes(nq)) : []
+  const patches = patchHits.slice(0, 12)
+  const total = cases.length + patchHits.length
   return (
     <main className="srch">
       <h1 className="srch-title">{t('نتائج البحث', lang)}</h1>
@@ -496,7 +497,7 @@ export function SearchResultsPage() {
             <li key={pt.id} className="cg-card">
               <div className="cg-media">
                 <a href="#/collections/shop-patches" className="cg-media-link" aria-label={pt.name}>
-                  <img src={coverOf(pt.category)} alt="" loading="lazy" />
+                  <PatchSVG art={pt.art} />
                 </a>
               </div>
               <div className="cg-info">
