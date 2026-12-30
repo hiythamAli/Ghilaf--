@@ -1185,3 +1185,18 @@ img { animation: img-in .45s ease both; }
   .patch-card, .case-card, .cat-tile { animation: none !important; }
   button:active, .cat-tile:active, .patch-card:active, .case-card:active { transform: none; }
 }
+
+.patch-tile-store { font-size: 11px; color: var(--muted); }
+.store-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 12px; }
+.cart-group-head { display: flex; justify-content: space-between; align-items: baseline; margin: 22px 0 10px; }
+.cart-group-head h2 { font-size: 17px; }
+
+/* قسم المتاجر — نفس لغة تصميم الكولكشن */
+.stores-page { padding: 0 clamp(16px, 4vw, 56px) clamp(40px, 6vw, 80px); }
+.stores-sub { margin-block: 10px 4px; color: var(--muted, #666); }
+.stores-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-block: 16px; }
+.store-card { background: var(--white, #fff); border-radius: 16px; padding: 18px; display: grid; gap: 8px; align-content: start; }
+.store-card h2 { font-size: 20px; margin: 0; }
+.store-loc { margin: 0; font-size: 14px; }
+.store-counts { margin: 0; color: var(--muted, #666); font-size: 14px; }
+.store-card .btn { justify-self: start; margin-block-start: 6px; }
