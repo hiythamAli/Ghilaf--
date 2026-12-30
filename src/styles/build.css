@@ -507,3 +507,20 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-stacks { gap: 14px; margin-top: 22px; }
 .bld2-hint { margin-top: 22px; }
 .bld2-addwrap { margin-top: 24px; }
+
+/* معاينة التكبير: فوق كل الطبقات، أزرار المسرح قابلة للنقر دائمًا */
+.bld2-actions { z-index: 20; pointer-events: none; }
+.bld2-actions .bld2-round { pointer-events: auto; position: relative; z-index: 21; touch-action: manipulation; }
+.bld2-viewer { z-index: 200; overflow: hidden; }
+.bld2-viewer-stage { position: relative; height: min(86dvh, 127vw); aspect-ratio: .72; margin: 0 auto; transition: transform .35s cubic-bezier(.32,.72,0,1); }
+.bld2-viewer-stage > img:first-child { position: absolute; inset: 0; width: 100%; height: 100%; max-height: 100%; object-fit: contain; display: block; }
+.bld2-viewer-bar { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 14px; display: flex; gap: 8px; z-index: 2; }
+.bld2-viewer-bar button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; backdrop-filter: blur(8px); }
+.bld2-viewer .bld2-viewer-x { position: static; background: rgba(255,255,255,.16); }
+
+/* لون الجوال: طبقة على إطار الجوال وهضبة الكاميرا فقط */
+.bld2-phone { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: hard-light; opacity: .82; pointer-events: none; z-index: 1; }
+.bld2-viewer-stage .bld2-phone { z-index: 1; }
+.bld2-layer { z-index: 2; }
+/* السعر فوق يمين: ثابت بمكانه، ما بيتحرك مع سحب الكاروسيل، وداخل الشاشة كامل */
+.bld2-meta { position: absolute; top: 16px; right: 18px; left: auto; inset-inline-end: auto; z-index: 8; display: flex; flex-direction: column; align-items: flex-end; text-align: right; pointer-events: none; }
