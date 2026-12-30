@@ -87,3 +87,18 @@
 .nav-min-right { flex: 0 0 auto; gap: 12px !important; font-size: 13px !important; white-space: nowrap; }
 .nav-min-right > * { white-space: nowrap; }
 @media (max-width: 365px) { .nav-min-right { gap: 9px !important; font-size: 12px !important; } .nav.nav-home .logo { font-size: 20px !important; } }
+
+/* ملاءمة كل المقاسات: الرئيسية عمود واحد بكل العرض، والصور ما تنقص */
+.fd-card--cases { height: clamp(360px, 52dvh, 620px) !important; }
+.fd-cases { min-height: 0 !important; }
+.fd-case img, .fd-case .casephoto { max-height: 100%; width: auto; object-fit: contain; }
+@media (min-width: 900px) {
+  .fd { display: block !important; height: auto !important; max-width: 720px; margin-inline: auto; }
+  .fd-card { height: auto !important; padding-top: 72px !important; }
+  .fd-card--cases { height: clamp(420px, 58dvh, 640px) !important; }
+  .fd-card--patches { min-height: 0 !important; padding-top: 56px !important; }
+}
+@media (max-width: 340px) {
+  .fd-card h1, .fd-card h2, .fd-card--patches h2, .fd-cases-head h2 { font-size: 34px !important; }
+  .fd-sub { font-size: 17px !important; }
+}

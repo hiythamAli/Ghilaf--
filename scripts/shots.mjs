@@ -1,14 +1,12 @@
 import pp from 'puppeteer-core'
-import { readFile } from 'fs/promises'
-import { extname, join } from 'path'
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json'}
 const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
-const p=await b.newPage(); await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2})
-await p.setRequestInterception(true)
-p.on('request',async(req)=>{let path=new URL(req.url()).pathname; if(!extname(path))path='/index.html'; try{req.respond({status:200,contentType:types[extname(path)]||'application/octet-stream',body:await readFile(join('dist',path))})}catch{req.respond({status:404,body:'nf'})}})
-for (const [name,route] of [['home','#/'],['models','#/models'],['build','#/build'],['cart','#/cart']]) {
-  await p.goto('http://gh.local/'+route,{waitUntil:'load'}); await new Promise(r=>setTimeout(r,3200))
-  await p.screenshot({path:`/tmp/en-${name}.png`})
-  console.log(name, await p.evaluate(()=>document.documentElement.dir+' '+document.documentElement.lang+' | '+document.querySelector('.nav-logo')?.textContent))
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+const jobs=[[320,568,'s320'],[412,915,'s412'],[768,1024,'s768'],[1280,800,'s1280']]
+for (const [w,h,tag] of jobs) {
+  const p=await b.newPage()
+  await p.setViewport({width:w,height:h,isMobile:w<600,hasTouch:w<600,deviceScaleFactor:1})
+  await p.goto('http://127.0.0.1:8099/?v=au2#/',{waitUntil:'networkidle2'}); await wait(1500)
+  await p.screenshot({path:`/downloads/R-${tag}.png`})
+  await p.close()
 }
-await b.close()
+console.log('ok'); await b.close()
