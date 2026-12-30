@@ -436,3 +436,48 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 
 /* سحب أفقي لتبديل الكفر باللمس: المتصفح ما يسرق الحركة الأفقية */
 .bld2-tray { touch-action: pan-y; }
+
+/* ==== إصلاحات لقطة هيثم: ميتا مقصوصة، كفر صغير، طاري مكرر، تلميح مقصوص ==== */
+/* 1) الميتا داخل الشاشة دائمًا (المسرح أعرض من الشاشة بهامش سالب) */
+.bld2-meta { inset-inline-end: 32px !important; top: 10px; max-width: 46vw; }
+.bld2-meta span, .bld2-meta b { white-space: nowrap; }
+/* 2) الكفر أكبر: يملأ طول المسرح، والباتش ~٢٠٪ من عرض الكفر */
+.bld2-stage { max-width: min(56vw, 236px) !important; }
+.bld2-it { width: 27%; }
+@media (max-width: 560px) {
+  .bld2-tray { min-height: 0; }
+  .bld2-stage { max-width: min(56vw, 220px) !important; }
+  .bld2-side { width: 150px; }
+  .bld2-side.l { left: -92px; }
+  .bld2-side.r { right: -92px; }
+}
+/* 3) طاري واحد نظيف: شبكة ٤ بعرض، بلاطات موحّدة، بلا دوران/بعثرة */
+.bld2-stacks {
+  display: grid !important; grid-template-columns: repeat(4, 1fr);
+  gap: 12px; margin-top: 20px; padding: 4px 2px 2px; align-items: start;
+}
+.bld2-stack {
+  width: 100% !important; height: auto !important; aspect-ratio: 1;
+  display: grid; place-items: center; transform: none !important;
+  background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,.07);
+}
+.bld2-stack-top {
+  position: static !important; width: 78% !important; height: 78%;
+  object-fit: contain; cursor: grab;
+}
+.bld2-stack .bld2-stack-x {
+  top: -7px !important; inset-inline-end: -7px !important;
+  width: 22px; height: 22px; z-index: 2;
+}
+.bld2-stack .bld2-stack-count {
+  bottom: -7px !important; inset-inline-start: -7px !important; z-index: 2;
+}
+.bld2-stack-add {
+  width: 100% !important; height: auto !important; aspect-ratio: 1;
+  margin: 0 !important; border-radius: 16px !important;
+  display: grid; place-items: center;
+}
+/* 4) التلميح ظاهر كامل مع مساحة آمنة تحت */
+.bld2 { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.bld2-body { padding-bottom: 8px; }
+.bld2-hint { margin-top: 20px; line-height: 1.6; }
