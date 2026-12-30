@@ -105,7 +105,7 @@ export function CartPage() {
               <h3>{l.name}</h3>
               {l.kind === 'case' && l.refId !== 'patches' && (() => {
                 const c = findColor(s, l.refId.split('#')[0])
-                const meta = [l.modelName, c ? t(c.name, lang) : ''].filter(Boolean).join(' · ')
+                const meta = [l.modelName, c && !l.name.includes(c.name) ? t(c.name, lang) : ''].filter(Boolean).join(' · ')
                 return meta ? <p className="cart-meta">{meta}</p> : null
               })()}
               {!!l.patchNames?.length && <p className="muted small">{t('باتشات', lang)}: {l.patchNames.join(' · ')}</p>}
@@ -245,7 +245,7 @@ export function CheckoutPage() {
             <>
               <label className="label">المنطقة
                 <select value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
-                  {zones.map((z) => <option key={z.id} value={z.id}>{z.name} — {z.days} — {money(z.fee)}</option>)}
+                  {zones.map((z) => <option key={z.id} value={z.id}>{z.name}{z.days ? ` — ${z.days}` : ''}{z.fee ? ` — ${money(z.fee)}` : ''}</option>)}
                 </select>
               </label>
               <label className="label">العنوان / أقرب علامة

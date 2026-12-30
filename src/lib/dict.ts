@@ -275,7 +275,7 @@ export const DICT: Record<string,string> = {
   "خروف": "Sheep",
   "خلص": "Finish",
   "خليك على تواصل": "Stay in touch",
-  "خمري": "Wine",
+  "خمري": "Burgundy",
   "خميسة": "Hamsa",
   "دايرة": "Circle",
   "دب": "Bear",
@@ -495,4 +495,8 @@ export const DICT: Record<string,string> = {
   "غلاف متجر صغير من غزة، بيبيع كفرات جوال وباتشات على ذوق الناس. الفكرة بسيطة: كفر ما بيشبه غيرك، وباتش بيحكي شي عنك.": "Ghilaf is a small shop from Gaza selling phone cases and patches in whatever style people want. The idea is simple: a case that is not like anyone else's, and a patch that says something about you.",
   "المقاسات بتتعبّى من صفحة «شو موبايلك؟» — بتختار جهازك وبتشوف المقاسات المعروضة. وإذا جهازك مش بالقائمة، احكيلنا عليه على واتساب.": "Sizes are chosen on the «Which phone?» page - pick your device and you see the sizes on offer. If yours is not in the list, tell us on WhatsApp.",
   "بتختار الكفر والباتشات، وبنأكد معك التفاصيل على واتساب قبل ما يطلع الطلب.": "You pick the case and the patches, and we confirm the details with you on WhatsApp before the order goes out.",
+  "الاسم الكامل": "Full name",
+  "رقم الواتساب": "WhatsApp number",
+  "العنوان / أقرب علامة": "Address / nearest landmark",
+  "ملاحظات (اختياري)": "Notes (optional)",
 }
