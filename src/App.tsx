@@ -129,7 +129,7 @@ export default function App() {
   }
 
   const bare = first === 'board'
-  const homeShell = segments.length === 0 || first === 'models' || first === 'stage'
+  const homeShell = !first || first === 'home' || first === 'models' || first === 'stage'
   const bareBuild = first === 'build'
 
   return (

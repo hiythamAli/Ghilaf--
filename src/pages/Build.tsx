@@ -582,16 +582,15 @@ export function BuildPage() {
           </div>
           )}
 
-          {order.length === 0 && (
-        <div className="bld2-addwrap">
-          <div className="bld2-peek" aria-hidden="true">
-            {(items.length ? items.slice(-3).map((i) => i.src) : STICKERS.slice(0, 3)).map((src, n) => (
-              <img key={n} src={src} alt="" className="bld2-peek-i" style={{ transform: `rotate(${[-9, 2, 11][n] || 0}deg)`, left: `${[4, 34, 66][n] || 0}%` }} />
+          <div className="bld2-shelf" aria-label={t('الباتشات على الكفر', lang)}>
+            {items.map((it) => (
+              <span key={it.id} className="bld2-sh on">
+                <img src={it.src} alt="" draggable={false} />
+                <button className="bld2-shx" aria-label={t('شيل الباتش', lang)} onClick={() => dropOne(it.src)}>×</button>
+              </span>
             ))}
+            <button className="bld2-sh add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('كل الباتشات', lang)}><span>+</span></button>
           </div>
-          <button className="bld2-addbtn" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }}>{t('أضف باتشات', lang)}</button>
-        </div>
-          )}
 
         {cases > 1 && (
           <div className="bld2-chips">
@@ -619,7 +618,7 @@ export function BuildPage() {
           </div>
         )}
 
-        <p className="bld2-hint">{order.length ? t('اسحب الباتش على الكفر، أو اضغطه.', lang) : t('دوس «أضف باتشات» واختار اللي بدك ياه.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
+        <p className="bld2-hint">{t('اسحب الباتش على الكفر، أو اضغطه.', lang)}<br /><b>{cases ? t('توصيل مجاني على هذا الطلب.', lang) : t('توصيل مجاني على الطلبات فوق ٢٠٠ ₪.', lang)}</b></p>
 
       </section>
 

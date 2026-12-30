@@ -998,3 +998,18 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 /* شريط الإعلان: يختفي على صفحة الكفرات لأن الهيدر ثابت فوق شريط اللون */
 body[data-route="models"] .announce, .nav-over ~ .announce { display: none !important; }
 .pp-crumb-cur { color: var(--ink); text-transform: uppercase; }
+/* رف الباتشات تحت العنوان متل الأصل: مربعات صغيرة و+ بالآخر */
+.bld2-shelf { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; scrollbar-width: none; }
+.bld2-shelf::-webkit-scrollbar { display: none; }
+.bld2-sh { flex: 0 0 auto; width: 62px; height: 62px; border: 1px solid var(--line); border-radius: 10px; background: #F6F4EF; display: grid; place-items: center; padding: 4px; cursor: pointer; }
+.bld2-sh img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.bld2-sh.add { border-style: dashed; color: var(--ink); font-size: 22px; background: #fff; }
+.bld2-sh.add span { line-height: 1; }
+.bld2-sh.on { position: relative; background: #fff; }
+.bld2-shx { position: absolute; top: -7px; inset-inline-end: -7px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 12px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.bld2-meta { background: none !important; border: 0 !important; padding: 0 !important; color: #fff !important; text-align: end; }
+.bld2-meta b { color: #fff !important; }
+/* ظل خفيف على صورة الكفر حتى يبان النص الأبيض متل الأصل */
+.bld2-stagewrap { position: relative; }
+.bld2-stagewrap::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(22, 18, 16, .20); pointer-events: none; z-index: 0; }
+.bld2-stagewrap > .bld2-stage, .bld2-stagewrap > .bld2-addcase, .bld2-stagewrap > .bld2-side, .bld2-stagewrap > .bld2-meta, .bld2-stagewrap > .bld2-pop { z-index: 1; }
