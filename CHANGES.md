@@ -1,5 +1,14 @@
 # Changes — parity pass 2026-12-30 (evening)
 
+
+## Builder: color picker removed entirely (هيثم, 2026-12-30 night)
+- Deleted the color popover/dots, phone-color tint layer (PhoneTint),
+  PHONE_COLORS, phone/pick state and related CSS (.bld2-pop/.bld2-phone).
+  Tapping the case no longer opens anything; it only deselects a patch.
+- Case color changes ONLY by swiping/scrolling the carousel (6 case colors,
+  shared stickers stay in place). Zoom preview and fixed top-right price
+  unchanged and verified in code. Build passes; docs/ = dist/ byte-for-byte.
+
 ## Builder color + drag-drop + spacing (هيثم voice note, 2026-12-30 night)
 - Color popover now lists the CASE colors (burgundy/charcoal/sand/olive/navy/
   cream) and picking one recolors the case itself everywhere (stage, carousel
