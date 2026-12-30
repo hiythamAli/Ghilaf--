@@ -1,0 +1,99 @@
+import { useEffect, useState } from 'react'
+import { useStore } from '../lib/store'
+import { money } from '../lib/format'
+import { currentAccount, signIn, signOut, signUp, supabaseReady, type Account } from '../lib/supabase'
+
+// صفحة الحساب: تسجيل / دخول / خروج + تصاميمي وطلباتي (من الستور المحلي)
+// لما تتفعّل مفاتيح Supabase بصير الحساب سحابي وبيتزامن بين الأجهزة.
+export function AccountPage() {
+  const s = useStore()
+  const [acc, setAcc] = useState<Account | null>(null)
+  const [mode, setMode] = useState<'in' | 'up'>('in')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [pass, setPass] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => { currentAccount().then(setAcc) }, [])
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setBusy(true); setMsg('')
+    const r = mode === 'up' ? await signUp(name.trim(), email.trim(), pass) : await signIn(email.trim(), pass)
+    setBusy(false)
+    if (r.error) { setMsg(r.error); return }
+    if ('confirm' in r && r.confirm) { setMsg('تمام! شيّك بريدك واضغط رابط التأكيد، بعدين سجّل دخول.'); setMode('in'); return }
+    if (r.account) setAcc(r.account)
+  }
+
+  const design = s.design
+  const hasDesign = design.items.length > 0 || design.order.length > 0
+
+  return (
+    <main className="account-page">
+      <h1>حسابي</h1>
+      {!acc ? (
+        <form className="account-card" onSubmit={submit}>
+          <div className="account-tabs" role="tablist">
+            <button type="button" className={mode === 'in' ? 'on' : ''} onClick={() => setMode('in')}>تسجيل الدخول</button>
+            <button type="button" className={mode === 'up' ? 'on' : ''} onClick={() => setMode('up')}>حساب جديد</button>
+          </div>
+          {mode === 'up' && (
+            <label>الاسم<input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" placeholder="اسمك" /></label>
+          )}
+          <label>البريد الإلكتروني<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@email.com" dir="ltr" /></label>
+          <label>كلمة السر<input type="password" value={pass} onChange={(e) => setPass(e.target.value)} required minLength={6} autoComplete={mode === 'up' ? 'new-password' : 'current-password'} placeholder="••••••••" dir="ltr" /></label>
+          {msg && <p className="account-msg" role="alert">{msg}</p>}
+          <button className="btn account-submit" disabled={busy}>{busy ? 'لحظة…' : mode === 'up' ? 'إنشاء الحساب' : 'دخول'}</button>
+          <p className="account-note">
+            {supabaseReady
+              ? 'حسابك محفوظ سحابيًا وبيتزامن تصميمك وطلباتك بين أجهزتك.'
+              : 'حاليًا الحساب بينحفظ على هذا الجهاز فقط، وقريبًا بيصير سحابي وبيتزامن بين الأجهزة.'}
+          </p>
+        </form>
+      ) : (
+        <>
+          <section className="account-card">
+            <p className="account-hello">أهلاً{acc.name ? ` ${acc.name}` : ''} 👋</p>
+            <p className="account-email" dir="ltr">{acc.email}</p>
+            <p className="account-note">{acc.mode === 'supabase' ? 'حساب سحابي — بياناتك بتتزامن بين الأجهزة.' : 'حساب محلي على هذا الجهاز — التزامن السحابي قريبًا.'}</p>
+            <button className="btn account-submit" onClick={async () => { await signOut(); setAcc(null) }}>تسجيل الخروج</button>
+          </section>
+
+          <section className="account-card">
+            <h2>تصميمي</h2>
+            {hasDesign ? (
+              <>
+                <p>{design.caseList.length || 1} كفر · {design.items.length} باتش ملزوق · {design.order.length} باتش مختار</p>
+                <a className="btn account-submit" href="#/build">كمّل تصميمك</a>
+              </>
+            ) : (
+              <>
+                <p>لسا ما صمّمت كفرك.</p>
+                <a className="btn account-submit" href="#/build">ابدأ التصميم</a>
+              </>
+            )}
+          </section>
+
+          <section className="account-card">
+            <h2>طلباتي</h2>
+            {s.orders.length === 0 ? <p>ما في طلبات بعد.</p> : (
+              <ul className="account-orders">
+                {s.orders.map((o) => (
+                  <li key={o.id}>
+                    <span><b>{o.id}</b> · {new Date(o.at).toLocaleDateString('ar')}</span>
+                    <span>{o.items.reduce((n, i) => n + i.qty, 0)} قطعة · {money(o.total)}</span>
+                    <span className="account-status">{o.status === 'done' ? 'تم' : o.status === 'confirmed' ? 'مؤكد' : 'جديد'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <p className="account-note">أنت التاجر؟ <a href="#/admin">لوحة تحكم التاجر</a> (برقم سرّي).</p>
+        </>
+      )}
+    </main>
+  )
+}
