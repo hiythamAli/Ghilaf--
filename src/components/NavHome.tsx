@@ -15,6 +15,8 @@ export function NavHome(_props: { onMenu?: () => void }) {
       <header className="nav nav-home nav-min">
         <a className="logo" href="#/" aria-label="غلاف — الرئيسية">غلاف</a>
         <div className="nav-min-right">
+          <a href="#/patches">{t('الباتشات', lang)}</a>
+          <a href="#/cases">{t('الكفرات', lang)}</a>
           <button onClick={() => setMenu(true)}>{t('القائمة', lang)}</button>
           <a href="#/cart">{n > 0 ? `${t('السلة', lang)} (${n})` : t('السلة', lang)}</a>
           <button onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
