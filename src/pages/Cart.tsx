@@ -65,8 +65,6 @@ const zoneFee = (id: string) => zones.find((z) => z.id === id)?.fee ?? 0
 
 export function CartPage() {
   const [lang] = useLang()
-  const [code, setCode] = useState('')
-  const [disc, setDisc] = useState(false)
   const [est, setEst] = useState('gaza')
   const s = useStore()
   const total = cartTotal(s)
@@ -126,19 +124,12 @@ export function CartPage() {
         ))}
       </div>
 
-      <form className="cart-disc" onSubmit={(e) => { e.preventDefault(); setCode((c) => c.trim()); setDisc(true) }}>
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="أدخل رمز الخصم" aria-label="رمز الخصم" />
-        <button type="submit">تطبيق</button>
-      </form>
-      {disc && !!code && <p className="cart-disc-note">الرمز غير معروف.</p>}
-
       <div className="cart-summary">
         <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
         <div className="sum-row muted"><span>التوصيل</span><span>بيتأكد على واتساب</span></div>
         <div className="sum-row total"><span>{free ? 'الإجمالي' : 'الإجمالي قبل التوصيل'}</span><span>{money(total)}</span></div>
         <p className="sum-note">شامل الضريبة.</p>
         <button className="cart-cta" onClick={() => navigate('/checkout')}>إتمام الطلب</button>
-        <button className="cart-gpay" type="button" aria-label="Google Pay"><span className="cart-gpay-g">G</span> Pay</button>
         <p className="cart-note">بنتفق على الدفع والتوصيل معك على واتساب.</p>
       </div>
 
