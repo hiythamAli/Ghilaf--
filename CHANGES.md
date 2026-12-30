@@ -1,5 +1,19 @@
 # Changes — parity pass 2026-12-30 (evening)
 
+## Builder carousel + shared stickers (هيثم voice note, 2026-12-30 night)
+- Top stage is a real 3-slide swipe carousel (prev/current/next case colors,
+  side cases peeking blurred, finger-follow drag, velocity momentum, snap
+  settle .38s cubic). Vertical scroll still works (pan-y, horizontal lock).
+- Placed stickers are one shared design layer: same stickers, same positions
+  render on every carousel case (including incoming side slides during swipe)
+  and survive removing a case chip.
+- Single «Add patches» affordance: empty state = one wide glass pill button;
+  with stickers = tray tiles + one + tile. No duplicate button.
+- Placed sticker 25% of layer = ~20% of case width (reference size, crisp);
+  pinch zoom capped 1.6x to protect quality.
+- Verified: build passes; swipe-decision unit check (distance/velocity/dir).
+  Headless Chrome screenshots blocked in VM; verify live after upload.
+
 ## Builder mobile layout fixes (هيثم screenshot, 2026-12-30 night)
 - Meta «With N patch / price» no longer clipped at right edge (inset 32px inside over-wide stagewrap, nowrap).
 - Case enlarged on stage (56vw, max 220px mobile vs 40vw before); placed patch 27% of layer ≈20% of case width.
