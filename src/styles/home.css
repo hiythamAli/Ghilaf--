@@ -14,12 +14,14 @@
 .fd-case { position: absolute; bottom: -52px; display: block; opacity: 0; transform: translateY(56px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
 .fd-case.on { opacity: 1; transform: none; }
 .fd-case .casephoto, .fd-case img { display: block; width: 100%; height: auto; }
-.fd-case:nth-child(1) { left: -42px; bottom: -54px; width: 142px; z-index: 1; transform: rotate(-9deg); }
-.fd-case:nth-child(2) { left: 34px; bottom: -34px; width: 138px; z-index: 2; transform: rotate(-4deg); }
-.fd-case:nth-child(3) { left: 114px; bottom: -68px; width: 150px; z-index: 4; transform: rotate(6deg); }
-.fd-case:nth-child(4) { left: 196px; bottom: -40px; width: 142px; z-index: 3; transform: rotate(12deg); }
+.fd-cases { --cs: 1; }
+.fd-case { width: calc(var(--w) * var(--cs)); bottom: calc(var(--b) * var(--cs)); left: calc(50% + (var(--l) - 195px) * var(--cs)); }
+.fd-case:nth-child(1) { --l: -42px; --b: -54px; --w: 142px; z-index: 1; }
+.fd-case:nth-child(2) { --l: 34px; --b: -34px; --w: 138px; z-index: 2; }
+.fd-case:nth-child(3) { --l: 114px; --b: -68px; --w: 150px; z-index: 4; }
+.fd-case:nth-child(4) { --l: 196px; --b: -40px; --w: 142px; z-index: 3; }
 .fd-case.on { transform: none; }
-.fd-case.on:nth-child(1) { transform: rotate(-9deg); }
+.fd-case:nth-child(1).on { transform: rotate(-9deg); }
 .fd-case.on:nth-child(2) { transform: rotate(-4deg); }
 .fd-case.on:nth-child(3) { transform: rotate(6deg); }
 .fd-case.on:nth-child(4) { transform: rotate(12deg); }
@@ -102,3 +104,8 @@
   .fd-card h1, .fd-card h2, .fd-card--patches h2, .fd-cases-head h2 { font-size: 34px !important; }
   .fd-sub { font-size: 17px !important; }
 }
+
+/* صفوف الكفرات والباتشات تتوسّط وتكبر مع عرض الشاشة */
+@media (min-width: 600px) { .fd-cases { --cs: 1.55; } .fd-patches { overflow: visible; } .fd-patch img { max-width: 100%; } }
+@media (min-width: 900px) { .fd-cases { --cs: 1.75; } .fd-card--patches { padding-bottom: 40px; } .fd-patches { min-height: 0; margin-top: 48px; } }
+@media (min-width: 900px) { .fd { width: 100% !important; max-width: 720px !important; margin-inline: auto !important; } .fd-card { width: 100% !important; } }
