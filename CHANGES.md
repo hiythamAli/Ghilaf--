@@ -55,3 +55,22 @@ merchant admin, lightweight build).
 - Footer: white text like reference (lime removed).
 - Card hover zoom, button press motion, drawer/overlay/toast animations, reduced-motion safe.
 - docs/ refreshed from production build.
+
+## Live-render fixes 2026-12-30 (desktop 1920 verification)
+- Root cause of 720px stacked home on live: contradictory legacy rules in
+  `src/styles/home.css` (`@media ≥900px .fd{display:block;max-width:720px}`)
+  fought the later parity block; whichever build uploaded won. Removed both
+  720px column rules + the stale `100dvh-96px` grid rule. Desktop home is now
+  unambiguously two boards side-by-side, full viewport width/height
+  (`grid-template-columns:1fr 1fr`, `height:calc(100dvh-52px)`); mobile stacked
+  full-screen, no scroll. Home header fixed at 52px so boards fill exactly.
+- Patch stickers clipped at board bottom: spots were fixed px for a 390px
+  canvas. Now positioned by container-relative units (`cqw/cqh` from the
+  390×380 design canvas, width capped at 44cqh) in `src/pages/Home.tsx` +
+  `home.css`, so the collage spreads across the full board at any size and
+  never crosses the bottom edge.
+- Bag on home opened the cart page (`#/cart` link in NavHome). Extracted
+  `BagDrawer` + `AddedToast` from `Nav.tsx` and reused in `NavHome.tsx`:
+  bag button now opens the drawer (empty state inside drawer, like reference),
+  toast «انضاف للسلة» + View bag works from home too.
+- docs/ refreshed from production build.
