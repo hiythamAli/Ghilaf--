@@ -34,7 +34,7 @@ export function Home() {
   useEffect(() => {
     if (!splash) return
     try { sessionStorage.setItem('gh.splash', '1') } catch { /* ignore */ }
-    const t = setTimeout(() => setSplash(false), 2000)
+    const t = setTimeout(() => setSplash(false), 950)
     return () => clearTimeout(t)
   }, [splash])
   useEffect(() => {
@@ -61,7 +61,7 @@ export function Home() {
   return (
     <div className={`fd${ready ? ' in' : ''}`}>
       {splash && (
-        <div className="fd-splash" aria-hidden="true">
+        <div className="fd-splash" aria-hidden="true" onClick={() => setSplash(false)}>
           <span>غ</span>
         </div>
       )}
@@ -87,7 +87,7 @@ export function Home() {
         <div className="fd-patches">
           {SPOTS.map((sp, n) => (
             <span className="fd-patch" style={{ right: 390 - sp[0] - Math.round(sp[2] * 0.55), top: Math.round(sp[1] * 0.95), width: Math.round(sp[2] * 0.55), animationDelay: `${120 + n * 60}ms` }} key={n}>
-              <img src={STICKERS[(sp[3] || n) % STICKERS.length]} alt="" />
+              <img src={STICKERS[(sp[3] || n) % STICKERS.length]} alt="" loading="lazy" />
             </span>
           ))}
         </div>

@@ -7,7 +7,16 @@ import { setPicked } from '../lib/picked'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { navigate } from '../lib/router'
-import { t, useLang } from '../lib/i18n'
+import { t, useLang, type Lang } from '../lib/i18n'
+
+
+// اسم السطر بينبنى بالعربي وقت الإضافة — ترجم أسماء الألوان عند العرض
+export function lineName(name: string, lang: Lang, colors: { name: string }[]) {
+  if (lang === 'ar') return name
+  let out = name
+  for (const c of colors) out = out.split(c.name).join(t(c.name, lang))
+  return out.replace(/^Case /, 'Case ')
+}
 
 const aspectCache = new Map<string, number>()
 
@@ -100,7 +109,7 @@ export function CartPage() {
             </div>
             <div className="cart-line-body">
               <span className="cart-brand">GHILAF</span>
-              <h3>{l.name}</h3>
+              <h3>{lineName(l.name, lang, s.colors)}</h3>
               {l.kind === 'case' && l.refId !== 'patches' && (() => {
                 const c = findColor(s, l.refId.split('#')[0])
                 const meta = [l.modelName, c && !l.name.includes(c.name) ? t(c.name, lang) : ''].filter(Boolean).join(' · ')
@@ -259,7 +268,7 @@ export function CheckoutPage() {
         <aside className="cart-summary">
           {s.cart.map((l) => (
             <div key={l.id} className="sum-item">
-              <span>{l.name} × {l.qty}</span>
+              <span>{lineName(l.name, lang, s.colors)} × {l.qty}</span>
               <span>{money(l.price * l.qty)}</span>
             </div>
           ))}
