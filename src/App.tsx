@@ -15,6 +15,7 @@ import { StagePage } from './pages/Stage'
 import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
 import { AccountPage } from './pages/Account'
+import { StoresPage, StoreBoardPage } from './pages/Stores'
 import { setActiveStore } from './lib/store'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
@@ -42,6 +43,7 @@ function Footer() {
         ['#/cases', 'الكفرات'],
         ['#/patches', 'الباتشات'],
         ['#/models', 'شو موبايلك؟'],
+        ['#/stores', 'المتاجر'],
       ] as [string, string][],
     },
     {
@@ -138,6 +140,7 @@ export default function App() {
   else if (first === 'order' && second) view = <OrderPage id={second} />
   else if (first === 'admin') view = <AdminPage />
   else if (first === 'account') view = <AccountPage />
+  else if (first === 'stores') view = second ? <StoreBoardPage slug={second} /> : <StoresPage />
   else if (first === 'pages') {
     view = second === 'about' || second === 'about-us-1' ? <AboutPage />
       : second === 'shipping' || second === 'shipping-delivery' ? <ShippingPage />
