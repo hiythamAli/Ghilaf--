@@ -481,3 +481,16 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2 { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 .bld2-body { padding-bottom: 8px; }
 .bld2-hint { margin-top: 20px; line-height: 1.6; }
+
+/* ==== كاروسيل الكفرات: ثلاث شرائح، جوانب طالّة، ستيكرات مشتركة بنفس المكان ==== */
+.bld2-carousel { position: relative; width: min(56vw, 220px); aspect-ratio: .72; touch-action: pan-y; z-index: 1; }
+.bld2-track { position: absolute; inset: 0; display: flex; gap: 18px; will-change: transform; }
+.bld2-slide { flex: 0 0 100%; position: relative; }
+.bld2-slide.side { opacity: .5; filter: blur(1.6px) brightness(.97); transform: scale(.965); pointer-events: none; }
+.bld2-carousel .bld2-stage { width: 100%; height: 100%; max-width: none !important; }
+.bld2-stage.ghost { pointer-events: none; }
+.bld2-case { animation: none; }
+/* ستيكر ~٢٠٪ من عرض الكفر (الطبقة ٨٠٪ من العرض) — حاد بلا تكبير زايد */
+.bld2-it { width: 25%; }
+.bld2-addwrap { margin-top: 26px; margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .bld2-track { transition-duration: .01s !important; } }
