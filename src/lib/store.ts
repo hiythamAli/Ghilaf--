@@ -38,6 +38,20 @@ export type Order = {
   total: number
   status: 'new' | 'confirmed' | 'done'
   unsent?: boolean
+  merchantId?: string
+  merchantSlug?: string
+  merchantName?: string
+  merchantWhatsapp?: string
+}
+
+export type Merchant = {
+  id: string
+  owner: string // بريد الحساب — التاجر هو العميل نفسه، نوع حساب واحد بصلاحيات كاملة
+  storeName: string
+  slug: string
+  whatsapp: string
+  zone: string
+  createdAt: string
 }
 
 export type Settings = { whatsapp: string; pickupNote: string; announcement: string; freeOver: number }
@@ -55,6 +69,8 @@ type Persisted = {
   settings: Settings
   modelId: string | null
   adminPin: string
+  merchants: Merchant[]
+  activeStoreSlug: string | null
 }
 
 const KEY = 'ghilaf.v1'
@@ -79,6 +95,8 @@ const initial: Persisted = {
   },
   modelId: null,
   adminPin: '1234',
+  merchants: [],
+  activeStoreSlug: null,
 }
 
 function load(): Persisted {
@@ -117,10 +135,28 @@ export function subscribe(fn: () => void) {
   listeners.add(fn)
   return () => { listeners.delete(fn) }
 }
+// وضع واجهة التاجر: الكتالوج الظاهر = الافتراضي + منتجات هالتاجر بس
+export function activeMerchant(s: Persisted = state): Merchant | undefined {
+  return s.activeStoreSlug ? s.merchants.find((m) => m.slug === s.activeStoreSlug) : undefined
+}
+let viewCache: { src: Persisted; view: Persisted } | null = null
+function scopedView(): Persisted {
+  if (viewCache?.src === state) return viewCache.view
+  const m = activeMerchant()
+  const keep = (mid?: string) => !mid || (m ? mid === m.id : false)
+  const view: Persisted = {
+    ...state,
+    patches: state.patches.filter((p) => keep(p.merchantId)),
+    colors: state.colors.filter((c) => keep(c.merchantId)),
+    models: state.models.filter((x) => keep(x.merchantId)),
+  }
+  viewCache = { src: state, view }
+  return view
+}
 export function useStore(): Persisted {
   const [, force] = useState(0)
   useEffect(() => subscribe(() => force((n) => n + 1)), [])
-  return state
+  return scopedView()
 }
 
 export const findColor = (s: Persisted, id: string) => s.colors.find((c) => c.id === id)
@@ -176,7 +212,8 @@ export function setOrderStatus(id: string, status: Order['status']) {
 }
 
 export function addModel(m: Omit<PhoneModel, 'id'>) {
-  const id = `${m.brand}-${m.name}`.toLowerCase().replace(/\s+/g, '-')
+  let id = `${m.brand}-${m.name}`.toLowerCase().replace(/\s+/g, '-')
+  if (m.merchantId) id = `${id}-${m.merchantId}`
   if (state.models.some((x) => x.id === id)) return false
   commit({ ...state, models: [...state.models, { ...m, id }] })
   return true
@@ -207,3 +244,45 @@ export function importOrders(orders: Order[]) {
   const fresh = orders.filter((o) => !known.has(o.id))
   if (fresh.length) commit({ ...state, orders: [...fresh, ...state.orders] })
 }
+
+// ── التاجر: حساب واحد، منتجاته الخاصة، رابط واجهته ──
+export const merchantBySlug = (slug: string) => state.merchants.find((m) => m.slug === slug)
+export const merchantOf = (owner: string) => state.merchants.find((m) => m.owner === owner.toLowerCase())
+
+export function slugify(name: string): string {
+  const base = name.toLowerCase().trim().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/^-+|-+$/g, '') || 'store'
+  let slug = base; let n = 2
+  while (state.merchants.some((m) => m.slug === slug)) slug = `${base}-${n++}`
+  return slug
+}
+
+export function upsertMerchant(owner: string, input: { storeName: string; slug?: string; whatsapp: string; zone: string }): Merchant {
+  const key = owner.toLowerCase()
+  const existing = merchantOf(key)
+  if (existing) {
+    const next = { ...existing, storeName: input.storeName, whatsapp: input.whatsapp, zone: input.zone }
+    commit({ ...state, merchants: state.merchants.map((m) => (m.id === existing.id ? next : m)) })
+    return next
+  }
+  const merchant: Merchant = {
+    id: uid('mer'), owner: key, storeName: input.storeName,
+    slug: input.slug ? slugify(input.slug) : slugify(input.storeName),
+    whatsapp: input.whatsapp, zone: input.zone, createdAt: new Date().toISOString(),
+  }
+  commit({ ...state, merchants: [...state.merchants, merchant] })
+  return merchant
+}
+
+export function setActiveStore(slug: string | null) {
+  const next = slug && merchantBySlug(slug) ? slug : null
+  if (state.activeStoreSlug !== next) commit({ ...state, activeStoreSlug: next })
+}
+
+export function addMerchantColor(c: Omit<CaseColor, 'id'>) {
+  const id = uid('color')
+  commit({ ...state, colors: [...state.colors, { ...c, id }] })
+  return id
+}
+export function removePatch(id: string) { commit({ ...state, patches: state.patches.filter((p) => p.id !== id) }) }
+export function removeColor(id: string) { commit({ ...state, colors: state.colors.filter((c) => c.id !== id) }) }
+export function removeModel(id: string) { commit({ ...state, models: state.models.filter((m) => m.id !== id) }) }
