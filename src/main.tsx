@@ -13,6 +13,7 @@ import './styles/build.css'
 import './styles/patches.css'
 import './styles/stage.css'
 import './styles/board.css'
+import './styles/account.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
