@@ -1,0 +1,13 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:393,height:780,isMobile:true,hasTouch:true,deviceScaleFactor:2})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+await p.goto('http://localhost:8099/#/p/burgundy',{waitUntil:'networkidle2'}); await wait(2000)
+await p.screenshot({path:'/downloads/T-prod1.png'})
+await p.evaluate(()=>window.scrollTo(0,700)); await wait(600)
+await p.screenshot({path:'/downloads/T-prod2.png'})
+await p.evaluate(()=>window.scrollTo(0,1250)); await wait(600)
+await p.screenshot({path:'/downloads/T-prod3.png'})
+console.log('ok'); await b.close()

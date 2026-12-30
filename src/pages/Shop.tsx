@@ -308,6 +308,7 @@ export function ProductPage({ id }: { id: string }) {
   const [picker, setPicker] = useState(false)
   const [added, setAdded] = useState(false)
   const [magsafe, setMagsafe] = useState(false)
+  const [lang] = useLang()
   const model = findModel(s, s.modelId)
 
   if (color) {
@@ -391,6 +392,16 @@ export function ProductPage({ id }: { id: string }) {
             </ul>
           </div>
 
+          <section className="pp-how">
+            <h2>{t('كيف بيشتغل', lang)}</h2>
+            <ol>
+              <li>{t('اضغط الباتش على ظهر الكفر المخملي وبيثبت مكانه.', lang)}</li>
+              <li>{t('اقشعه وغيّره بباتش ثاني وقت ما بدك.', lang)}</li>
+              <li>{t('اخلط الباتشات على ذوقك: زيتون، قهوة، بطيخ، تراث وعلم.', lang)}</li>
+              <li>{t('الباتشات بتنشترى لحالها، والكفر بيضل نفسه.', lang)}</li>
+            </ol>
+          </section>
+
           <div className="pp-acc">
             <details><summary>كيف بيشتغل؟</summary><p>اختار الموديل واللون، وبعدها بتقدر تضيف باتشات على الكفر من صفحة التركيب.</p></details>
             <details><summary>التوصيل والدفع</summary><p>توصيل ١–٢ يوم لكل مناطق غزة، والدفع كاش عند الاستلام.</p></details>
@@ -402,6 +413,7 @@ export function ProductPage({ id }: { id: string }) {
           <button className={`pp-bar-cta ${model ? 'ready' : ''}`} onClick={cta}>
             {added ? 'انضاف ✓' : model ? 'أضف للسلة' : 'اختار الموديل أول'}
           </button>
+          <button className="pp-bar-buy" onClick={() => { if (!model) { setPicker(true); return } cta(); navigate('/cart') }}>{t('اشتري هلق', lang)}</button>
         </div>
 
         <ModelPicker open={picker} onClose={() => setPicker(false)} />
