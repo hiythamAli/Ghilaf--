@@ -80,3 +80,10 @@
 
 .picker-fade.landing-out { opacity: 1; animation: pf-out 1.2s cubic-bezier(.4,0,.2,1) 1.05s forwards; }
 @keyframes pf-out { from { opacity: 1 } to { opacity: 0; visibility: hidden } }
+
+/* هيدر الرئيسية: ما ينقص طرف العربية على 360 و393 */
+.nav.nav-home { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 12px !important; }
+.nav.nav-home .logo { flex: 0 1 auto; min-width: 0; font-size: 22px !important; letter-spacing: -.5px; }
+.nav-min-right { flex: 0 0 auto; gap: 12px !important; font-size: 13px !important; white-space: nowrap; }
+.nav-min-right > * { white-space: nowrap; }
+@media (max-width: 365px) { .nav-min-right { gap: 9px !important; font-size: 12px !important; } .nav.nav-home .logo { font-size: 20px !important; } }

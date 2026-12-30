@@ -416,3 +416,20 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-meta span, .bld2-meta b { color: #fff !important; }
 .bld2-meta { background: none !important; border: 0 !important; padding: 0 !important; }
 .bld2-side { filter: brightness(.94) saturate(.92); }
+
+/* شلت المخروط: خلفية ناعمة متل صورة الأصل بلا مستطيل بحواف */
+.bld2-stagewrap::before { display: none !important; }
+.bld2-stagewrap {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--tint, #DCDDDF) 52%, var(--accent, #4A463C)),
+    color-mix(in srgb, var(--tint, #DCDDDF) 30%, #F2F2F2)) !important;
+}
+.bld2-side { filter: blur(4px) brightness(.96) !important; opacity: .45 !important; }
+.bld2-addcase { inset-inline-start: 10px; background: rgba(255,255,255,.06) !important; }
+
+/* المسرح من الطرف للطرف متل صورة الأصل، بلا مستطيل داخلي */
+.bld2-tray { padding-top: 0 !important; }
+.bld2-stagewrap { margin-inline: -14px !important; padding-top: 12px; border-radius: 0 0 28px 28px !important; }
+/* خلفية الصف بلون بداية المسرح حتى ما يبان خط فاصل تحت الهيدر */
+.bld2-tray { background: color-mix(in srgb, var(--tint, #EBE5E6) 52%, var(--accent, #4A463C)) !important; }
+.bld2-body { background: #F4F4F5; }
