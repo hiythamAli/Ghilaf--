@@ -98,15 +98,6 @@ export function BuildPage() {
     }
     if (Math.abs(vx) + Math.abs(vy) > 1) inertia.current = requestAnimationFrame(step)
   }
-  const PHONE_COLORS = [
-    { id: 'orange', name: 'Orange', hex: '#C96A33' },
-    { id: 'white', name: 'White', hex: '#EDE9E2' },
-    { id: 'navy', name: 'Navy', hex: '#243043' },
-    { id: 'black', name: 'Black', hex: '#1A1A1C' },
-  ]
-  const [phoneId, setPhoneId] = useState('black')
-  const [caseBoxPct, setCaseBoxPct] = useState<{ l: number; t: number; w: number; h: number } | null>(null)
-  const phone = PHONE_COLORS.find((c) => c.id === phoneId) || PHONE_COLORS[3]
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
@@ -360,7 +351,7 @@ export function BuildPage() {
   }
 
   const caseBox = () => {
-    const el = document.querySelector('.bld2-case') as HTMLElement | null
+    const el = document.querySelector('.bld2-slide.cur .bld2-case') as HTMLElement | null
     const r = el?.getBoundingClientRect()
     if (!r) return null
     const insetX = r.width * 0.1, insetY = r.height * 0.04
@@ -368,6 +359,7 @@ export function BuildPage() {
   }
   const ghostDown = (e: React.PointerEvent, src: string) => {
     e.preventDefault()
+    try { (e.target as Element).setPointerCapture(e.pointerId) } catch { /* ignore */ }
     setGhost({ src, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY })
   }
   const ghostMove = (e: React.PointerEvent) => {
@@ -410,7 +402,7 @@ export function BuildPage() {
   // من مكان الباتش المرسوم عالشاشة لإحداثيات صورة الكفر نفسها (نسب من عرض/طول الصورة)
   const placeOnCase = (mine: Item[]) => {
     const st = stage.current?.getBoundingClientRect()
-    const img = document.querySelector('.bld2-case') as HTMLImageElement | null
+    const img = document.querySelector('.bld2-slide.cur .bld2-case') as HTMLImageElement | null
     if (!st || !img || !img.naturalWidth) {
       return mine.map((it) => ({ src: it.src, x: it.x, y: it.y, w: 26 * it.sc, r: it.r }))
     }
@@ -477,25 +469,6 @@ export function BuildPage() {
     setBagged(true)
   }
 
-  // مكان صورة الكفر نفسه جوّا المسرح — لون الجوال ما بيطلع عن حد الكفر
-  useEffect(() => {
-    const measure = () => {
-      const st = stage.current?.getBoundingClientRect()
-      const img = document.querySelector('.bld2-case') as HTMLImageElement | null
-      if (!st || !st.width || !img || !img.naturalWidth) return
-      const k = Math.min(st.width / img.naturalWidth, st.height / img.naturalHeight)
-      const w = img.naturalWidth * k, h = img.naturalHeight * k
-      setCaseBoxPct({
-        l: ((st.width - w) / 2 / st.width) * 100,
-        t: ((st.height - h) / 2 / st.height) * 100,
-        w: (w / st.width) * 100,
-        h: (h / st.height) * 100,
-      })
-    }
-    const id = window.setTimeout(measure, 80)
-    window.addEventListener('resize', measure)
-    return () => { window.clearTimeout(id); window.removeEventListener('resize', measure) }
-  }, [colorId, color?.id])
 
 
   const basePrice = Math.min(...s.colors.map((c) => c.price))
@@ -532,19 +505,6 @@ export function BuildPage() {
                     {si === 1 ? (
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (swipedRef.current) return; const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
               {color && <img key={color.id} className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
-              {caseBoxPct && (
-                <span
-                  className="bld2-phone"
-                  style={{
-                    background: phone.hex,
-                    left: `${caseBoxPct.l + caseBoxPct.w * 0.055}%`,
-                    top: `${caseBoxPct.t + caseBoxPct.h * 0.042}%`,
-                    width: `${caseBoxPct.w * 0.40}%`,
-                    height: `${caseBoxPct.h * 0.185}%`,
-                  }}
-                  aria-hidden
-                />
-              )}
               <div className="bld2-layer">
               {items.map((it) => (
                 <div
@@ -582,11 +542,11 @@ export function BuildPage() {
             {pick && (
               <div className="bld2-pop">
                 <div className="bld2-pop-row">
-                  {PHONE_COLORS.map((c) => (
-                    <button key={c.id} className={c.id === phoneId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setPhoneId(c.id); tickSound(1) }} aria-label={c.name} />
+                  {s.colors.map((c) => (
+                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); tickSound(1) }} aria-label={lang === 'ar' ? c.name : c.latin} />
                   ))}
                 </div>
-                <span className="bld2-pop-name">{phone.name}</span>
+                <span className="bld2-pop-name">{color ? (lang === 'ar' ? color.name : color.latin[0].toUpperCase() + color.latin.slice(1)) : ''}</span>
               </div>
             )}
             {fly && color && <img className="bld2-fly" src={casePhotos[color.id]} alt="" />}
