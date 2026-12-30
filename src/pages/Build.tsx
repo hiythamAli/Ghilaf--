@@ -389,7 +389,8 @@ export function BuildPage() {
     if (!color) return
     bagSound()
     // الكفر بس بينزل عالسلة (لونه وموديله)، وكل باتش سطر لحاله — الكفر بالباتشات بس معاينة
-    caseList.forEach((cid, i) => {
+    // الكفر اللي هو واقف عليه بس بينزل عالسلة
+    ;[caseList[active] || colorId].forEach((cid, i) => {
       const c = findColor(s, cid) || color
       addLine({
         kind: 'case',
@@ -460,9 +461,9 @@ export function BuildPage() {
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
-              {color && <img className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
+              {color && <img key={color.id} className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
               <div className="bld2-layer">
-              {items.filter((i) => i.ci === active).map((it) => (
+              {items.map((it) => (
                 <div
                   key={it.id}
                   className={`bld2-it${sel === it.id ? ' sel' : ''}${drag.current?.id === it.id ? ' drag' : ''}`}
@@ -591,9 +592,9 @@ export function BuildPage() {
 
       {viewer && color && (
         <div className="bld2-viewer">
-          <div className="bld2-viewer-stage">
-            <img src={casePhotos[color.id]} alt="" />
-            {items.filter((i) => i.ci === active).map((it) => (
+          <div className="bld2-viewer-stage" style={{ position: 'relative', height: 'min(86dvh, 127vw)', aspectRatio: '0.72', margin: '0 auto' }}>
+            <img src={casePhotos[color.id]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            {items.map((it) => (
               <img
                 key={it.id}
                 className="bld2-viewer-patch"

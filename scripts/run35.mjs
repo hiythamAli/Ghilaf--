@@ -1,0 +1,13 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:393,height:780,isMobile:true,hasTouch:true,deviceScaleFactor:2.75})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+await p.goto('http://localhost:8099/#/build',{waitUntil:'networkidle2'}); await wait(2200)
+const exp=await p.evaluate(()=>{const e=document.querySelector('.bld2-round'); const r=e.getBoundingClientRect(); return {cx:r.x+r.width/2,cy:r.y+r.height/2}})
+await p.evaluate(()=>document.querySelector('.bld2-round').click()); await wait(900)
+const v=await p.evaluate(()=>{const s=document.querySelector('.bld2-viewer-stage').getBoundingClientRect(); const i=document.querySelector('.bld2-viewer-stage img').getBoundingClientRect(); return {stage:[Math.round(s.x),Math.round(s.width),Math.round(s.height)], img:[Math.round(i.x),Math.round(i.width),Math.round(i.height)], vw:innerWidth, vh:innerHeight}})
+await p.screenshot({path:'/tmp/k18/preview.png'})
+console.log(JSON.stringify(v))
+await b.close()
