@@ -1009,7 +1009,3 @@ body[data-route="models"] .announce, .nav-over ~ .announce { display: none !impo
 .bld2-shx { position: absolute; top: -7px; inset-inline-end: -7px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 1px solid var(--line); color: var(--ink); font-size: 12px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .bld2-meta { background: none !important; border: 0 !important; padding: 0 !important; color: #fff !important; text-align: end; }
 .bld2-meta b { color: #fff !important; }
-/* ظل خفيف على صورة الكفر حتى يبان النص الأبيض متل الأصل */
-.bld2-stagewrap { position: relative; }
-.bld2-stagewrap::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(22, 18, 16, .20); pointer-events: none; z-index: 0; }
-.bld2-stagewrap > .bld2-stage, .bld2-stagewrap > .bld2-addcase, .bld2-stagewrap > .bld2-side, .bld2-stagewrap > .bld2-meta, .bld2-stagewrap > .bld2-pop { z-index: 1; }
