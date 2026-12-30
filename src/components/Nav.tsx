@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { cartCount, cartTotal, setQty, useStore } from '../lib/store'
 import { Sheet } from './Sheet'
-import { t, useLang } from '../lib/i18n'
+import { t, translateName, useLang } from '../lib/i18n'
 import { useRoute } from '../lib/router'
 import { money } from '../lib/format'
 import { PatchSVG } from './PatchArt'
@@ -73,7 +73,7 @@ export function BagDrawer({ open, onClose }: { open: boolean; onClose: () => voi
               {s.cart.map((l) => (
                 <li key={l.id}>
                   <div>
-                    <strong>{lang === 'en' ? s.colors.reduce((acc, c) => acc.split(c.name).join(t(c.name, 'en')), t(l.name, lang)) : l.name}</strong>
+                    <strong>{translateName(l.name, lang)}</strong>
                     <span>{money(l.price)}</span>
                   </div>
                   <div className="bag-qty">
@@ -113,7 +113,7 @@ export function AddedToast({ onViewBag }: { onViewBag: () => void }) {
   if (!toast) return null
   return (
     <div className="toast" role="status">
-      <span>✓ {t('انضاف للسلة', lang)}{toast ? ` — ${t(toast, lang)}` : ''}</span>
+      <span className="toast-msg">✓ {t('انضاف للسلة', lang)}{toast ? ` — ${translateName(toast, lang)}` : ''}</span>
       <button onClick={() => { setToast(''); onViewBag() }}>{t('عرض السلة', lang)}</button>
     </div>
   )
