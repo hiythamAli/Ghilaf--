@@ -72,6 +72,8 @@ export const patchCategories: PatchCategory[] = [
   { id: 'sport', name: 'رياضة' },
   { id: 'gym', name: 'جيم' },
   { id: 'life', name: 'حياة' },
+  { id: 'travel', name: 'سفر' },
+  { id: 'cars', name: 'سيارات' },
 ]
 
 export const brands: Brand[] = [

@@ -17,9 +17,11 @@ export const CATS = [
   { id: 'sport', name: 'رياضة' },
   { id: 'gym', name: 'جيم' },
   { id: 'life', name: 'حياة' },
+  { id: 'travel', name: 'سفر' },
+  { id: 'cars', name: 'سيارات' },
 ]
 
-const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'life', 'life', 'life', 'palestine', 'palestine', 'palestine', 'life', 'life', 'sport', 'gym', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'arabic', 'life', 'life', 'life', 'life', 'life', 'life', 'arabic', 'sport', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'palestine', 'palestine', 'life', 'life', 'palestine', 'life', 'life', 'life', 'life', 'coffee', 'sport', 'life', 'life', 'life', 'life', 'life']
+const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'cars', 'life', 'life', 'palestine', 'palestine', 'palestine', 'life', 'travel', 'sport', 'gym', 'life', 'life', 'arabic', 'cars', 'travel', 'life', 'life', 'cars', 'life', 'life', 'travel', 'life', 'life', 'life', 'arabic', 'cars', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'palestine', 'palestine', 'life', 'life', 'palestine', 'life', 'life', 'life', 'life', 'coffee', 'sport', 'life', 'life', 'life', 'life', 'travel']
 const PRICE_OF = [18, 15, 15, 15, 12, 12, 15, 18, 15, 18, 15, 15, 15, 15, 18, 15, 15, 12, 15, 12, 12, 18, 15, 18, 12, 18, 12, 12, 18, 15, 18, 18, 18, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12, 12, 18, 18, 15, 15, 15, 15, 15, 15, 15, 18, 18, 15, 15, 15, 18, 18, 15, 15, 15, 12, 12, 15, 15, 12, 15, 15, 15, 15, 15, 15, 15, 15, 18]
 const SIZE_OF: ('s' | 'm' | 'l')[] = PRICE_OF.map((p) => (p >= 18 ? 'l' : p <= 12 ? 's' : 'm'))
 
