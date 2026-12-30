@@ -191,6 +191,7 @@ export const DICT: Record<string,string> = {
   "القائمة": "Menu",
   "الكفر فقط": "Case only",
   "الكفرات": "Cases",
+  "المتاجر": "Stores",
   "الكل": "All",
   "اللون": "Colour",
   "اللون التالي": "Next colour",

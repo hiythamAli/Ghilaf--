@@ -19,6 +19,10 @@ export type CartLine = {
   patchNames?: string[]
   patchSrcs?: string[]
   patchPlace?: { src: string; x: number; y: number; w: number; r: number }[]
+  merchantId?: string
+  merchantSlug?: string
+  merchantName?: string
+  merchantWhatsapp?: string
 }
 
 export type OrderItem = { name: string; price: number; qty: number }
@@ -42,6 +46,7 @@ export type Order = {
   merchantSlug?: string
   merchantName?: string
   merchantWhatsapp?: string
+  groupId?: string
 }
 
 export type Merchant = {
@@ -51,6 +56,9 @@ export type Merchant = {
   slug: string
   whatsapp: string
   zone: string
+  country?: string // الدولة — الزبون لازم يعرف موقع التاجر قبل ما يشتري
+  city?: string // المدينة
+  area?: string // المنطقة/الحي
   createdAt: string
 }
 
@@ -143,7 +151,8 @@ let viewCache: { src: Persisted; view: Persisted } | null = null
 function scopedView(): Persisted {
   if (viewCache?.src === state) return viewCache.view
   const m = activeMerchant()
-  const keep = (mid?: string) => !mid || (m ? mid === m.id : false)
+  // السوق الرئيسي: كل التجار مع بعض. رابط الواجهة الاختياري بس بيخصّص
+  const keep = (mid?: string) => (m ? !mid || mid === m.id : true)
   const view: Persisted = {
     ...state,
     patches: state.patches.filter((p) => keep(p.merchantId)),
@@ -164,10 +173,33 @@ export const findPatch = (s: Persisted, id: string) => s.patches.find((p) => p.i
 export const findModel = (s: Persisted, id: string | null | undefined) => (id ? s.models.find((m) => m.id === id) : undefined)
 export const cartCount = (s: Persisted) => s.cart.reduce((n, l) => n + l.qty, 0)
 export const cartTotal = (s: Persisted) => s.cart.reduce((n, l) => n + l.price * l.qty, 0)
+export const storeNameOf = (s: Persisted, merchantId?: string) =>
+  merchantId ? (s.merchants.find((m) => m.id === merchantId)?.storeName || 'متجر') : 'غلاف'
+export type CartGroup = { key: string; merchantId?: string; merchantName: string; merchantWhatsapp?: string; lines: CartLine[]; subtotal: number }
+export function groupCart(s: Persisted): CartGroup[] {
+  const map = new Map<string, CartGroup>()
+  for (const l of s.cart) {
+    const key = l.merchantId || 'ghilaf'
+    if (!map.has(key)) map.set(key, { key, merchantId: l.merchantId, merchantName: l.merchantName || storeNameOf(s, l.merchantId), merchantWhatsapp: l.merchantWhatsapp, lines: [], subtotal: 0 })
+    const g = map.get(key)!; g.lines.push(l); g.subtotal += l.price * l.qty
+  }
+  return [...map.values()]
+}
 
-export function addLine(line: Omit<CartLine, 'id'>) {
+export function addLine(input: Omit<CartLine, 'id'>) {
+  // صاحب المنتج بينعرف تلقائيًا: كفر/باتش من تاجر = سطره بيروح لطلب هالتاجر
+  const ref = input.refId.split('#')[0]
+  const ownerId = input.merchantId
+    || state.colors.find((c) => c.id === ref)?.merchantId
+    || state.patches.find((p) => p.id === ref)?.merchantId
+    || state.patches.find((p) => p.art.kind === 'img' && p.art.src === input.refId)?.merchantId
+    || (input.patchIds || []).map((id) => state.patches.find((p) => p.id === id)?.merchantId).find(Boolean)
+  const mer = ownerId ? state.merchants.find((m) => m.id === ownerId) : undefined
+  const line: Omit<CartLine, 'id'> = mer
+    ? { ...input, merchantId: mer.id, merchantSlug: mer.slug, merchantName: mer.storeName, merchantWhatsapp: mer.whatsapp }
+    : input
   const same = state.cart.find(
-    (l) => l.kind === line.kind && l.refId === line.refId && l.name === line.name &&
+    (l) => l.kind === line.kind && l.refId === line.refId && l.name === line.name && (l.merchantId || '') === (line.merchantId || '') &&
       (l.modelId || '') === (line.modelId || '') &&
       JSON.stringify(l.patchIds || []) === JSON.stringify(line.patchIds || []) &&
       JSON.stringify(l.patchSrcs || []) === JSON.stringify(line.patchSrcs || []),
@@ -204,6 +236,22 @@ export async function placeOrder(input: Omit<Order, 'id' | 'at' | 'status' | 'un
   }
   const saved: Order = { ...order, unsent }
   commit({ ...state, orders: [saved, ...state.orders], cart: [] })
+  return saved
+}
+
+export async function placeOrders(inputs: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>[]): Promise<Order[]> {
+  const groupId = 'grp-' + Date.now().toString(36)
+  const saved: Order[] = []
+  for (const input of inputs) {
+    const order: Order = { ...input, groupId, id: 'G-' + Date.now().toString(36).toUpperCase().slice(-6) + saved.length, at: new Date().toISOString(), status: 'new' }
+    let unsent = false
+    try {
+      const r = await fetch('api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(order) })
+      if (!r.ok) unsent = true
+    } catch { unsent = true }
+    saved.push({ ...order, unsent })
+  }
+  commit({ ...state, orders: [...saved, ...state.orders], cart: [] })
   return saved
 }
 
@@ -246,6 +294,11 @@ export function importOrders(orders: Order[]) {
 }
 
 // ── التاجر: حساب واحد، منتجاته الخاصة، رابط واجهته ──
+// موقع التاجر المعروض للزبون: دولة · مدينة · منطقة (افتراضي فلسطين/غزة للتجار القدام)
+export const merchantCountry = (m?: Merchant) => m?.country?.trim() || 'فلسطين'
+export const merchantCity = (m?: Merchant) => m?.city?.trim() || 'غزة'
+export const merchantLocation = (m?: Merchant) =>
+  [merchantCountry(m), merchantCity(m), m?.area?.trim()].filter(Boolean).join(' · ')
 export const merchantBySlug = (slug: string) => state.merchants.find((m) => m.slug === slug)
 export const merchantOf = (owner: string) => state.merchants.find((m) => m.owner === owner.toLowerCase())
 
@@ -256,18 +309,18 @@ export function slugify(name: string): string {
   return slug
 }
 
-export function upsertMerchant(owner: string, input: { storeName: string; slug?: string; whatsapp: string; zone: string }): Merchant {
+export function upsertMerchant(owner: string, input: { storeName: string; slug?: string; whatsapp: string; zone: string; country?: string; city?: string; area?: string }): Merchant {
   const key = owner.toLowerCase()
   const existing = merchantOf(key)
   if (existing) {
-    const next = { ...existing, storeName: input.storeName, whatsapp: input.whatsapp, zone: input.zone }
+    const next = { ...existing, storeName: input.storeName, whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area }
     commit({ ...state, merchants: state.merchants.map((m) => (m.id === existing.id ? next : m)) })
     return next
   }
   const merchant: Merchant = {
     id: uid('mer'), owner: key, storeName: input.storeName,
     slug: input.slug ? slugify(input.slug) : slugify(input.storeName),
-    whatsapp: input.whatsapp, zone: input.zone, createdAt: new Date().toISOString(),
+    whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area, createdAt: new Date().toISOString(),
   }
   commit({ ...state, merchants: [...state.merchants, merchant] })
   return merchant
