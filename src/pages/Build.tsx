@@ -576,7 +576,6 @@ export function BuildPage() {
           </div>
         </div>
 
-          {order.length > 0 && (
           <div className="bld2-stacks">
           {stacks.map((st) => (
             <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
@@ -590,17 +589,6 @@ export function BuildPage() {
             </span>
           ))}
           <button className="bld2-stack-add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('أضف باتشات', lang)}>+</button>
-          </div>
-          )}
-
-          <div className="bld2-shelf" aria-label={t('الباتشات على الكفر', lang)}>
-            {items.map((it) => (
-              <span key={it.id} className="bld2-sh on">
-                <img src={it.src} alt="" draggable={false} />
-                <button className="bld2-shx" aria-label={t('شيل الباتش', lang)} onClick={() => dropOne(it.src)}>×</button>
-              </span>
-            ))}
-            <button className="bld2-sh add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('كل الباتشات', lang)}><span>+</span></button>
           </div>
 
         {cases > 1 && (
