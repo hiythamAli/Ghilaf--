@@ -1,4 +1,5 @@
 import { useRoute } from './lib/router'
+import { Announce } from './components/Announce'
 import { Nav } from './components/Nav'
 import { NavHome } from './components/NavHome'
 import { Home } from './pages/Home'
@@ -134,6 +135,7 @@ export default function App() {
   return (
     <>
       <ArtDefs />
+      {!bare && !bareBuild && <Announce />}
       {!bare && (homeShell ? <NavHome onMenu={() => { location.hash = '#/pages/about-us-1' }} /> : <Nav />)}
       {view}
       {!bare && !bareBuild && <Footer />}

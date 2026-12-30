@@ -452,7 +452,7 @@ export function ProductPage({ id }: { id: string }) {
         </div>
         <div className="product-copy">
           <nav className="pp-crumbs">
-            <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/shop-patches">الباتشات</a><span>/</span>
+            <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/shop-patches">الباتشات</a><span>/</span><span className="pp-crumb-cur">{patch.name}</span>
           </nav>
           <h1 className="pp-title pp-title-up">{patch.name}</h1>
           <div className="pp-price">{money(patch.price)}</div>
@@ -467,11 +467,11 @@ export function ProductPage({ id }: { id: string }) {
               onClick={() => { addLine({ kind: 'patch', refId: patch.id, name: `باتش ${patch.name}`, price: patch.price, qty: 1 }); navigate('/cart') }}
             >اشتري هلق</button>
           </div>
-          <p className="lede">{patch.desc || 'باتش قماش مخملي بحدود مخيطة، بيلزق على أي كفر.'}</p>
+          <p className="lede">{t('باتش مخملي بقصّة دايك-كت وحواف بيضاء', lang)} — {patch.name}.</p>
           <dl className="specs">
-            <div><dt>المقاس</dt><dd>{patch.size === 's' ? 'صغير ٤ سم' : patch.size === 'm' ? 'وسط ٦ سم' : 'كبير ٨ سم'}</dd></div>
-            <div><dt>التركيب</dt><dd>لاصق من ورا + خياطة اختيارية</dd></div>
-            <div><dt>المخزون</dt><dd>{patch.stock > 0 ? `${patch.stock} قطعة` : 'بالطلب'}</dd></div>
+            <div><dt>{t('المقاس', lang)}</dt><dd>{patch.size === 's' ? t('صغير ٤ سم', lang) : patch.size === 'm' ? t('وسط ٦ سم', lang) : t('كبير ٨ سم', lang)}</dd></div>
+            <div><dt>{t('التركيب', lang)}</dt><dd>{t('لاصق من ورا + خياطة اختيارية', lang)}</dd></div>
+            <div><dt>{t('المخزون', lang)}</dt><dd>{patch.stock > 0 ? `${patch.stock} ${t('قطعة', lang)}` : t('بالطلب', lang)}</dd></div>
           </dl>
         </div>
       </main>

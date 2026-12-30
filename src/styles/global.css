@@ -893,7 +893,6 @@ html[lang="en"] .italic-serif { font-family: 'Newsreader', Georgia, serif; font-
 .nav-lang { display: inline-block; font-size: 15px; }
 .nav-left, .nav-search, .nav-icon, .nav-icon-user, .nav-icon-search { display: none !important; }
 .nav-row, .tabbar { display: none !important; }
-.announce { display: none !important; }
 .app.has-tabbar { padding-block-end: 0 !important; }
 
 /* على صفحة الكفرات الهيدر شفاف فوق لون الصف متل الأصل */
@@ -991,3 +990,11 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 .facets-sort .sort-select { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
 .facets-sort .sort-label { display: none; }
 .facets-sort select { border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--muted); padding: 0 4px 0 0; }
+
+.announce { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #0D0D0D; color: #fff; padding: 9px 14px; }
+.announce-t { flex: 1; text-align: center; font-size: 12.5px; letter-spacing: .01em; }
+.announce-arrow { border: 0; background: none; color: #fff; font-size: 17px; line-height: 1; cursor: pointer; padding: 0 4px; }
+
+/* شريط الإعلان: يختفي على صفحة الكفرات لأن الهيدر ثابت فوق شريط اللون */
+body[data-route="models"] .announce, .nav-over ~ .announce { display: none !important; }
+.pp-crumb-cur { color: var(--ink); text-transform: uppercase; }
