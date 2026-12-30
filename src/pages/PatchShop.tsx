@@ -22,6 +22,7 @@ export function PatchShopPage() {
   const [range, setRange] = useState<[number, number]>([0, 60])
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
+  const [touched, setTouched] = useState(false)
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
   const moved = useRef(false)
   const bDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; moved.current = false }
@@ -29,11 +30,11 @@ export function PatchShopPage() {
     const d = drag.current
     if (!d) return
     const dx = e.clientX - d.x, dy = e.clientY - d.y
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved.current = true
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) { moved.current = true; setTouched(true) }
     setPan({ x: d.px + dx, y: d.py + dy })
   }
   const bUp = () => { drag.current = null }
-  const bWheel = (e: React.WheelEvent) => setZoom((z) => Math.max(0.55, Math.min(1.9, z - e.deltaY * 0.0012)))
+  const bWheel = (e: React.WheelEvent) => { setTouched(true); setZoom((z) => Math.max(0.55, Math.min(1.9, z - e.deltaY * 0.0012))) }
   const scatter = (n: number) => { const c = n % 9, r = Math.floor(n / 9) % 13; return { x: 1 + c * 11 + ((n * 7) % 4), y: 1 + r * 7.6 + ((n * 11) % 3), w: 40 + ((n * 13) % 20), r: ((n * 29) % 24) - 12 } }
   const cells = Array.from({ length: 117 }, (_, k) => ({ src: STICKERS[k % STICKERS.length], i: k % STICKERS.length, k })).filter((p) => !cat || catOf(p.i) === cat)
 
@@ -50,7 +51,7 @@ export function PatchShopPage() {
               </button>
             )
           })}
-          <div className="ps-mid">
+          <div className={`ps-mid${touched ? ' is-gone' : ''}`}>
             <span className="ps-feature" aria-hidden="true"><img src={STICKERS[0]} alt="" /></span>
             <span className="ps-badge" aria-hidden="true"><b>{STICKERS.length}</b><i>{t('باتش', lang)}</i></span>
             <h1 className="ps-title">الباتشات</h1>
