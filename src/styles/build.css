@@ -494,3 +494,16 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-it { width: 25%; }
 .bld2-addwrap { margin-top: 26px; margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { .bld2-track { transition-duration: .01s !important; } }
+
+/* ==== مسافات موزونة + منتقي لون الكفر ==== */
+.bld2-stagewrap { padding: 16px 0 18px; }
+.bld2-meta { top: 16px; inset-inline-end: 18px !important; }
+.bld2-addcase { top: 16px; inset-inline-start: 18px; }
+.bld2-carousel { margin-inline: auto; }
+.bld2-actions { inset-inline: 18px; bottom: 14px; }
+.bld2-pop { top: 10%; max-width: calc(100vw - 32px); }
+.bld2-pop-row { flex-wrap: wrap; justify-content: center; max-width: 240px; }
+.bld2-body { padding: 20px 16px 8px; }
+.bld2-stacks { gap: 14px; margin-top: 22px; }
+.bld2-hint { margin-top: 22px; }
+.bld2-addwrap { margin-top: 24px; }
