@@ -16,3 +16,16 @@
 .account-orders{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .account-orders li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(20,17,15,.08);padding-top:10px;font-size:14px}
 .account-status{font-weight:700;color:#6E2231}
+.merchant-form{display:flex;flex-direction:column;gap:12px}
+.merchant-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.merchant-form input,.merchant-form select{padding:12px 14px;border:1px solid rgba(20,17,15,.18);border-radius:12px;font:inherit;background:#FBF9F4}
+.merchant-form input[type=color]{padding:4px;height:46px}
+.merchant-form input:focus,.merchant-form select:focus{outline:2px solid #6E2231;outline-offset:1px}
+.merchant-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#F1ECE2;border-radius:12px;padding:10px 12px;font-size:13px}
+.merchant-link span{flex:1;word-break:break-all}
+.merchant-preview{width:96px;height:96px;object-fit:contain;background:#F1ECE2;border-radius:14px;padding:8px}
+.merchant-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.merchant-items li{display:flex;align-items:center;gap:10px;border-top:1px solid rgba(20,17,15,.08);padding-top:8px;font-size:14px}
+.merchant-items li span{flex:1}
+.merchant-items img{width:40px;height:40px;object-fit:contain}
+.merchant-swatch{width:28px;height:28px;border-radius:50%;flex:none!important;border:1px solid rgba(20,17,15,.15)}
