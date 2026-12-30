@@ -1,3 +1,19 @@
+# Changes — merchant tool (هيثم voice note, 2026-12-30 night)
+
+## Ghilaf as a tool sold to Gaza stores
+- One account type, full powers: merchant = client. Onboarding in
+  `#/account` (store name, slug, WhatsApp, zone), same design language.
+- Merchant dashboard: add/remove own stickers (PNG upload + preview,
+  resized 512px), case colors/prices, phone models. Items carry
+  `merchantId` and appear in the builder board on his storefront.
+- Storefront link `#/s/<slug>` (or `?store=<slug>`): catalog scoped to
+  defaults + that merchant's items via scoped `useStore()` view; all
+  existing screens/design unchanged.
+- Checkout tags orders with merchant id/slug/name/WhatsApp; order page
+  WhatsApp button goes to THAT merchant. Merchant sees his orders in
+  account. Local-first; Supabase schema (merchants, merchant_items,
+  orders.merchant_id, RLS) in SUPABASE.md; analysis in MERCHANT.md.
+
 # Changes — parity pass 2026-12-30 (evening)
 
 

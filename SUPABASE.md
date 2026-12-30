@@ -101,3 +101,53 @@ create trigger on_auth_user_created
 - صفحة الحساب: `#/account` — تعرض التصميم والطلبات من الستور المحلي،
   ومع Supabase بصير الحساب نفسه سحابيًا.
 - لا تحط مفتاح `service_role` بالموقع أبدًا — بس `anon`.
+
+## ٦) التجار والواجهات (Merchant tool)
+التاجر هو العميل نفسه — حساب واحد. كل حساب ممكن ينشئ متجرًا واحدًا،
+يضيف منتجاته، ويشارك رابط واجهته `#/s/<slug>`. الطلب من واجهته
+بينحفظ عنده وبيوصله واتساب.
+
+```sql
+create table public.merchants (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null unique references auth.users(id) on delete cascade,
+  store_name text not null,
+  slug text not null unique,
+  whatsapp text not null,
+  zone text not null default 'gaza',
+  created_at timestamptz not null default now()
+);
+
+-- منتجات التاجر: ستيكر / كفر / جوال، بنفس شكل الكتالوج المحلي
+create table public.merchant_items (
+  id uuid primary key default gen_random_uuid(),
+  merchant_id uuid not null references public.merchants(id) on delete cascade,
+  kind text not null check (kind in ('patch','color','model')),
+  data jsonb not null, -- {name, price, art:{kind:'img',src}, ...}
+  created_at timestamptz not null default now()
+);
+
+alter table public.orders add column if not exists merchant_id uuid references public.merchants(id);
+alter table public.merchants enable row level security;
+alter table public.merchant_items enable row level security;
+
+-- الواجهة عامة: أي زائر يشوف المتجر ومنتجاته (لازم لرابط المشاركة)
+create policy "public merchants read" on public.merchants for select using (true);
+create policy "public items read" on public.merchant_items for select using (true);
+-- صاحب المتجر بس بيعدّل
+create policy "own merchant" on public.merchants
+  for all using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+create policy "own items" on public.merchant_items
+  for all using (exists (select 1 from public.merchants m
+    where m.id = merchant_id and m.owner_id = auth.uid()))
+  with check (exists (select 1 from public.merchants m
+    where m.id = merchant_id and m.owner_id = auth.uid()));
+-- الزبون بينشئ طلب، والتاجر بيشوف طلبات متجره بس
+create policy "anyone orders insert" on public.orders for insert with check (true);
+create policy "merchant own orders" on public.orders
+  for select using (exists (select 1 from public.merchants m
+    where m.id = merchant_id and m.owner_id = auth.uid()));
+```
+
+صور الستيكرات: ارفعها على Storage bucket عام `stickers` وحط الرابط
+بـ `data.art.src` (محليًا بتنحفظ Data-URI مصغّرة 512px).
