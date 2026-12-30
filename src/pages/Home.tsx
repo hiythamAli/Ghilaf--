@@ -13,10 +13,10 @@ const SPOTS: [number, number, number, number][] = [
 ]
 
 const MOODS = [
-  { bg: '#F5F5F7', ink: '#14110F', pill: '#0B57D0', pillInk: '#FFFFFF' },
-  { bg: '#32445F', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
   { bg: '#9F2C19', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#32445F', ink: '#F5F5F7', pill: '#FFFFFF', pillInk: '#14110F' },
   { bg: '#ECDED7', ink: '#14110F', pill: '#FFFFFF', pillInk: '#14110F' },
+  { bg: '#F5F5F7', ink: '#14110F', pill: '#0B57D0', pillInk: '#FFFFFF' },
 ]
 
 export function Home() {
@@ -38,9 +38,15 @@ export function Home() {
     return () => clearTimeout(t)
   }, [splash])
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = setInterval(() => setI((v) => (v + 1) % MOODS.length), 3600)
-    return () => clearInterval(id)
+    const onScroll = () => {
+      const h = window.innerHeight || 780
+      const p = Math.max(0, Math.min(1, window.scrollY / (h * 0.9)))
+      const idx = Math.min(MOODS.length - 1, Math.floor(p * MOODS.length))
+      setI(idx)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {

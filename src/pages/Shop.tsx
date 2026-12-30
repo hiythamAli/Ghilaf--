@@ -23,6 +23,8 @@ const SKETCH: Record<string, string> = {
   life: skLife,
 }
 import { ModelPicker } from '../components/ModelPicker'
+import { t, useLang } from '../lib/i18n'
+export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات. الدفع عند الاستلام، والتوصيل لكل مناطق غزة.'
 import { navigate } from '../lib/router'
 import type { ReactNode } from 'react'
 import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCount, emptyFacets } from '../components/Facets'
@@ -72,6 +74,7 @@ function CollBar({
 }: {
   sort: string; setSort: (v: string) => void; open: boolean; setOpen: (v: boolean) => void; count: number; activeTotal: number
 }) {
+  const [lang] = useLang()
   return (
     <>
       <div className="coll-bar">
@@ -87,12 +90,13 @@ function CollBar({
           </div>
         </div>
       </div>
-      <p className="coll-count">{count === 0 ? 'ما في نتائج' : `${count} ${count === 1 ? 'منتج' : 'منتجات'}`}</p>
+      <p className="coll-count">{count === 0 ? t('ما في نتائج', lang) : `${count} ${t(count === 1 ? 'منتج' : 'منتجات', lang).toLowerCase()}`}</p>
     </>
   )
 }
 
 export function CasesPage() {
+  const [lang] = useLang()
   const s = useStore()
   const model = findModel(s, s.modelId)
   const [f, setF] = useState<FacetState>(emptyFacets)
@@ -111,12 +115,7 @@ export function CasesPage() {
         <h1 className="cg-title">كفرات</h1>
       </section>
 
-      <p className="cg-desc">
-        كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك.
-        بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم.
-        بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات.
-        الدفع عند الاستلام، والتوصيل لكل مناطق غزة.
-      </p>
+      <p className="cg-desc">{t(CASES_DESC, lang)}</p>
 
       <section className="cg-wrap">
         <button className={`cg-bar${activeCount(f) ? ' on' : ''}`} onClick={() => setOpen(true)}>
@@ -124,7 +123,7 @@ export function CasesPage() {
           <span>تصفية وترتيب</span>
         </button>
 
-        <p className="cg-count">{list.length === 0 ? 'ما في نتائج' : `${list.length} ${list.length === 1 ? 'منتج' : 'منتجات'}`}</p>
+        <p className="cg-count">{list.length === 0 ? t('ما في نتائج', lang) : `${list.length} ${t(list.length === 1 ? 'منتج' : 'منتجات', lang).toLowerCase()}`}</p>
 
         <ul className="cg-grid">
           {list.map((c) => (
@@ -213,7 +212,6 @@ export function PatchesPage() {
     <main className="collection">
       <div className="patches-head">
         <h1 className="patches-title">تسوّق الباتشات</h1>
-        <p className="patches-sub">قماش مخملي بحدود مخيطة، بيلزق أو بيتركّب مع الكفر. اختار تصنيف.</p>
       </div>
       <div className="cat-grid">
         {[...patchCategories, { id: 'all', name: 'كل الباتشات' }].map((c) => (

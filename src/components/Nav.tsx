@@ -82,7 +82,20 @@ export function Nav() {
   return (
     <>
       <header className={"nav" + (route === 'models' ? ' nav-over' : '')}>
-        <a className="nav-logo" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
+        <div className="nav-compact">
+          <button className="nav-ico" onClick={() => setMenu(true)} aria-label={t('القائمة', lang)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <button className="nav-ico" onClick={() => (location.hash = '#/search')} aria-label={t('بحث', lang)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>
+          </button>
+          <a className="nav-logo nav-logo-mid" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
+          <a className="nav-ico nav-ico-bag" href="#/cart" aria-label={t('السلة', lang)}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16l-1.3 13H5.3z" /><path d="M8.5 7V5.4a3.5 3.5 0 0 1 7 0V7" /></svg>
+            {n > 0 && <span className="nav-badge">{n}</span>}
+          </a>
+        </div>
+        <a className="nav-logo nav-logo-full" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
         <div className="nav-right">
           {route === 'build'
             ? <button className="nav-link" onClick={() => window.dispatchEvent(new Event('gh-which'))}>{t('كل الآيفونات', lang)}</button>
