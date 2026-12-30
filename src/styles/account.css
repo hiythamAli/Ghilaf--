@@ -1,0 +1,18 @@
+.account-page{max-width:560px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:16px}
+.account-page h1{font-size:30px;margin:0}
+.account-card{background:#fff;border:1px solid rgba(20,17,15,.1);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 28px rgba(20,17,15,.06)}
+.account-card h2{margin:0;font-size:19px}
+.account-card label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.account-card input{padding:12px 14px;border:1px solid rgba(20,17,15,.18);border-radius:12px;font:inherit;background:#FBF9F4}
+.account-card input:focus{outline:2px solid #6E2231;outline-offset:1px}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#F1ECE2;border-radius:12px;padding:5px}
+.account-tabs button{border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer;color:#6B6257}
+.account-tabs button.on{background:#fff;color:#14110F;box-shadow:0 2px 8px rgba(20,17,15,.1)}
+.account-submit{text-align:center;text-decoration:none}
+.account-msg{margin:0;color:#B3261E;font-size:14px}
+.account-note{margin:0;color:#6B6257;font-size:13px;line-height:1.7}
+.account-hello{margin:0;font-size:20px;font-weight:800}
+.account-email{margin:0;color:#6B6257}
+.account-orders{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.account-orders li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(20,17,15,.08);padding-top:10px;font-size:14px}
+.account-status{font-weight:700;color:#6E2231}
