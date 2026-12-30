@@ -1,0 +1,42 @@
+# Changes — parity pass 2026-12-30 (evening)
+
+Compared against anzrout.com (reference) and the live Ghilaf site; kept Gaza
+customization (Arabic RTL option, COD/WhatsApp confirmation, Gaza zones,
+merchant admin, lightweight build).
+
+## Gaps found
+- Announcement bar showed on the home page (reference home has none; inner pages do).
+- Product description paragraph + bullets leaked Arabic in English mode.
+- Cart/checkout line names leaked the Arabic colour name (e.g. «خمري») in English mode.
+- Footer newsletter form was dead (submit did nothing, no feedback).
+- Instagram links pointed to instagram.com instead of @hithmstudio.
+- Home splash blocked the hero for ~2s (bad on weak internet; reference has none).
+- Route changes were instant cuts with no transition motion.
+- No visible keyboard focus style.
+
+## Fixes
+- `src/App.tsx`: announcement bar only on inner pages; working newsletter form
+  (validates email, saves to localStorage, shows «تمام، صرت معنا ✓» / "You're in ✓");
+  Instagram link → instagram.com/hithmstudio; page-enter transition wrapper keyed by route.
+- `src/pages/Shop.tsx` + `src/lib/dict.ts`: product description/bullets go through `t()`
+  with English entries; removed 3 duplicate dict keys.
+- `src/pages/Cart.tsx`: `lineName()` translates colour names in cart + checkout lines.
+- `src/pages/Home.tsx` + `src/styles/home.css`: splash 2s → 0.95s, tap to dismiss,
+  home sticker images lazy-loaded.
+- `src/styles/global.css`: page-enter fade/rise animation (disabled with
+  prefers-reduced-motion), footer-joined style, :focus-visible outline.
+- `src/data/catalog.ts`: Instagram URL updated.
+- `hithmstudio-motion-skill.zip` added to repo root for a direct download link.
+- `docs/` refreshed from the new production build (GitHub Pages convention).
+
+## Verified
+- `npm run build` passes (tsc + vite).
+- Headless-Chrome screenshots (390px + 1280px): home, cases, patches board,
+  patch shop, product, filter sheet, menu sheet, models, search, cart (with item),
+  checkout, build, about. Full flow: pick model → add to bag → cart → checkout.
+- No console/page errors during the flow.
+
+## Remaining
+- Push to GitHub (auth pending password reset) — after push, Pages serves new docs/.
+- Download link after push: https://github.com/hiythamali/Ghilaf--/raw/main/hithmstudio-motion-skill.zip
+- Open decision from PARITY-NOTES: MagSafe +₪10 vs same price.
