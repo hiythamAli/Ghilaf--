@@ -19,9 +19,15 @@ export const CATS = [
   { id: 'life', name: 'حياة' },
   { id: 'travel', name: 'سفر' },
   { id: 'cars', name: 'سيارات' },
+  { id: 'animals', name: 'حيوانات' },
+  { id: 'food', name: 'أكل' },
+  { id: 'nature', name: 'طبيعة' },
+  { id: 'music', name: 'موسيقى' },
+  { id: 'gaming', name: 'جيمنج' },
+  { id: 'quotes', name: 'عبارات' },
 ]
 
-const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'cars', 'life', 'life', 'palestine', 'palestine', 'palestine', 'life', 'travel', 'sport', 'gym', 'life', 'life', 'arabic', 'cars', 'travel', 'life', 'life', 'cars', 'life', 'life', 'travel', 'life', 'life', 'life', 'arabic', 'cars', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'life', 'palestine', 'palestine', 'life', 'life', 'palestine', 'life', 'life', 'life', 'life', 'coffee', 'sport', 'life', 'life', 'life', 'life', 'travel']
+const CAT_OF = ['palestine', 'palestine', 'palestine', 'coffee', 'music', 'life', 'life', 'palestine', 'palestine', 'palestine', 'animals', 'music', 'sport', 'gym', 'life', 'life', 'arabic', 'music', 'travel', 'life', 'life', 'cars', 'life', 'life', 'travel', 'life', 'life', 'life', 'arabic', 'cars', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'animals', 'nature', 'nature', 'nature', 'nature', 'nature', 'nature', 'food', 'food', 'food', 'food', 'food', 'food', 'food', 'food', 'food', 'coffee', 'sport', 'gaming', 'music', 'travel']
 const PRICE_OF = [18, 15, 15, 15, 12, 12, 15, 18, 15, 18, 15, 15, 15, 15, 18, 15, 15, 12, 15, 12, 12, 18, 15, 18, 12, 18, 12, 12, 18, 15, 18, 18, 18, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 12, 12, 18, 18, 15, 15, 15, 15, 15, 15, 15, 18, 18, 15, 15, 15, 18, 18, 15, 15, 15, 12, 12, 15, 15, 12, 15, 15, 15, 15, 15, 15, 15, 15, 18]
 const SIZE_OF: ('s' | 'm' | 'l')[] = PRICE_OF.map((p) => (p >= 18 ? 'l' : p <= 12 ? 's' : 'm'))
 

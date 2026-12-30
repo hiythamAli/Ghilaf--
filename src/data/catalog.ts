@@ -17,6 +17,7 @@ export type CaseColor = {
 }
 
 import { stickerPatches } from './stickers'
+import { extraPatches } from './extraStickers'
 
 export type PatchCategory = { id: string; name: string }
 
@@ -74,6 +75,12 @@ export const patchCategories: PatchCategory[] = [
   { id: 'life', name: 'حياة' },
   { id: 'travel', name: 'سفر' },
   { id: 'cars', name: 'سيارات' },
+  { id: 'animals', name: 'حيوانات' },
+  { id: 'food', name: 'أكل' },
+  { id: 'nature', name: 'طبيعة' },
+  { id: 'music', name: 'موسيقى' },
+  { id: 'gaming', name: 'جيمنج' },
+  { id: 'quotes', name: 'عبارات' },
 ]
 
 export const brands: Brand[] = [
@@ -261,7 +268,7 @@ const T = (text: string, bg: string, fg: string, extra: Partial<Extract<PatchArt
   ({ kind: 'text', text, bg, fg, ...extra })
 const I = (icon: IconName, bg: string, fg: string): PatchArt => ({ kind: 'icon', icon, bg, fg })
 
-export const patches: Patch[] = stickerPatches
+export const patches: Patch[] = [...stickerPatches, ...extraPatches]
 
 export type Zone = { id: string; name: string; fee: number; days: string }
 export const zones: Zone[] = [
