@@ -52,7 +52,7 @@ export function SearchPage() {
         {!results.length && (
           <div className="empty">
             <p>ما لقينا «{q}».</p>
-            <p className="muted small">كل أجهزة السوق بتتوفر بالطلب — ابعتلنا اسم جهازك على الواتساب وبنجيبه.</p>
+            <p className="muted small">جهازك مش بالقائمة؟ ابعتلنا اسمه على الواتساب ومنرد عليك.</p>
           </div>
         )}
       </div>
