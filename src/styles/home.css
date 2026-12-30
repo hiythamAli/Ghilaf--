@@ -102,13 +102,15 @@
 @media (min-width: 600px) { .fd-cases { --cs: 1.55; } }
 @media (min-width: 900px) { .fd-cases { --cs: 1.75; } }
 
-/* ستيكرات الباتشات: مواضع نسبية من كانفس تصميم 390×380، تتوزع على كامل
-   عرض اللوح بأي مقاس، والعرض مقيّد بارتفاع اللوح حتى ما تنقص من تحت */
+/* ستيكرات الباتشات: الموضع كسر من المساحة المتبقية بعد حجم الستيكر نفسه،
+   فلا يخرج أي ستيكر عن حدود اللوح (يسار/يمين/فوق/تحت) بأي مقاس شاشة،
+   ويبقى تداخل الكولاج كما في المرجع */
 .fd-patches { container-type: size; overflow: hidden; }
 .fd-patch {
-  left: calc(var(--px) / 390 * 100cqw);
-  top: calc(var(--py) / 380 * 100cqh);
-  width: min(calc(var(--pw) / 390 * 100cqw), 50cqh);
+  --w: calc(min(32cqw, 52cqh) * var(--fs, 1));
+  width: var(--w);
+  left: calc((100cqw - var(--w)) * var(--fx, 0));
+  top: calc((100cqh - var(--w) * var(--ar, 1)) * var(--fy, 0));
 }
 
 /* ── parity: home fits viewport, desktop side-by-side, models 4-up ── */
