@@ -166,3 +166,9 @@ merchant admin, lightweight build).
 - Press states scale .96–.985, hover lift on cards (hover-capable only), card stagger-in on grids, image fade-in.
 - Horizontal strips: momentum + scroll-snap proximity.
 - All transform/opacity; prefers-reduced-motion disables.
+
+## Builder zoom preview fix
+- Expand (تكبير) button now reliably opens a full-screen preview (portal above all layers, actions raised above carousel with pointer-events restored).
+- Preview shows current case color with placed stickers mapped to their exact positions; backdrop tap / × / Escape closes; +/− buttons and double-tap zoom.
+- Color semantics corrected to reference: carousel swipe changes the case color (shared stickers stay), color-dot popover changes the iPhone body/camera-plateau color (Silver/Black/Deep Blue/Cosmic Orange) across all cases and in preview; persisted.
+- Builder price/meta pinned fixed top-right (physical right in both languages), stable during carousel swipe, fully inside viewport.
