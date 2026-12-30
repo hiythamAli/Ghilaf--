@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
-import { getState, saveDesign } from '../lib/store'
+import { getState, saveDesign, storeNameOf } from '../lib/store'
 import { getPicked, setPicked } from '../lib/picked'
 import { useStore } from '../lib/store'
 import { CATS } from '../data/stickers'
@@ -39,6 +39,7 @@ export function BoardPage() {
   const [coll, setColl] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
+  const [storeF, setStoreF] = useState('')
   const [light, setLight] = useState(false)
   const priceMin = useMemo(() => Math.min(...s.patches.map((p) => p.price)), [s.patches])
   const priceMax = useMemo(() => Math.max(...s.patches.map((p) => p.price)), [s.patches])
@@ -71,10 +72,11 @@ export function BoardPage() {
   const shown = useMemo(
     () => s.patches.filter((p) =>
       (cat === 'all' || p.category === cat) &&
+      (!storeF || (p.merchantId || 'ghilaf') === storeF) &&
       p.price >= range[0] && p.price <= range[1] &&
-      (!q || p.name.includes(q) || p.name.toLowerCase().includes(q.toLowerCase())),
+      (!q || p.name.includes(q) || storeNameOf(s, p.merchantId).includes(q)),
     ),
-    [s.patches, cat, range, q],
+    [s.patches, s.merchants, cat, range, q, storeF],
   )
 
   const patchSum = picked.reduce((n, id) => n + (s.patches.find((p) => p.id === id)?.price || 0), 0)
@@ -267,6 +269,13 @@ export function BoardPage() {
                 </button>
               ))}
             </div>
+            {s.merchants.length > 0 && (
+              <div className="store-chips" aria-label="فلتر المتجر">
+                <button className={`chip ${storeF === '' ? 'on' : ''}`} onClick={() => setStoreF('')}>كل المتاجر</button>
+                <button className={`chip ${storeF === 'ghilaf' ? 'on' : ''}`} onClick={() => setStoreF('ghilaf')}>غلاف</button>
+                {s.merchants.map((m) => <button key={m.id} className={`chip ${storeF === m.id ? 'on' : ''}`} onClick={() => setStoreF(m.id)}>{m.storeName}</button>)}
+              </div>
+            )}
             <div className="coll-price">
               <input type="range" min={priceMin} max={priceMax} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1]), range[1]])} aria-label={t('أقل سعر', lang)} />
               <input type="range" min={priceMin} max={priceMax} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
@@ -288,7 +297,7 @@ export function BoardPage() {
             <span className="pd-grab" />
             <div className="pd-cat">
               <span className="pd-dot" />
-              {t(CATS.find((c) => c.id === patch.category)?.name || '', lang)}
+              {storeNameOf(s, patch.merchantId)} · {t(CATS.find((c) => c.id === patch.category)?.name || '', lang)}
               <button className="pd-x" onClick={() => setOpen(null)} aria-label={t('سكّر', lang)}>×</button>
             </div>
             <div className="pd-head">

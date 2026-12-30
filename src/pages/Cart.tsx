@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { zones, pickupPoint, type CaseColor as CaseColorType } from '../data/catalog'
 import { casePhotos } from '../data/photos'
 import { money, timeAr } from '../lib/format'
-import { activeMerchant, cartTotal, findColor, getState, placeOrder, removeLine, saveDesign, setQty, useStore, type Order } from '../lib/store'
+import { cartTotal, findColor, groupCart, placeOrders, removeLine, saveDesign, setQty, storeNameOf, useStore, type Order } from '../lib/store'
 import { setPicked } from '../lib/picked'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
@@ -95,8 +95,11 @@ export function CartPage() {
       </div>
       <div className="cart-cols"><span>المنتج</span><span>الإجمالي</span></div>
 
+      {groupCart(s).map((g) => (
+      <section key={g.key} aria-label={`متجر ${g.merchantName}`}>
+        <div className="cart-group-head"><h2>{g.merchantName}</h2><span className="price">{money(g.subtotal)}</span></div>
       <div className="cart-lines">
-        {s.cart.map((l) => (
+        {g.lines.map((l) => (
           <article key={l.id} className="cart-line">
             <div className="cart-line-art">
               {(() => {
@@ -105,7 +108,7 @@ export function CartPage() {
               })()}
             </div>
             <div className="cart-line-body">
-              <span className="cart-brand">GHILAF</span>
+              <span className="cart-brand">{l.merchantName || storeNameOf(s, l.merchantId)}</span>
               <h3>{lineName(l.name, lang, s.colors)}</h3>
               {l.kind === 'case' && l.refId !== 'patches' && (() => {
                 const c = findColor(s, l.refId.split('#')[0])
@@ -129,6 +132,8 @@ export function CartPage() {
           </article>
         ))}
       </div>
+      </section>
+      ))}
 
       <div className="cart-summary">
         <div className="sum-row"><span>المجموع</span><span>{money(total)}</span></div>
@@ -185,9 +190,10 @@ export function CheckoutPage() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
-  const merchant = activeMerchant(getState())
+  const groups = groupCart(s)
   const zone = zones.find((z) => z.id === zoneId) || zones[0]
-  const delivery = pickup ? pickupPoint.fee : subtotal >= s.settings.freeOver ? 0 : zone.fee
+  const deliveryOf = (sub: number) => pickup ? pickupPoint.fee : sub >= s.settings.freeOver ? 0 : zone.fee
+  const delivery = groups.reduce((n, g) => n + deliveryOf(g.subtotal), 0)
   const total = subtotal + delivery
 
   const submit = async () => {
@@ -196,17 +202,23 @@ export function CheckoutPage() {
     if (!/^0?5\d{8}$/.test(phone.replace(/\s/g, ''))) { setErr('رقم الموبايل مش مظبوط — ١٠ أرقام تبدأ بـ ٠٥.'); return }
     if (!pickup && address.trim().length < 6) { setErr('اكتب عنوانك أو أقرب علامة مميزة.'); return }
     setErr(''); setBusy(true)
-    const order = await placeOrder({
-      name: name.trim(),
-      phone: phone.trim(),
-      zone: pickup ? 'pickup' : zone.id,
-      zoneName: pickup ? s.settings.pickupNote : zone.name,
-      address: pickup ? s.settings.pickupNote : address.trim(),
-      notes: notes.trim(),
-      items: s.cart.map((l) => ({ name: l.name, price: l.price, qty: l.qty })),
-      subtotal, delivery, total,
-      ...(merchant ? { merchantId: merchant.id, merchantSlug: merchant.slug, merchantName: merchant.storeName, merchantWhatsapp: merchant.whatsapp } : {}),
-    })
+    // طلب منفصل لكل متجر — كل تاجر بيوصله طلبه وواتسابه لحاله
+    const orders = await placeOrders(groups.map((g) => {
+      const d = deliveryOf(g.subtotal)
+      const mer = g.merchantId ? s.merchants.find((m) => m.id === g.merchantId) : undefined
+      return {
+        name: name.trim(),
+        phone: phone.trim(),
+        zone: pickup ? 'pickup' : zone.id,
+        zoneName: pickup ? s.settings.pickupNote : zone.name,
+        address: pickup ? s.settings.pickupNote : address.trim(),
+        notes: notes.trim(),
+        items: g.lines.map((l) => ({ name: l.name, price: l.price, qty: l.qty })),
+        subtotal: g.subtotal, delivery: d, total: g.subtotal + d,
+        ...(mer ? { merchantId: mer.id, merchantSlug: mer.slug, merchantName: mer.storeName, merchantWhatsapp: mer.whatsapp } : {}),
+      }
+    }))
+    const order = orders[0]
     setBusy(false)
     // الطلب خلص: نفضّي التصميم كمان مش بس السلة
     saveDesign({ caseList: [], active: 0, items: [], order: [] })
@@ -265,10 +277,15 @@ export function CheckoutPage() {
         </form>
 
         <aside className="cart-summary">
-          {s.cart.map((l) => (
-            <div key={l.id} className="sum-item">
-              <span>{lineName(l.name, lang, s.colors)} × {l.qty}</span>
-              <span>{money(l.price * l.qty)}</span>
+          {groups.map((g) => (
+            <div key={g.key}>
+              <div className="sum-row"><strong>{g.merchantName}</strong><span>{money(g.subtotal)}</span></div>
+              {g.lines.map((l) => (
+                <div key={l.id} className="sum-item">
+                  <span>{lineName(l.name, lang, s.colors)} × {l.qty}</span>
+                  <span>{money(l.price * l.qty)}</span>
+                </div>
+              ))}
             </div>
           ))}
           <div className="sum-row"><span>المجموع</span><span>{money(subtotal)}</span></div>
@@ -285,6 +302,7 @@ export function OrderPage({ id }: { id: string }) {
   const s = useStore()
   const [lang] = useLang()
   const order: Order | undefined = s.orders.find((o) => o.id === id)
+  const siblings = order?.groupId ? s.orders.filter((o) => o.groupId === order.groupId) : order ? [order] : []
   const [copied, setCopied] = useState(false)
 
   const text = useMemo(() => {
@@ -338,8 +356,25 @@ export function OrderPage({ id }: { id: string }) {
         <div className="sum-row total"><span>الإجمالي</span><span>{money(order.total)}</span></div>
       </div>
 
+      {siblings.length > 1 && (
+        <div className="order-card">
+          <p className="muted small">طلبك اتقسم على {siblings.length} متاجر — ابعت كل طلب لمتجره:</p>
+          {siblings.map((o) => {
+            const num = o.merchantWhatsapp || s.settings.whatsapp
+            const txt = [`طلب جديد من غلاف${o.merchantName ? ` — متجر ${o.merchantName}` : ''} — ${o.id}`, `الاسم: ${o.name}`, `الموبايل: ${o.phone}`, `المنطقة: ${o.zoneName}`, `العنوان: ${o.address}`, '', ...o.items.map((i) => `• ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`), '', `الإجمالي: ${money(o.total)}`].join('\n')
+            return (
+              <div key={o.id} className="sum-row">
+                <span>{o.merchantName || 'غلاف'} · {o.id}</span>
+                {num
+                  ? <a className="btn tiny primary" href={`https://wa.me/${num.replace(/[^\d]/g, '')}?text=${encodeURIComponent(txt)}`} target="_blank" rel="noreferrer">واتساب {o.merchantName || 'غلاف'} — {money(o.total)}</a>
+                  : <span>{money(o.total)}</span>}
+              </div>
+            )
+          })}
+        </div>
+      )}
       <div className="hero-actions center">
-        {wa && <a className="btn primary" href={wa} target="_blank" rel="noreferrer">ابعت الطلب على الواتساب</a>}
+        {wa && siblings.length <= 1 && <a className="btn primary" href={wa} target="_blank" rel="noreferrer">ابعت الطلب على الواتساب</a>}
         <button
           className="btn ghost"
           onClick={async () => {

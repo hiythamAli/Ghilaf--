@@ -4,6 +4,7 @@ import { money } from '../lib/format'
 import { STICKERS, NAMES, CATS, catOf, catName, priceOf } from '../data/stickers'
 import { getPicked, setPicked } from '../lib/picked'
 import { addLine } from '../lib/store'
+import { useChunked } from '../lib/useChunked'
 
 const PRICE = 15
 
@@ -23,6 +24,7 @@ export function PatchShopPage() {
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(1)
   const [touched, setTouched] = useState(false)
+  const strip = useChunked(STICKERS.length, 40, open === null ? '' : 'open')
   const drag = useRef<{ x: number; y: number; px: number; py: number } | null>(null)
   const moved = useRef(false)
   const bDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y }; moved.current = false }
@@ -47,7 +49,7 @@ export function PatchShopPage() {
             return (
               <button key={p.i} className="ps-pin" style={{ left: `${sc.x}%`, top: `${sc.y}%`, width: sc.w, transform: `rotate(${sc.r}deg)` }}
                 onClick={(e) => { e.stopPropagation(); if (!moved.current) setOpen(p.i) }}>
-                <img src={p.src} alt={NAMES[p.i]} draggable={false} />
+                <img src={p.src} alt={NAMES[p.i]} loading="lazy" decoding="async" draggable={false} />
               </button>
             )
           })}
@@ -135,10 +137,10 @@ export function PatchShopPage() {
         <div className="sh" onClick={() => setOpen(null)}>
           <div className="sh-hero">
             <div className="sh-blur" aria-hidden>
-              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" />)}
+              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" loading="lazy" decoding="async" />)}
             </div>
             <button className="sh-nav l" aria-label="السابق" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + STICKERS.length) % STICKERS.length) }}>‹</button>
-            <img className="sh-big" src={STICKERS[open]} alt={NAMES[open]} />
+            <img className="sh-big" src={STICKERS[open]} alt={NAMES[open]} decoding="async" />
             <button className="sh-nav r" aria-label="التالي" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % STICKERS.length) }}>›</button>
             <div className="sh-dots"><i className="on" /><i /></div>
           </div>
@@ -162,9 +164,10 @@ export function PatchShopPage() {
             )}
             <p className="sh-order">{lang === 'ar' ? `طلبك: ${picked.length} باتش · ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : `Your order: ${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(picked.reduce((n, i) => n + priceOf(i), 0))}`}</p>
             <div className="sh-strip">
-              {STICKERS.map((src, i) => (
-                <button key={i} className={i === open ? 'on' : ''} onClick={() => setOpen(i)}><img src={src} alt="" /></button>
+              {STICKERS.slice(0, strip.count).map((src, i) => (
+                <button key={i} className={i === open ? 'on' : ''} onClick={() => setOpen(i)}><img src={src} alt="" loading="lazy" decoding="async" /></button>
               ))}
+              {strip.hasMore && <span ref={strip.sentinel} aria-hidden="true" style={{ flex: '0 0 1px' }} />}
             </div>
           </div>
         </div>
@@ -177,6 +180,7 @@ export function SearchDark() {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState('')
   const list = STICKERS.map((src, i) => ({ src, i })).filter((p) => (!cat || catOf(p.i) === cat) && (!q || NAMES[p.i].includes(q)))
+  const { count, sentinel, hasMore } = useChunked(list.length, 60, `${cat}|${q}`)
   return (
     <main className="sd">
       <div className="sd-head">
@@ -189,7 +193,8 @@ export function SearchDark() {
         {CATS.map((c) => <button key={c.id} className={cat === c.id ? 'on' : ''} onClick={() => setCat(c.id)}>{c.name}</button>)}
       </div>
       <div className="sd-grid">
-        {list.map((p) => <a key={p.i} href="#/patches"><img src={p.src} alt={NAMES[p.i]} /></a>)}
+        {list.slice(0, count).map((p) => <a key={p.i} href="#/patches"><img src={p.src} alt={NAMES[p.i]} loading="lazy" decoding="async" /></a>)}
+        {hasMore && <span ref={sentinel} aria-hidden="true" style={{ display: 'block', height: 1 }} />}
       </div>
       {!list.length && <p className="sd-empty">ما في نتائج</p>}
     </main>

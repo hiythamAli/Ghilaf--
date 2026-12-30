@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { casePhotos } from '../data/photos'
-import { addLine, findColor, saveDesign, selectModel, useStore } from '../lib/store'
+import { addLine, findColor, saveDesign, selectModel, storeNameOf, useStore } from '../lib/store'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
 import { NAMES, STICKERS, catName, priceOf } from '../data/stickers'
 import { getPicked, setPicked } from '../lib/picked'
 import { accentOf, tintOf } from '../lib/color'
+import { useChunked } from '../lib/useChunked'
 import { bagSound, frictionSound, popSound, swipeSound, tickSound } from '../lib/sound'
 
 // سعر الباتش من نفس المصدر اللي بيستعمله البورد والسلة (مش رقم ثابت)
@@ -40,6 +41,21 @@ export function BuildPage() {
   const [items, setItems] = useState<Item[]>(() => (d0?.items || []).map((i) => ({ ...i, sc: i.sc ?? 1 })))
   const [sel, setSel] = useState<string | null>(null)
   const [tray, setTray] = useState(false)
+  const [storeF, setStoreF] = useState('')
+  const [trayQ, setTrayQ] = useState('')
+  // السوق كله بصينية وحدة: افتراضي غلاف + ستيكرات كل التجار، كل واحد موسوم بمتجره
+  const entries = [
+    ...STICKERS.map((src, i) => ({ src, name: NAMES[i], price: priceOf(i), merchantId: undefined as string | undefined, cat: catName(i) })),
+    ...s.patches
+      .filter((x) => x.art.kind === 'img' && !STICKERS.includes((x.art as { src: string }).src))
+      .map((x) => ({ src: (x.art as { src: string }).src, name: x.name, price: x.price, merchantId: x.merchantId, cat: x.category })),
+  ]
+  const shownEntries = entries.filter((e) =>
+    (!storeF || (e.merchantId || 'ghilaf') === storeF) &&
+    (!trayQ || e.name.includes(trayQ) || storeNameOf(s, e.merchantId).includes(trayQ)))
+  const sheetEntry = sheet !== null ? entries[sheet] : undefined
+  const strip = useChunked(entries.length, 40, sheet === null ? '' : 'open')
+  const [trayCount, setTrayCount] = useState(60)
   const [pending, setPending] = useState<string[]>([])
   const BOARD_SPOTS = Array.from({ length: 48 }, (_, i) => {
     // توزيع عشوائي ثابت (مش شبكة): كل ستيكر بمكان وحجم وزاوية مختلفة
@@ -449,13 +465,13 @@ export function BuildPage() {
     const counts = new Map<string, number>()
     items.forEach((it) => counts.set(it.src, (counts.get(it.src) || 0) + 1))
     counts.forEach((qty, src) => {
-      const k = STICKERS.indexOf(src)
-      const nm = k >= 0 ? t(NAMES[k], lang) : t('باتش', lang)
+      const en = entries.find((e) => e.src === src)
+      const nm = en ? t(en.name, lang) : t('باتش', lang)
       addLine({
         kind: 'patch',
         refId: src,
         name: nm,
-        price: priceOfSrc(src),
+        price: en?.price ?? priceOfSrc(src),
         qty,
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
@@ -658,35 +674,35 @@ export function BuildPage() {
         </div>
       )}
 
-      {sheet !== null && (
+      {sheet !== null && sheetEntry && (
         <div className="sh" onClick={() => setSheet(null)}>
           <div className="sh-hero">
             <div className="sh-blur" aria-hidden>
-              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" />)}
+              {STICKERS.filter((_, i) => i % 3 === 0).slice(0, 15).map((src, i) => <img key={i} src={src} alt="" loading="lazy" decoding="async" />)}
             </div>
-            <button className="sh-nav l" aria-label="السابق" onClick={(e) => { e.stopPropagation(); setSheet((sheet - 1 + STICKERS.length) % STICKERS.length) }}>‹</button>
-            <img className="sh-big" src={STICKERS[sheet]} alt={NAMES[sheet]} />
-            <button className="sh-nav r" aria-label="التالي" onClick={(e) => { e.stopPropagation(); setSheet((sheet + 1) % STICKERS.length) }}>›</button>
+            <button className="sh-nav l" aria-label="السابق" onClick={(e) => { e.stopPropagation(); setSheet((sheet - 1 + entries.length) % entries.length) }}>‹</button>
+            <img className="sh-big" src={sheetEntry.src} alt={sheetEntry.name} />
+            <button className="sh-nav r" aria-label="التالي" onClick={(e) => { e.stopPropagation(); setSheet((sheet + 1) % entries.length) }}>›</button>
             <div className="sh-dots"><i className="on" /><i /></div>
           </div>
           <div className="sh-card" onClick={(e) => e.stopPropagation()}>
             <span className="sh-grab" />
-            <div className="sh-cat"><span className="sh-dot" />{t(catName(sheet), lang)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
-            <div className="sh-head"><h2>{t(NAMES[sheet], lang)}</h2><b>{money(priceOfSrc(STICKERS[sheet]))}</b></div>
-            <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${catName(sheet)}` : `Embroidered felt patch — ${t(catName(sheet), lang)}`}</p>
+            <div className="sh-cat"><span className="sh-dot" />{storeNameOf(s, sheetEntry.merchantId)} · {t(sheetEntry.cat, lang)}<button className="sh-x" onClick={() => setSheet(null)} aria-label="إغلاق">×</button></div>
+            <div className="sh-head"><h2>{t(sheetEntry.name, lang)}</h2><b>{money(sheetEntry.price)}</b></div>
+            <p className="sh-sub">{lang === 'ar' ? `باتش مخملي مطرّز — ${sheetEntry.cat}` : `Embroidered felt patch — ${t(sheetEntry.cat, lang)}`}</p>
             <button className="sh-acc" onClick={() => setAcc(acc === 'd' ? null : 'd')}>التفاصيل<span>{acc === 'd' ? '−' : '+'}</span></button>
             {acc === 'd' && <p className="sh-body">{t('باتش مخملي مقصوص بدقة، الحد الأبيض بيخليه يبان على أي لون كفر. ظهره لاصق قوي بيلزق على القماش وبينشال بسهولة بدون ما يترك أثر، وفيك تعيد لزقه بمكان ثاني على نفس الكفر. المقاس ٦×٦ سم تقريباً، والسمك خفيف فما بيحس فيه بإيدك.', lang)}</p>}
             <button className="sh-acc" onClick={() => setAcc(acc === 'r' ? null : 'r')}>{t('التوصيل والإرجاع', lang)}<span>{acc === 'r' ? '−' : '+'}</span></button>
             {acc === 'r' && <p className="sh-body">{t('بنوصّل لكل مناطق غزة، وبنتفق على التفاصيل معك على واتساب.', lang)}</p>}
             {(() => {
-              const n = pickedSrcs.filter((p) => p.src === STICKERS[sheet]).length
+              const n = pickedSrcs.filter((p) => p.src === sheetEntry.src).length
               return n === 0 ? (
-                <button className="sh-add bld2-addp" onClick={() => add(STICKERS[sheet])}><span>أضف الباتش</span><b>{money(priceOfSrc(STICKERS[sheet]))}</b></button>
+                <button className="sh-add bld2-addp" onClick={() => add(sheetEntry.src)}><span>أضف الباتش</span><b>{money(sheetEntry.price)}</b></button>
               ) : (
                 <div className="sh-step">
-                  <button aria-label="أنقص" onClick={() => dropOne(STICKERS[sheet])}>−</button>
+                  <button aria-label="أنقص" onClick={() => dropOne(sheetEntry.src)}>−</button>
                   <span>{n}</span>
-                  <button aria-label="زيد" onClick={() => add(STICKERS[sheet])}>+</button>
+                  <button aria-label="زيد" onClick={() => add(sheetEntry.src)}>+</button>
                 </div>
               )
             })()}
@@ -700,9 +716,10 @@ export function BuildPage() {
             <div className="sh-stripwrap">
               <button className="sh-stripnav l" aria-label="السابق" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: -180, behavior: 'smooth' }) }}>‹</button>
               <div className="sh-strip">
-                {STICKERS.map((src, i) => (
-                  <button key={i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={src} alt="" /></button>
+                {entries.slice(0, strip.count).map((en, i) => (
+                  <button key={en.src + i} className={i === sheet ? 'on' : ''} onClick={() => setSheet(i)}><img src={en.src} alt="" loading="lazy" decoding="async" /></button>
                 ))}
+                {strip.hasMore && <span ref={strip.sentinel} aria-hidden="true" style={{ flex: '0 0 1px' }} />}
               </div>
               <button className="sh-stripnav r" aria-label="التالي" onClick={() => { const el = document.querySelector('.sh-strip'); el?.scrollBy({ left: 180, behavior: 'smooth' }) }}>›</button>
             </div>
@@ -717,16 +734,27 @@ export function BuildPage() {
             <a className="bld2-trayall" href="#/board">الطاولة ›</a>
             <button onClick={() => setTray(false)} aria-label="إغلاق">×</button>
           </div>
+          <div className="bld2-trayfilter">
+            <input value={trayQ} onChange={(e) => { setTrayQ(e.target.value); setTrayCount(60) }} placeholder="دوّر على ستيكر أو متجر" aria-label="بحث الستيكرات" />
+            {s.merchants.length > 0 && (
+              <div className="bld2-traychips">
+                <button className={!storeF ? 'on' : ''} onClick={() => { setStoreF(''); setTrayCount(60) }}>كل المتاجر</button>
+                <button className={storeF === 'ghilaf' ? 'on' : ''} onClick={() => { setStoreF('ghilaf'); setTrayCount(60) }}>غلاف</button>
+                {s.merchants.map((m) => <button key={m.id} className={storeF === m.id ? 'on' : ''} onClick={() => { setStoreF(m.id); setTrayCount(60) }}>{m.storeName}</button>)}
+              </div>
+            )}
+          </div>
           <div
             className="bld2-pan"
             onPointerDown={panDown}
-            onPointerMove={panMove}
+            onPointerMove={(e) => { panMove(e); setTrayCount((c) => (c >= shownEntries.length ? c : c + 60)) }}
             onPointerUp={panUp}
             onPointerCancel={panUp}
-            onWheel={(e) => setPz((z) => Math.min(1.8, Math.max(0.4, z - e.deltaY * 0.0012)))}
+            onWheel={(e) => { setPz((z) => Math.min(1.8, Math.max(0.4, z - e.deltaY * 0.0012))); setTrayCount((c) => Math.min(shownEntries.length, c + 60)) }}
           >
             <div className="bld2-world" style={{ transform: `translate(${pp.x}px, ${pp.y}px) scale(${pz})` }}>
-              {STICKERS.map((src, i) => {
+              {shownEntries.slice(0, trayCount).map((en, i) => {
+                const src = en.src
                 const sp = BOARD_SPOTS[i % BOARD_SPOTS.length]
                 const on = pickedSrcs.some((p) => p.src === src)
                 return (
@@ -735,9 +763,10 @@ export function BuildPage() {
                     className={`bld2-pin${on ? ' on' : ''}`}
                     style={{ left: sp.x, top: sp.y, transform: `rotate(${sp.r}deg) scale(${(sp as { s?: number }).s || 1})` }}
                     onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => setSheet(i)}
+                    onClick={() => setSheet(entries.indexOf(en))}
                   >
-                    <img src={src} alt="" draggable={false} />
+                    <img src={src} alt={en.name} loading="lazy" decoding="async" draggable={false} />
+                    <span className="bld2-pin-store">{storeNameOf(s, en.merchantId)}</span>
                     {on && <span className="bld2-pin-check">✓</span>}
                   </button>
                 )
