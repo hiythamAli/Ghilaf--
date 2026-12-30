@@ -1,0 +1,13 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const base='https://hiythamali.github.io/Ghilaf--/?v='+Date.now()
+const p=await b.newPage()
+await p.setViewport({width:393,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2})
+await p.goto(base+'#/search?q=patch',{waitUntil:'networkidle2'}); await new Promise(r=>setTimeout(r,1500))
+console.log('search:',JSON.stringify(await p.evaluate(()=>document.body.innerText.split('\n').filter(Boolean).slice(5,8))))
+await p.screenshot({path:'/downloads/AP-search.png'})
+await p.goto(base+'#/patches',{waitUntil:'networkidle2'}); await new Promise(r=>setTimeout(r,1600))
+await p.screenshot({path:'/downloads/AP-board-dark.png'})
+await p.evaluate(()=>[...document.querySelectorAll('button')].find(x=>x.getAttribute('aria-label')==='إضاءة')?.click()); await new Promise(r=>setTimeout(r,700))
+await p.screenshot({path:'/downloads/AP-board-light.png'})
+await b.close()
