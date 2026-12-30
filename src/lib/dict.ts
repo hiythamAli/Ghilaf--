@@ -57,6 +57,7 @@ export const DICT: Record<string,string> = {
   "أضف الباتش": "Add patch",
   "أضف باتش": "Add patch",
   "أضف باتشات": "Add patches",
+  "كل الآيفونات": "All iPhones",
   "كفر بس": "Case only",
   "دوس «أضف باتشات» واختار اللي بدك ياه.": "Tap Add Patches to pick your own.",
   "أضف كفر": "Add case",
