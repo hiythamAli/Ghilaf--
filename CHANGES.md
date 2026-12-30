@@ -1,3 +1,37 @@
+# Changes — stores section + merchant location (هيثم voice notes, 2026-12-30 night)
+
+## قسم المتاجر
+- New `#/stores` section: merchant cards (incl. غلاف) with name,
+  location (📍 country · city · area), sticker count (عارض N ستيكر)
+  and case count. Filter chips by country, then city.
+- «عرض الستيكرات» → `#/stores/<slug>`: board loads ONLY that store's
+  stickers (chunked 48/batch, lazy images), search inside the store,
+  buy from there; order lines auto-tag that merchant (WhatsApp split
+  per merchant unchanged).
+- Merchant profile now requires country + city (+ area) in account
+  form; shown on store card, store board, and patch-card vendor label
+  so the customer knows the merchant's location before buying.
+  Old merchants default فلسطين · غزة.
+- Entry points: nav row + menu + footer «المتاجر», and «قسم المتاجر»
+  chip in patches-page store filter area.
+- Patches page now opens on default (غلاف) stickers first/light;
+  «كل المتاجر» marketplace all-view kept. Design unchanged.
+
+# Changes — marketplace model (هيثم voice note, 2026-12-30 night)
+
+## One site, all merchants together
+- Main catalog/builder now show ALL merchants' stickers/cases together
+  (scoped view only for the optional `#/s/<slug>` storefront link).
+  Every item labeled with its store name (غلاف for defaults).
+- Filter by store chips + search (name/store) in patches page, cases
+  page, builder tray (unified entries: defaults + all merchants) and
+  patch sheet/board. Chunked rendering/lazy images kept.
+- Cart groups lines by merchant with per-store subtotals; checkout
+  creates a separate order per merchant (delivery per order), order
+  page shows a WhatsApp button per merchant with his own order text.
+- Cart line owner auto-resolved from case/patch at add time.
+- Merchant dashboard/account/storefront link unchanged as optional extra.
+
 # Changes — merchant tool (هيثم voice note, 2026-12-30 night)
 
 ## Ghilaf as a tool sold to Gaza stores
@@ -212,3 +246,19 @@ merchant admin, lightweight build).
 - SUPABASE.md: full setup (profiles/designs/orders tables, RLS SQL, auth
   settings, merchant role). Nav account icon/menu now point to #/account
   (admin stays at #/admin).
+
+## Performance: many stickers (هيثم, 2026-12-30 night)
+- Lazy sticker images everywhere (loading="lazy" + decoding="async"):
+  PatchSVG, patches board/search/strip, builder tray/strip, home, models,
+  merchant items.
+- Chunked rendering (src/lib/useChunked.ts, IntersectionObserver sentinel,
+  600px rootMargin): patches grid + builder PatchSheet render 48 at a time,
+  search grid 60, detail strips 40; builder tray board starts at 60 and
+  grows by 60 while panning/zooming. Filters/search reset to first chunk.
+  Thousands of merchant stickers no longer bloat DOM or initial downloads.
+- Merchant uploads: resized to max 512px and encoded WebP q0.85 (keeps
+  transparency, much lighter than PNG), PNG fallback if unsupported.
+- Cache: public/_headers added (immutable hashed assets). Note GitHub
+  Pages ignores _headers (10-min default cache; hashed filenames mean
+  updates still land immediately) — rules ready if hosting moves.
+- Design unchanged.
