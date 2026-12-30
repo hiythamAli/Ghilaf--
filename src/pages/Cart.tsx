@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { zones, pickupPoint, type CaseColor as CaseColorType } from '../data/catalog'
 import { casePhotos } from '../data/photos'
 import { money, timeAr } from '../lib/format'
-import { cartTotal, findColor, placeOrder, removeLine, saveDesign, setQty, useStore, type Order } from '../lib/store'
+import { activeMerchant, cartTotal, findColor, getState, placeOrder, removeLine, saveDesign, setQty, useStore, type Order } from '../lib/store'
 import { setPicked } from '../lib/picked'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
@@ -185,6 +185,7 @@ export function CheckoutPage() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
 
+  const merchant = activeMerchant(getState())
   const zone = zones.find((z) => z.id === zoneId) || zones[0]
   const delivery = pickup ? pickupPoint.fee : subtotal >= s.settings.freeOver ? 0 : zone.fee
   const total = subtotal + delivery
@@ -204,6 +205,7 @@ export function CheckoutPage() {
       notes: notes.trim(),
       items: s.cart.map((l) => ({ name: l.name, price: l.price, qty: l.qty })),
       subtotal, delivery, total,
+      ...(merchant ? { merchantId: merchant.id, merchantSlug: merchant.slug, merchantName: merchant.storeName, merchantWhatsapp: merchant.whatsapp } : {}),
     })
     setBusy(false)
     // الطلب خلص: نفضّي التصميم كمان مش بس السلة
@@ -289,7 +291,7 @@ export function OrderPage({ id }: { id: string }) {
     if (!order) return ''
     const lines = order.items.map((i) => `• ${i.name} × ${i.qty} = ${money(i.price * i.qty)}`)
     return [
-      `طلب جديد من غلاف — ${order.id}`,
+      `طلب جديد من غلاف${order.merchantName ? ` — متجر ${order.merchantName}` : ''} — ${order.id}`,
       `الاسم: ${order.name}`,
       `الموبايل: ${order.phone}`,
       `المنطقة: ${order.zoneName}`,
@@ -305,8 +307,9 @@ export function OrderPage({ id }: { id: string }) {
 
   if (!order) return <main className="page"><div className="empty"><p>ما لقينا هالطلب.</p><a className="btn" href="#/">الرئيسية</a></div></main>
 
-  const wa = s.settings.whatsapp
-    ? `https://wa.me/${s.settings.whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent(text)}`
+  const waNumber = order.merchantWhatsapp || s.settings.whatsapp
+  const wa = waNumber
+    ? `https://wa.me/${waNumber.replace(/[^\d]/g, '')}?text=${encodeURIComponent(text)}`
     : ''
 
   return (
