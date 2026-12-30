@@ -136,8 +136,10 @@ body.no-tab { padding-bottom: 0; }
 .bld2-meta { position: absolute; top: 12px; inset-inline-end: 16px; z-index: 6; align-items: flex-end; gap: 3px; pointer-events: none; }
 .bld2-meta span { font-size: 11px; color: var(--accent, #14110F); }
 .bld2-meta b { font-size: 14px; font-weight: 500; letter-spacing: -.2px; color: var(--accent, #14110F); }
-.bld2-pop { top: 15%; left: 50%; transform: translateX(-50%); flex-direction: column; align-items: center; gap: 0; padding: 16px 18px 12px; background: rgba(28,28,30,.9); backdrop-filter: blur(18px) saturate(160%); border-radius: 20px; box-shadow: 0 12px 34px rgba(0,0,0,.3); }
-.bld2-pop-row { display: flex; gap: 13px; }
+.bld2-pop { top: 13%; left: 50%; transform: translateX(-50%); flex-direction: column; align-items: center; gap: 0; padding: 10px 12px 8px; background: rgba(28,28,30,.9); backdrop-filter: blur(18px) saturate(160%); border-radius: 20px; box-shadow: 0 12px 34px rgba(0,0,0,.3); }
+.bld2-pop-row { display: flex; gap: 10px; }
+.bld2-pop-row button { width: 22px; height: 22px; }
+.bld2-pop-name { font-size: 11px; margin-top: 6px; }
 .bld2-pop button { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.28); transition: transform .28s cubic-bezier(.32,.72,0,1), outline-color .28s; }
 .bld2-pop button.on { outline: 2px solid #fff; outline-offset: 3px; }
 .bld2-pop-name { display: block; margin-top: 12px; font-size: 14px; color: #fff; letter-spacing: -.1px; }
@@ -371,7 +373,9 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
   .bld2-addcase { width: 46px; min-height: 60px; padding: 8px 4px 6px; gap: 4px; font-size: 8.5px; border-radius: 9px; }
   .bld2-addcase span { font-size: 18px; }
   .bld2-stack { width: 82px; height: 92px; }
-  .bld2-stacks { gap: 6px; }
+  .bld2-stacks { gap: 14px 18px; flex-wrap: wrap; align-content: flex-start; padding: 6px 2px 2px; }
+  .bld2-stack-add { width: 52px; height: 52px; flex: 0 0 auto; }
+  .bld2-tray { min-height: 33dvh; }
   .bld2-stack:nth-child(2n) { transform: rotate(-5deg) translateY(6px); }
   .bld2-stack:nth-child(3n) { transform: rotate(4deg) translateY(-4px); }
   .bld2-stack-pile img { width: 62px; left: 10px; top: 12px; }
@@ -392,4 +396,12 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-viewer .bld2-viewer-stage > img:not(.bld2-viewer-patch) { width: 100% !important; height: 100% !important; max-height: 100% !important; object-fit: contain !important; }
 
 /* لون الجوال: الطبقة بتمسك منطقة الكاميرا وجسم الجوال الظاهر من الكفر */
-.bld2-phone { position: absolute; left: 7%; top: 5%; width: 42%; height: 19%; border-radius: 16% 16% 10% 10%; mix-blend-mode: color; opacity: .9; pointer-events: none; z-index: 2; }
+.bld2-phone { position: absolute; border-radius: 18% 18% 10% 10%; mix-blend-mode: color; opacity: .9; pointer-events: none; z-index: 2; }
+
+/* الطاري: ستيكرات مبعثرة متل الفيديو مش صف مستقيم */
+@media (max-width: 560px) {
+  .bld2-stack:nth-child(4n+1) { transform: rotate(-6deg) translateY(6px); }
+  .bld2-stack:nth-child(4n+2) { transform: rotate(5deg) translateY(-8px); }
+  .bld2-stack:nth-child(4n+3) { transform: rotate(-3deg) translateY(10px); }
+  .bld2-stack:nth-child(4n+4) { transform: rotate(7deg) translateY(-3px); }
+}
