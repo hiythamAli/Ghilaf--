@@ -109,3 +109,20 @@
 @media (min-width: 600px) { .fd-cases { --cs: 1.55; } .fd-patches { overflow: visible; } .fd-patch img { max-width: 100%; } }
 @media (min-width: 900px) { .fd-cases { --cs: 1.75; } .fd-card--patches { padding-bottom: 40px; } .fd-patches { min-height: 0; margin-top: 48px; } }
 @media (min-width: 900px) { .fd { width: 100% !important; max-width: 720px !important; margin-inline: auto !important; } .fd-card { width: 100% !important; } }
+
+/* ── parity: home fits viewport, desktop side-by-side, models 4-up ── */
+.fd { display: grid; grid-template-rows: 439fr 329fr; height: calc(100dvh - 52px); }
+.fd-card--cases { height: auto !important; }
+.fd-card--patches { min-height: 0 !important; padding-top: 34px; }
+.fd-patches { margin-top: 26px; min-height: 0; }
+@media (min-width: 900px) {
+  .fd { display: grid !important; grid-template-columns: 1fr 1fr; grid-template-rows: none; height: calc(100dvh - 52px) !important; max-width: none !important; margin: 0 !important; }
+  .fd-card { padding-top: 84px !important; }
+  .fd-card h1, .fd-card h2, .fd-cases-head h2 { font-size: 64px; }
+  .fd-sub { font-size: 24px; }
+  .picker { display: grid; grid-template-columns: repeat(4, 1fr); height: calc(100dvh - 52px); }
+  .picker-row { height: auto; }
+  .picker-name { top: auto; bottom: 34px; transform: none; max-width: 85%; }
+  .picker-name h2 { font-size: 30px; }
+  .picker-case { inset-inline-end: -90px; width: 330px; height: 318px; }
+}
