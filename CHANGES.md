@@ -1,5 +1,13 @@
 # Changes — parity pass 2026-12-30 (evening)
 
+## Builder mobile layout fixes (هيثم screenshot, 2026-12-30 night)
+- Meta «With N patch / price» no longer clipped at right edge (inset 32px inside over-wide stagewrap, nowrap).
+- Case enlarged on stage (56vw, max 220px mobile vs 40vw before); placed patch 27% of layer ≈20% of case width.
+- Patch tray: removed duplicate shelf row; single clean 4-across grid, uniform square tiles, × top-right, count/✓ badge bottom-left, + add tile same size; no scatter rotation. Tray always visible (empty = + tile).
+- Hint text fully visible with safe-area bottom padding.
+- Note: headless Chrome screenshot verification blocked in VM (Hatch WebGL policy); build passes, verify live after upload.
+
+
 Compared against anzrout.com (reference) and the live Ghilaf site; kept Gaza
 customization (Arabic RTL option, COD/WhatsApp confirmation, Gaza zones,
 merchant admin, lightweight build).
