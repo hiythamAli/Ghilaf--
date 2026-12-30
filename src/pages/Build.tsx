@@ -153,40 +153,57 @@ export function BuildPage() {
   const itemPts = useRef(new Map<number, { x: number; y: number }>())
   const itemPinch = useRef<{ id: string; d: number; a: number; sc: number; r: number } | null>(null)
   const lastTick = useRef(0)
-  const swipe = useRef<{ x: number; y: number } | null>(null)
+  // كاروسيل الكفرات: سحب يتبع الإصبع، زخم، وسناب — والستيكرات طبقة تصميم واحدة
+  // تنعرض بنفس مكانها على أي لون كفر تنتقل له
+  const swipe = useRef<{ x: number; y: number; lx: number; lt: number; v: number; lock: boolean } | null>(null)
   const [slideX, setSlideX] = useState(0)
   const [sliding, setSliding] = useState(false)
-  useEffect(() => {
-    const down = (e: PointerEvent) => {
-      const el = e.target as HTMLElement | null
-      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-it') && !el.closest('.bld2-addcase') && !el.closest('button') && !el.closest('.bld2-pop')) { swipe.current = { x: e.clientX, y: e.clientY }; setSliding(true) }
+  const swipedRef = useRef(false)
+  const settleTimer = useRef<number | null>(null)
+  const colorIdx = Math.max(0, s.colors.findIndex((c) => c.id === colorId))
+  const prevColor = s.colors[(colorIdx - 1 + s.colors.length) % s.colors.length]
+  const nextColor = s.colors[(colorIdx + 1) % s.colors.length]
+  const carouselDown = (e: React.PointerEvent) => {
+    const el = e.target as HTMLElement
+    if (el.closest('.bld2-it') || el.closest('button') || el.closest('.bld2-pop')) return
+    if (settleTimer.current) { window.clearTimeout(settleTimer.current); settleTimer.current = null }
+    swipe.current = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), v: 0, lock: false }
+    swipedRef.current = false
+    setSliding(true)
+  }
+  const carouselMove = (e: React.PointerEvent) => {
+    const st = swipe.current
+    if (!st) return
+    const dx = e.clientX - st.x, dy = e.clientY - st.y
+    if (!st.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+      if (Math.abs(dy) > Math.abs(dx)) { swipe.current = null; setSliding(false); return }
+      st.lock = true
+      swipedRef.current = true
     }
-    const move = (e: PointerEvent) => {
-      const st = swipe.current
-      if (!st) return
-      const dx = e.clientX - st.x, dy = e.clientY - st.y
-      if (Math.abs(dx) < Math.abs(dy) * 1.2) return
-      setSlideX(Math.max(-110, Math.min(110, dx * 0.55)))
-    }
-    const up = (e: PointerEvent) => {
-      const st = swipe.current; swipe.current = null
-      setSliding(false)
+    const now = performance.now(), dt = Math.max(8, now - st.lt)
+    st.v = ((e.clientX - st.lx) / dt) * 16
+    st.lx = e.clientX; st.lt = now
+    setSlideX(dx)
+  }
+  const carouselUp = () => {
+    const st = swipe.current
+    swipe.current = null
+    setSliding(false)
+    if (!st || !st.lock) { setSlideX(0); return }
+    const w = (stage.current?.getBoundingClientRect().width || 220) + 18
+    const go = Math.abs(slideX) > w * 0.22 || Math.abs(st.v) > 6
+    if (!go) { setSlideX(0); return }
+    const dir = (Math.abs(st.v) > 6 ? st.v : slideX) < 0 ? 1 : -1
+    setSlideX(-dir * w)
+    settleTimer.current = window.setTimeout(() => {
+      const next = s.colors[(colorIdx + dir + s.colors.length) % s.colors.length]
+      if (next) { swipeSound(); setColorId(next.id) }
+      setSliding(true)
       setSlideX(0)
-      if (!st) return
-      const dx = e.clientX - st.x, dy = e.clientY - st.y
-      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
-      const i = s.colors.findIndex((c) => c.id === colorId)
-      const next = s.colors[(i + (dx < 0 ? 1 : -1) + s.colors.length) % s.colors.length]
-      if (!next) return
-      swipeSound(); setColorId(next.id)
-    }
-    document.addEventListener('pointerdown', down)
-    document.addEventListener('pointermove', move)
-    document.addEventListener('pointerup', up)
-    document.addEventListener('pointercancel', up)
-    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [colorId, s.colors])
+      requestAnimationFrame(() => setSliding(false))
+    }, 340)
+  }
 
   const caseTotal = caseList.reduce((n, id) => n + (findColor(s, id)?.price || 0), 0)
   const placedCount = items.length
@@ -201,7 +218,7 @@ export function BuildPage() {
   const placeAt = (src: string, n: number) => {
     const [x, y] = SPOTS[n % SPOTS.length]
     const id = 'p' + Math.random().toString(36).slice(2, 7)
-    setItems((v) => [...v, { id, src, x, y, r: ((n % 3) - 1) * 8, sc: 1, ci: active }])
+    setItems((v) => [...v, { id, src, x, y, r: ((n % 3) - 1) * 8, sc: 1, ci: 0 }])
   }
   const add = (src: string) => {
     frictionSound()
@@ -241,7 +258,7 @@ export function BuildPage() {
       const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
       setItems((v) => v.map((i) => {
         if (i.id !== g.id) return i
-        const sc = Math.max(0.45, Math.min(2.4, g.sc * (dist / (g.d || dist))))
+        const sc = Math.max(0.45, Math.min(1.6, g.sc * (dist / (g.d || dist))))
         const c = clampTo(i.x, i.y, sc)
         return { ...i, sc, x: c.x, y: c.y, r: Math.round(g.r + (ang - g.a)) }
       }))
@@ -368,7 +385,7 @@ export function BuildPage() {
       const spot = SPOTS[items.length % SPOTS.length]
       const id = 'p' + Math.random().toString(36).slice(2, 7)
       const c = clampTo(spot[0], spot[1], 1)
-      const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: ((items.length % 3) - 1) * 8, sc: 1, ci: active }]
+      const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: ((items.length % 3) - 1) * 8, sc: 1, ci: 0 }]
       const r = resolveOverlap(next)
       if (!r) { tickSound(0); return }
       setItems(r); setSel(id); return
@@ -383,7 +400,7 @@ export function BuildPage() {
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
     const c = clampTo(x, y, 1)
-    const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: 0, sc: 1, ci: active }]
+    const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: 0, sc: 1, ci: 0 }]
     const r = resolveOverlap(next)
     if (!r) { tickSound(0); return } // ما في مكان، ما بنكدّس
     setItems(r)
@@ -480,7 +497,6 @@ export function BuildPage() {
     return () => { window.clearTimeout(id); window.removeEventListener('resize', measure) }
   }, [colorId, color?.id])
 
-  const others = s.colors.filter((c) => c.id !== colorId).slice(0, 2)
 
   const basePrice = Math.min(...s.colors.map((c) => c.price))
   const tint = color ? tintOf(color.hex) : '#DCDDDF'
@@ -509,10 +525,12 @@ export function BuildPage() {
               <b>{money(total)}</b>
             </div>
             <button className="bld2-addcase" onClick={() => setWhich(true)}><span>+</span>{t('أضف كفر', lang)}</button>
-            {others.map((c, i) => (
-              <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
-            ))}
-            <div className="bld2-stage" ref={stage} style={{ transform: `translateX(${slideX}px)`, transition: sliding ? 'none' : 'transform .3s cubic-bezier(.32,.72,0,1)' }} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
+            <div className="bld2-carousel" onPointerDown={carouselDown} onPointerMove={carouselMove} onPointerUp={carouselUp} onPointerCancel={carouselUp}>
+              <div className="bld2-track" style={{ transform: `translateX(calc(-100% - 18px + ${slideX}px))`, transition: sliding ? 'none' : 'transform .38s cubic-bezier(.32,.72,0,1)' }}>
+                {[prevColor, color, nextColor].map((c, si) => c && (
+                  <div key={`${si}-${c.id}`} className={`bld2-slide${si === 1 ? ' cur' : ' side'}`}>
+                    {si === 1 ? (
+            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (swipedRef.current) return; const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
               {color && <img key={color.id} className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
               {caseBoxPct && (
                 <span
@@ -543,6 +561,22 @@ export function BuildPage() {
                   {sel === it.id && <span className="bld2-rot" onPointerDown={(e) => down(e, it.id, 'rot')} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>↻</span>}
                 </div>
               ))}
+              </div>
+            </div>
+                    ) : (
+                      <div className="bld2-stage ghost" aria-hidden>
+                        <img className="bld2-case" src={casePhotos[c.id]} alt="" draggable={false} />
+                        <div className="bld2-layer">
+                          {items.map((it) => (
+                            <div key={it.id} className="bld2-it" style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg) scale(${it.sc})` }}>
+                              <img src={it.src} alt="" draggable={false} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
             {pick && (
@@ -576,6 +610,11 @@ export function BuildPage() {
           </div>
         </div>
 
+          {stacks.length === 0 ? (
+            <div className="bld2-addwrap">
+              <button className="bld2-addbtn" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }}>{t('أضف باتشات', lang)}</button>
+            </div>
+          ) : (
           <div className="bld2-stacks">
           {stacks.map((st) => (
             <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
@@ -590,6 +629,7 @@ export function BuildPage() {
           ))}
           <button className="bld2-stack-add" onClick={() => { try { sessionStorage.setItem('ghilaf.color', colorId) } catch { /* ignore */ } location.hash = '#/board' }} aria-label={t('أضف باتشات', lang)}>+</button>
           </div>
+          )}
 
         {cases > 1 && (
           <div className="bld2-chips">
@@ -600,15 +640,7 @@ export function BuildPage() {
                   e.stopPropagation()
                   if (caseList.length < 2) return
                   const nextList = caseList.filter((_, j) => j !== i)
-                  // شيل باتشات الكفر اللي انشال، وارجع ترتيب اللي بعده
-                  // باتشات الكفر المنشال بترجع من الطلب كمان، ما بتضل معلّقة بلا كفر
-                  const gone = items.filter((it) => it.ci === i).map((it) => it.src)
-                  if (gone.length) {
-                    let next = [...order]
-                    gone.forEach((src) => { const pid = idOfSrc(src); if (pid) { const k = next.lastIndexOf(pid); if (k >= 0) next = next.filter((_, j) => j !== k) } })
-                    putOrder(next)
-                  }
-                  setItems((v) => v.filter((it) => it.ci !== i).map((it) => (it.ci > i ? { ...it, ci: it.ci - 1 } : it)))
+                  // الستيكرات للتصميم مش للكفر: بتضل بنفس مكانها على الكفر الباقي
                   setCaseList(nextList)
                   setActive(Math.max(0, Math.min(nextList.length - 1, i === 0 ? 0 : i - 1)))
                 }}>×</button>
