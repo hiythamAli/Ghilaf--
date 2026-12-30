@@ -146,10 +146,10 @@ export default function App() {
   return (
     <>
       <ArtDefs />
-      {!bare && !bareBuild && first && <Announce />}
+      {!bare && !bareBuild && !homeShell && first && <Announce />}
       {!bare && (homeShell ? <NavHome onMenu={() => { location.hash = '#/pages/about-us-1' }} /> : <Nav />)}
-      <div className="page-enter" key={pathname}>{view}</div>
-      {!bare && !bareBuild && <Footer />}
+      {bare || bareBuild ? view : <div className="page-enter" key={pathname}>{view}</div>}
+      {!bare && !bareBuild && !homeShell && <Footer />}
     </>
   )
 }
