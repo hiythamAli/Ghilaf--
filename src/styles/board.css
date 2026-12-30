@@ -112,8 +112,8 @@
 
 /* شيت تفاصيل الباتش */
 .pd { position: fixed; inset: 0; z-index: 9; background: #0C0C0C; display: flex; flex-direction: column; height: 100dvh; }
-.pd-hero { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; }
-.pd-big { width: 78%; max-width: 380px; max-height: 100%; }
+.pd-hero { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; overflow: hidden; }
+.pd-big { width: auto !important; height: auto; max-width: min(78%, 380px); max-height: calc(100% - 24px); object-fit: contain; }
 .pd-nav {
   position: absolute; top: 50%; transform: translateY(-50%);
   width: 38px; height: 38px; border-radius: 50%; border: 0;
@@ -125,6 +125,7 @@
 .pd-dots i.on { background: #fff; }
 
 .pd-card {
+  position: relative; z-index: 1; flex: 0 1 auto;
   background: #171717; color: #fff; border-radius: 16px 16px 0 0;
   padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
   max-height: 64dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;

@@ -83,14 +83,14 @@
 .ps-title { margin: 0; font-size: 92px; line-height: .86; letter-spacing: -4px; font-weight: 600; color: inherit; }
 .ps-sub { margin: 18px 0 0; font-size: 15px; line-height: 1.4; max-width: 290px; color: rgba(255,255,255,.94); font-weight: 500; }
 .ps.lit .ps-sub { color: rgba(0,0,0,.78); }
-.ps-catbar { position: fixed; inset-inline: 16px; bottom: 84px; height: 52px; border-radius: 16px; background: rgba(18,18,20,.9); color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; z-index: 5; }
+.ps-catbar { position: fixed; inset-inline: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); height: 52px; border-radius: 16px; background: rgba(18,18,20,.9); color: #fff; display: flex; align-items: center; gap: 10px; padding: 0 16px; z-index: 5; }
 .ps.lit .ps-catbar { background: rgba(255,255,255,.92); color: #14110F; }
 .ps-catdot { width: 12px; height: 12px; border-radius: 50%; background: #E4B7C4; }
 .ps-catmenu { margin-inline-start: auto; border: 0; background: transparent; color: inherit; font-size: 17px; cursor: pointer; }
 .ps-cats { position: fixed; inset-inline: 16px; bottom: 144px; background: rgba(18,18,20,.96); border-radius: 16px; padding: 8px; display: grid; gap: 2px; z-index: 6; max-height: 46dvh; overflow: auto; }
 .ps-cats button { text-align: start; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
 .ps-cats button.on { background: rgba(255,255,255,.14); }
-.ps-bar { position: fixed; inset-inline: 16px; bottom: 16px; height: 64px; border-radius: 16px; background: #fff; color: #14110F; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 18px; z-index: 5; box-shadow: 0 8px 26px rgba(0,0,0,.18); border: 0; }
+.ps-bar { position: fixed; inset-inline: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 64px; border-radius: 16px; background: #fff; color: #14110F; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 18px; z-index: 5; box-shadow: 0 8px 26px rgba(0,0,0,.18); border: 0; }
 .ps-count { flex: 1; font-size: 15px; }
 .ps-done { height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: #14110F; color: #fff; font: inherit; font-size: 15px; font-weight: 500; }
 
@@ -194,3 +194,7 @@ body[data-route="patches"] .nav { display: none; }
   background: radial-gradient(128% 118% at 2% 100%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.7) 30%, rgba(255,255,255,.26) 52%, rgba(255,255,255,0) 70%);
   filter: blur(16px);
 }
+
+/* صفحة الباتشات شاشة كاملة: بدون فوتر/حشوة سفلية، والشريطان ثابتان فوق safe-area */
+body[data-route="patches"] { padding-block-end: 0; }
+.ps { height: 100dvh; overflow: hidden; }
