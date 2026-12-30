@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useRoute } from '../lib/router'
 import { patchCategories, store } from '../data/catalog'
 import { money, norm } from '../lib/format'
 import { addLine, findModel, selectModel, useStore } from '../lib/store'
@@ -489,7 +490,10 @@ export function ProductPage({ id }: { id: string }) {
 export function SearchResultsPage() {
   const [lang] = useLang()
   const s = useStore()
-  const [q, setQ] = useState('')
+  const { query } = useRoute()
+  const urlQ = query.get('q') || ''
+  const [q, setQ] = useState(urlQ)
+  useEffect(() => { setQ(urlQ) }, [urlQ])
   const model = findModel(s, s.modelId)
   const nq = norm(q)
   const hay = (...vals: (string | undefined)[]) => vals.filter(Boolean).map((v) => norm(String(v)) + ' ' + norm(DICT[String(v)] ?? '')).join(' ')
