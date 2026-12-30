@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRoute } from './lib/router'
 import { Announce } from './components/Announce'
 import { Nav } from './components/Nav'
@@ -139,7 +139,8 @@ export default function App() {
       : <ContactPage />
   }
 
-  const bare = first === 'board'
+  const bare = first === 'board' || first === 'patches'
+  useEffect(() => { document.body.dataset.route = first || 'home' }, [first])
   const homeShell = !first || first === 'home' || first === 'models' || first === 'stage'
   const bareBuild = first === 'build'
 
