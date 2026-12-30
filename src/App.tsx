@@ -15,6 +15,7 @@ import { StagePage } from './pages/Stage'
 import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
 import { AccountPage } from './pages/Account'
+import { setActiveStore } from './lib/store'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
 function Footer() {
@@ -108,11 +109,15 @@ function Footer() {
 }
 
 export default function App() {
-  const { segments, pathname } = useRoute()
+  const { segments, pathname, query } = useRoute()
   const [first, second] = segments
+  // واجهة التاجر: #/s/<slug> أو ?store=<slug> — الكتالوج بيصير منتجاته + الافتراضي
+  const storeSlug = first === 's' && second ? second : query.get('store') || new URLSearchParams(location.search).get('store')
+  useEffect(() => { if (storeSlug) setActiveStore(storeSlug) }, [storeSlug])
 
   let view = <Home />
-  if (first === 'cases') view = <CasesPage />
+  if (first === 's') view = <Home />
+  else if (first === 'cases') view = <CasesPage />
   else if (first === 'models') view = <ModelsPage />
   else if (first === 'stage') view = <StagePage />
   else if (first === 'build') view = <BuildPage />
