@@ -41,23 +41,65 @@ const Ico = {
   x: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" /></svg>,
 }
 
-// هيدر الصفحات الداخلية مثل الأصل: همبرغر يسار، لوجو بالنص، بحث/حساب/سلة يمين،
-// وتحته صف تنقّل بخط مموج تحت النشط. بحث فوري وسلة جانبية وتنبيه إضافة.
-export function Nav() {
+// درج السلة الجانبي — يفتح من زر السلة بالرئيسية والصفحات الداخلية،
+// وحالة الفراغ جوّا الدرج نفسه مثل الأصل (ما يروح لصفحة السلة)
+export function BagDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const s = useStore()
-  const [menu, setMenu] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [bagOpen, setBagOpen] = useState(false)
-  const [toast, setToast] = useState('')
-  const [q, setQ] = useState('')
-  const [lang, changeLang] = useLang()
+  const [lang] = useLang()
   const n = cartCount(s)
-  const { segments } = useRoute()
-  const route = segments[0] || 'home'
-  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div className="bag-overlay" role="dialog" aria-label={t('سلة التسوق', lang)}>
+      <button className="search-scrim" aria-label="إغلاق" onClick={onClose} />
+      <aside className="bag-drawer">
+        <div className="bag-head">
+          <h2>{t('سلة التسوق', lang)} ({n})</h2>
+          <button className="search-x" onClick={onClose} aria-label="إغلاق">{Ico.x}</button>
+        </div>
+        {s.cart.length === 0 ? (
+          <div className="bag-empty">
+            <p>{t('سلتك فاضية.', lang)}</p>
+            <a className="btn" href="#/cases" onClick={onClose}>{t('رجوع للتسوق', lang)}</a>
+          </div>
+        ) : (
+          <>
+            <ul className="bag-lines">
+              {s.cart.map((l) => (
+                <li key={l.id}>
+                  <div>
+                    <strong>{lang === 'en' ? s.colors.reduce((acc, c) => acc.split(c.name).join(t(c.name, 'en')), t(l.name, lang)) : l.name}</strong>
+                    <span>{money(l.price)}</span>
+                  </div>
+                  <div className="bag-qty">
+                    <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="-">−</button>
+                    <span>{l.qty}</span>
+                    <button onClick={() => setQty(l.id, l.qty + 1)} aria-label="+">+</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="bag-foot">
+              <div className="bag-total"><span>{t('المجموع', lang)}</span><strong>{money(cartTotal(s))}</strong></div>
+              <a className="btn bag-checkout" href="#/checkout" onClick={onClose}>{t('إتمام الشراء', lang)}</a>
+              <a className="bag-view" href="#/cart" onClick={onClose}>{t('عرض السلة', lang)}</a>
+            </div>
+          </>
+        )}
+      </aside>
+    </div>
+  )
+}
 
-  useEffect(() => { document.body.dataset.route = route }, [route])
-  useEffect(() => { if (searchOpen) setTimeout(() => inputRef.current?.focus(), 60) }, [searchOpen])
+// تنبيه «انضاف للسلة» مع زر عرض السلة يفتح الدرج
+export function AddedToast({ onViewBag }: { onViewBag: () => void }) {
+  const [toast, setToast] = useState('')
+  const [lang] = useLang()
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>
     const onAdded = (e: Event) => {
@@ -68,6 +110,31 @@ export function Nav() {
     window.addEventListener('gh-added', onAdded)
     return () => { window.removeEventListener('gh-added', onAdded); clearTimeout(id) }
   }, [])
+  if (!toast) return null
+  return (
+    <div className="toast" role="status">
+      <span>✓ {t('انضاف للسلة', lang)}{toast ? ` — ${t(toast, lang)}` : ''}</span>
+      <button onClick={() => { setToast(''); onViewBag() }}>{t('عرض السلة', lang)}</button>
+    </div>
+  )
+}
+
+// هيدر الصفحات الداخلية مثل الأصل: همبرغر يسار، لوجو بالنص، بحث/حساب/سلة يمين،
+// وتحته صف تنقّل بخط مموج تحت النشط. بحث فوري وسلة جانبية وتنبيه إضافة.
+export function Nav() {
+  const s = useStore()
+  const [menu, setMenu] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [bagOpen, setBagOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const [lang, changeLang] = useLang()
+  const n = cartCount(s)
+  const { segments } = useRoute()
+  const route = segments[0] || 'home'
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => { document.body.dataset.route = route }, [route])
+  useEffect(() => { if (searchOpen) setTimeout(() => inputRef.current?.focus(), 60) }, [searchOpen])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setBagOpen(false); setMenu(false) } }
     window.addEventListener('keydown', onKey)
@@ -176,53 +243,8 @@ export function Nav() {
         </div>
       )}
 
-      {bagOpen && (
-        <div className="bag-overlay" role="dialog" aria-label={t('سلة التسوق', lang)}>
-          <button className="search-scrim" aria-label="إغلاق" onClick={() => setBagOpen(false)} />
-          <aside className="bag-drawer">
-            <div className="bag-head">
-              <h2>{t('سلة التسوق', lang)} ({n})</h2>
-              <button className="search-x" onClick={() => setBagOpen(false)} aria-label="إغلاق">{Ico.x}</button>
-            </div>
-            {s.cart.length === 0 ? (
-              <div className="bag-empty">
-                <p>{t('سلتك فاضية.', lang)}</p>
-                <a className="btn" href="#/cases" onClick={() => setBagOpen(false)}>{t('رجوع للتسوق', lang)}</a>
-              </div>
-            ) : (
-              <>
-                <ul className="bag-lines">
-                  {s.cart.map((l) => (
-                    <li key={l.id}>
-                      <div>
-                        <strong>{lang === 'en' ? s.colors.reduce((acc, c) => acc.split(c.name).join(t(c.name, 'en')), t(l.name, lang)) : l.name}</strong>
-                        <span>{money(l.price)}</span>
-                      </div>
-                      <div className="bag-qty">
-                        <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="-">−</button>
-                        <span>{l.qty}</span>
-                        <button onClick={() => setQty(l.id, l.qty + 1)} aria-label="+">+</button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <div className="bag-foot">
-                  <div className="bag-total"><span>{t('المجموع', lang)}</span><strong>{money(cartTotal(s))}</strong></div>
-                  <a className="btn bag-checkout" href="#/checkout" onClick={() => setBagOpen(false)}>{t('إتمام الشراء', lang)}</a>
-                  <a className="bag-view" href="#/cart" onClick={() => setBagOpen(false)}>{t('عرض السلة', lang)}</a>
-                </div>
-              </>
-            )}
-          </aside>
-        </div>
-      )}
-
-      {toast && (
-        <div className="toast" role="status">
-          <span>✓ {t('انضاف للسلة', lang)}{toast ? ` — ${t(toast, lang)}` : ''}</span>
-          <button onClick={() => { setToast(''); setBagOpen(true) }}>{t('عرض السلة', lang)}</button>
-        </div>
-      )}
+      <BagDrawer open={bagOpen} onClose={() => setBagOpen(false)} />
+      <AddedToast onViewBag={() => setBagOpen(true)} />
     </>
   )
 }
