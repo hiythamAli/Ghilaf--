@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRoute } from '../lib/router'
 import { patchCategories, store } from '../data/catalog'
 import { money, norm } from '../lib/format'
-import { addLine, findModel, selectModel, useStore } from '../lib/store'
+import { addLine, findModel, merchantLocation, selectModel, storeNameOf, useStore } from '../lib/store'
 import { CasePhoto } from '../components/CasePhoto'
 import { PatchSVG } from '../components/PatchArt'
 import { coverOf } from '../data/stickers'
@@ -28,6 +28,7 @@ import { t, translateName, useLang } from '../lib/i18n'
 import { DICT } from '../lib/dict'
 export const CASES_DESC = 'كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبتختار موديلك والباتش اللي بيعجبك من قسم الباتشات. بنأكد التوصيل معك على واتساب.'
 import { navigate } from '../lib/router'
+import { useChunked } from '../lib/useChunked'
 import type { ReactNode } from 'react'
 import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCount, emptyFacets } from '../components/Facets'
 import type { FacetState } from '../components/Facets'
@@ -128,8 +129,9 @@ export function CasesPage() {
   const [f, setF] = useState<FacetState>(emptyFacets)
   const [sort, setSort] = useState('featured')
   const [open, setOpen] = useState(false)
+  const [storeF, setStoreF] = useState('')
   const acc = { price: (c: (typeof s.colors)[number]) => c.price, stock: (c: (typeof s.colors)[number]) => c.stock, key: (c: (typeof s.colors)[number]) => c.id }
-  const list = sortBy(filterBy(s.colors, f, acc), sort, acc)
+  const list = sortBy(filterBy(s.colors.filter((c) => !storeF || (c.merchantId || 'ghilaf') === storeF), f, acc), sort, acc)
   const inStock = s.colors.filter((c) => c.stock > 0).length
   const outStock = s.colors.length - inStock
 
@@ -148,6 +150,13 @@ export function CasesPage() {
           <span>تصفية وترتيب</span>
         </button>
 
+        {s.merchants.length > 0 && (
+          <div className="store-chips" aria-label="فلتر المتجر">
+            <button className={`chip ${storeF === '' ? 'on' : ''}`} onClick={() => setStoreF('')}>كل المتاجر</button>
+            <button className={`chip ${storeF === 'ghilaf' ? 'on' : ''}`} onClick={() => setStoreF('ghilaf')}>غلاف</button>
+            {s.merchants.map((m) => <button key={m.id} className={`chip ${storeF === m.id ? 'on' : ''}`} onClick={() => setStoreF(m.id)}>{m.storeName}</button>)}
+          </div>
+        )}
         <p className="cg-count">{list.length === 0 ? t('ما في نتائج', lang) : `${list.length} ${t(list.length === 1 ? 'منتج' : 'منتجات', lang).toLowerCase()}`}</p>
 
         <ul className="cg-grid">
@@ -166,7 +175,7 @@ export function CasesPage() {
               </div>
               <div className="cg-info">
                 <div className="cg-top">
-                  <span className="cg-vendor">غلاف</span>
+                  <span className="cg-vendor">{storeNameOf(s, c.merchantId)}</span>
                   <span className="cg-swatches">
                     {s.colors.map((c2) => (
                       <a key={c2.id} href={`#/p/${c2.id}`} className={`cg-swatch${c2.id === c.id ? ' on' : ''}`} style={{ background: c2.hex }} aria-label={c2.name} />
@@ -226,12 +235,14 @@ export function PatchesPage() {
   const [sort, setSort] = useState('featured')
   const [open, setOpen] = useState(false)
   const acc = { price: (p: (typeof s.patches)[number]) => p.price, stock: (p: (typeof s.patches)[number]) => p.stock, key: (p: (typeof s.patches)[number]) => p.category }
+  const [storeF, setStoreF] = useState('ghilaf') // الافتراضي أولًا وخفيف؛ «كل المتاجر» موجودة
   const base = useMemo(() => {
     const nq = norm(q)
-    return s.patches.filter((p) => (!cat || cat === 'all' || p.category === cat) && (!nq || norm(p.name).includes(nq)))
-  }, [s.patches, cat, q])
+    return s.patches.filter((p) => (!cat || cat === 'all' || p.category === cat) && (!storeF || (p.merchantId || 'ghilaf') === storeF) && (!nq || norm(p.name).includes(nq) || norm(storeNameOf(s, p.merchantId)).includes(nq)))
+  }, [s.patches, s.merchants, cat, q, storeF])
   const list = sortBy(filterBy(base, f, acc), sort, acc)
   const inStock = s.patches.filter((p) => p.stock > 0).length
+  const { count, sentinel, hasMore } = useChunked(list.length, 48, `${cat}|${q}|${storeF}|${sort}|${JSON.stringify(f)}`)
 
   return (
     <main className="collection">
@@ -246,7 +257,7 @@ export function PatchesPage() {
             onClick={() => setCat(cat === c.id ? '' : c.id)}
           >
             <span className="cat-art">
-              {coverOf(c.id) ? <img src={coverOf(c.id)} alt="" loading="lazy" /> : null}
+              {coverOf(c.id) ? <img src={coverOf(c.id)} alt="" loading="lazy" decoding="async" /> : null}
             </span>
             <span className="cat-label">{c.name}</span>
           </button>
@@ -262,6 +273,14 @@ export function PatchesPage() {
         </div>
         {cat && <button className="chip on" onClick={() => setCat('')}>← كل التصنيفات</button>}
       </div>
+      {s.merchants.length > 0 && (
+          <div className="store-chips" aria-label="فلتر المتجر">
+            <button className={`chip ${storeF === '' ? 'on' : ''}`} onClick={() => setStoreF('')}>كل المتاجر</button>
+            <button className={`chip ${storeF === 'ghilaf' ? 'on' : ''}`} onClick={() => setStoreF('ghilaf')}>غلاف</button>
+            {s.merchants.map((m) => <button key={m.id} className={`chip ${storeF === m.id ? 'on' : ''}`} onClick={() => setStoreF(m.id)}>{m.storeName}</button>)}
+            <a className="chip" href="#/stores">قسم المتاجر ←</a>
+          </div>
+        )}
       <div className="coll-layout">
         <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)} sort={sort} setSort={setSort}
           groups={[
@@ -300,13 +319,14 @@ export function PatchesPage() {
         <div className="coll-main">
           <CollBar sort={sort} setSort={setSort} open={open} setOpen={setOpen} count={list.length} activeTotal={activeCount(f)} />
           <div className="patch-grid page-grid coll-grid">
-            {list.map((p) => (
+            {list.slice(0, count).map((p) => (
               <article key={p.id} className="patch-card">
                 <a href={`#/p/${p.id}`} className="patch-card-art" aria-label={p.name}>
                   <PatchSVG art={p.art} />
                 </a>
                 <div className="patch-card-body">
                   <h3>{p.name}</h3>
+                <span className="cg-vendor">{storeNameOf(s, p.merchantId)} · {merchantLocation(s.merchants.find((m) => m.id === p.merchantId))}</span>
                   <div className="patch-card-buy">
                     <span className="price">{money(p.price)}</span>
                     <button
@@ -317,6 +337,7 @@ export function PatchesPage() {
                 </div>
               </article>
             ))}
+            {hasMore && <span ref={sentinel} aria-hidden="true" style={{ display: 'block', height: 1 }} />}
           </div>
           {list.length === 0 && <p className="coll-empty">ما في باتشات بهالفلاتر. جرّب مسحها.</p>}
         </div>

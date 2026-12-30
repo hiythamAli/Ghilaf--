@@ -113,6 +113,9 @@ function MerchantPanel({ owner }: { owner: string }) {
   const [slug, setSlug] = useState(merchant?.slug || '')
   const [whatsapp, setWhatsapp] = useState(merchant?.whatsapp || '')
   const [zone, setZone] = useState(merchant?.zone || 'gaza')
+  const [country, setCountry] = useState(merchant?.country || 'فلسطين')
+  const [city, setCity] = useState(merchant?.city || 'غزة')
+  const [area, setArea] = useState(merchant?.area || '')
   const [msg, setMsg] = useState('')
   const [copied, setCopied] = useState(false)
   // ستيكر جديد
@@ -128,7 +131,8 @@ function MerchantPanel({ owner }: { owner: string }) {
     e.preventDefault()
     if (storeName.trim().length < 2) { setMsg('اكتب اسم المتجر.'); return }
     if (whatsapp.replace(/\D/g, '').length < 9) { setMsg('رقم واتساب المتجر مش مظبوط — مع رمز الدولة، مثال 97059xxxxxxx.'); return }
-    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone })
+    if (!country.trim() || !city.trim()) { setMsg('اكتب الدولة والمدينة — الزبون لازم يعرف موقع متجرك قبل ما يشتري.'); return }
+    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone, country: country.trim(), city: city.trim(), area: area.trim() })
     setSlug(m.slug); setMsg('تمام، متجرك جاهز ✓ شارك الرابط مع زباينك.')
   }
 
@@ -140,7 +144,9 @@ function MerchantPanel({ owner }: { owner: string }) {
       const cv = document.createElement('canvas')
       cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale)
       cv.getContext('2d')?.drawImage(img, 0, 0, cv.width, cv.height)
-      setStSrc(cv.toDataURL('image/png'))
+      // WebP أخف بكثير من PNG وبيحافظ على الشفافية؛ لو المتصفح ما دعمه بنرجع PNG
+      const webp = cv.toDataURL('image/webp', 0.85)
+      setStSrc(webp.startsWith('data:image/webp') ? webp : cv.toDataURL('image/png'))
       URL.revokeObjectURL(img.src)
     }
     img.src = URL.createObjectURL(file)
@@ -162,7 +168,10 @@ function MerchantPanel({ owner }: { owner: string }) {
           <label>اسم المتجر<input value={storeName} onChange={(e) => setStoreName(e.target.value)} required placeholder="مثال: متجر النور للكفرات" /></label>
           <label>رابط المتجر (إنجليزي)<input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="alnoor" dir="ltr" disabled={!!merchant} /></label>
           <label>واتساب المتجر<input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} required placeholder="97059xxxxxxx" inputMode="tel" dir="ltr" /></label>
-          <label>المنطقة
+          <label>الدولة<input value={country} onChange={(e) => setCountry(e.target.value)} required placeholder="مثال: فلسطين" /></label>
+          <label>المدينة<input value={city} onChange={(e) => setCity(e.target.value)} required placeholder="مثال: غزة" /></label>
+          <label>المنطقة / الحي<input value={area} onChange={(e) => setArea(e.target.value)} placeholder="مثال: الرمال، شارع عمر المختار" /></label>
+          <label>منطقة التوصيل
             <select value={zone} onChange={(e) => setZone(e.target.value)}>
               {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}
             </select>
@@ -187,7 +196,7 @@ function MerchantPanel({ owner }: { owner: string }) {
             <h2>ستيكراتي ({myPatches.length})</h2>
             <div className="merchant-form">
               <label>صورة الستيكر PNG<input type="file" accept="image/png,image/webp,image/jpeg" onChange={(e) => pickPng(e.target.files?.[0])} /></label>
-              {stSrc && <img className="merchant-preview" src={stSrc} alt="معاينة الستيكر" />}
+              {stSrc && <img className="merchant-preview" src={stSrc} alt="معاينة الستيكر" decoding="async" />}
               <label>الاسم<input value={stName} onChange={(e) => setStName(e.target.value)} placeholder="اسم الستيكر" /></label>
               <label>السعر ₪<input value={stPrice} onChange={(e) => setStPrice(e.target.value)} inputMode="numeric" /></label>
               <label>التصنيف
@@ -203,7 +212,7 @@ function MerchantPanel({ owner }: { owner: string }) {
             <ul className="merchant-items">
               {myPatches.map((p) => (
                 <li key={p.id}>
-                  {p.art.kind === 'img' && <img src={p.art.src} alt="" />}
+                  {p.art.kind === 'img' && <img src={p.art.src} alt="" loading="lazy" decoding="async" />}
                   <span>{p.name} · {money(p.price)}</span>
                   <button className="link-btn" onClick={() => removePatch(p.id)}>حذف</button>
                 </li>
