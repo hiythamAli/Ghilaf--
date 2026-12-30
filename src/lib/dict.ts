@@ -484,7 +484,7 @@ export const DICT: Record<string,string> = {
   "بتحب تبدّل أو ترجّع؟ احكيلنا على واتساب ومعك رقم الطلب، وبنتفق على التفاصيل.": "To swap or return, message us on WhatsApp with your order number and we will sort the details.",
   "إذا الكفر مش مطابق لجهازك احكيلنا وبنحلّها معك.": "If the case does not fit your phone, tell us and we will sort it out.",
   "المواعيد والرسوم بتتأكد معك وقت الطلب، وبتتأثر بالظروف على الأرض.": "Times and fees are confirmed with you when you order, and can be affected by conditions on the ground.",
-  "اكتب اسم جهازك في صفحة «شو موبايلك؟» وبنعرض لك المقاسات المتوفرة. إذا مش موجود، اطلبه وبنجيبه.": "Type your phone model on the "Which phone?" page and we show the fits we have. If yours is not there, ask and we will get it.",
+  "اكتب اسم جهازك في صفحة «شو موبايلك؟» وبنعرض لك المقاسات المتوفرة. إذا مش موجود، اطلبه وبنجيبه.": "Type your phone model on the «Which phone?» page and we show the fits we have. If yours is not there, ask and we will get it.",
   "فيها لاصق من ورا، وبتقدر تخيطها كمان. الباتشات بتوصل مركّبة على الكفر إذا طلبتها معه.": "It has adhesive on the back, and you can stitch it too. Patches arrive fitted on the case when you order them together.",
   "لأ. الطلب بينحفظ على جهازك وبينبعت أول ما يرجع النت، وبيطلع لك تنبيه إنه لسا ما انبعت.": "No. Your order is saved on your device and sent as soon as the connection is back, and you get a notice while it is still unsent.",
   "إي، لكل المناطق المذكورة بصفحة التوصيل. إذا منطقتك مش موجودة، احكيلنا على الواتساب.": "Yes, to every area listed on the delivery page. If yours is not listed, message us on WhatsApp.",
