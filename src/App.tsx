@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useRoute } from './lib/router'
 import { Announce } from './components/Announce'
 import { Nav } from './components/Nav'
@@ -16,6 +17,22 @@ import { AdminPage } from './pages/Admin'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
 
 function Footer() {
+  const [mail, setMail] = useState('')
+  const [joined, setJoined] = useState(() => { try { return !!localStorage.getItem('gh.newsletter') } catch { return false } })
+  const join = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.trim())) return
+    try { localStorage.setItem('gh.newsletter', mail.trim()) } catch { /* ignore */ }
+    setJoined(true)
+  }
+  const newsForm = joined
+    ? <p className="footer-joined">تمام، صرت معنا ✓</p>
+    : (
+      <form className="footer-form" onSubmit={join}>
+        <input type="email" required value={mail} onChange={(e) => setMail(e.target.value)} placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" />
+        <button type="submit">اشترك</button>
+      </form>
+    )
   const groups = [
     {
       label: 'تسوّق',
@@ -58,14 +75,11 @@ function Footer() {
           <summary>خليك على تواصل</summary>
           <div className="footer-acc-links">
             <p>كفرات وباتشات على ذوقك — غزة.</p>
-            <form className="footer-form" onSubmit={(e) => e.preventDefault()}>
-              <input placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" />
-              <button type="submit">اشترك</button>
-            </form>
+            {newsForm}
           </div>
         </details>
         <div className="footer-social">
-          <a href="https://instagram.com" aria-label="إنستغرام" target="_blank" rel="noreferrer">
+          <a href="https://instagram.com/hithmstudio" aria-label="إنستغرام" target="_blank" rel="noreferrer">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" /></svg>
           </a>
         </div>
@@ -81,10 +95,7 @@ function Footer() {
         <div className="footer-col footer-news">
           <h4>خليك على تواصل</h4>
           <p>كفرات وباتشات على ذوقك — غزة.</p>
-          <form className="footer-form" onSubmit={(e) => e.preventDefault()}>
-            <input placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" />
-            <button type="submit">اشترك</button>
-          </form>
+          {newsForm}
         </div>
       </div>
       <div className="footer-base">
@@ -96,7 +107,7 @@ function Footer() {
 }
 
 export default function App() {
-  const { segments } = useRoute()
+  const { segments, pathname } = useRoute()
   const [first, second] = segments
 
   let view = <Home />
@@ -135,9 +146,9 @@ export default function App() {
   return (
     <>
       <ArtDefs />
-      {!bare && !bareBuild && <Announce />}
+      {!bare && !bareBuild && first && <Announce />}
       {!bare && (homeShell ? <NavHome onMenu={() => { location.hash = '#/pages/about-us-1' }} /> : <Nav />)}
-      {view}
+      <div className="page-enter" key={pathname}>{view}</div>
       {!bare && !bareBuild && <Footer />}
     </>
   )
