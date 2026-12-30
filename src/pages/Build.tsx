@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { casePhotos } from '../data/photos'
 import { addLine, findColor, saveDesign, selectModel, useStore } from '../lib/store'
 import { money } from '../lib/format'
@@ -11,6 +12,22 @@ import { bagSound, frictionSound, popSound, swipeSound, tickSound } from '../lib
 // سعر الباتش من نفس المصدر اللي بيستعمله البورد والسلة (مش رقم ثابت)
 const priceOfSrc = (src: string) => { const k = STICKERS.indexOf(src); return k >= 0 ? priceOf(k) : 15 }
 const priceOfId = (id: string) => { const m = /^p-(\d+)$/.exec(id); const k = m ? Number(m[1]) - 1 : -1; return k >= 0 && k < STICKERS.length ? priceOf(k) : 15 }
+
+// ألوان الجوال (آيفون) — النقاط بتغيّر لون جسم الجوال/الكاميرا بس، مش الكفر
+const PHONE_COLORS = [
+  { id: 'silver', ar: 'فضي', en: 'Silver', hex: '#C7CBD1' },
+  { id: 'black', ar: 'أسود', en: 'Black', hex: '#2A2A2E' },
+  { id: 'blue', ar: 'أزرق غامق', en: 'Deep Blue', hex: '#2E4470' },
+  { id: 'orange', ar: 'برتقالي', en: 'Cosmic Orange', hex: '#D96C2C' },
+]
+function PhoneTint({ hex }: { hex: string }) {
+  return (
+    <svg className="bld2-phone" viewBox="0 0 100 139" preserveAspectRatio="none" aria-hidden>
+      <rect x="2.2" y="1.6" width="95.6" height="135.8" rx="11" fill="none" stroke={hex} strokeWidth="3.4" />
+      <path d="M10 5 h24 a7 7 0 0 1 7 7 v17 a7 7 0 0 1 -7 7 H10 a7 7 0 0 1 -7 -7 V12 a7 7 0 0 1 7 -7z" fill={hex} />
+    </svg>
+  )
+}
 
 type Item = { id: string; src: string; x: number; y: number; r: number; sc: number; ci: number }
 type Drag = { id: string; mode: 'move' | 'rot'; dx: number; dy: number }
@@ -30,6 +47,11 @@ export function BuildPage() {
   const [fly, setFly] = useState(false)
   const [which, setWhich] = useState(false)
   const [viewer, setViewer] = useState(false)
+  const [phoneId, setPhoneId] = useState(() => { try { return localStorage.getItem('ghilaf.phone') || 'black' } catch { return 'black' } })
+  const phone = PHONE_COLORS.find((c) => c.id === phoneId) || PHONE_COLORS[1]
+  const setPhone = (id: string) => { setPhoneId(id); try { localStorage.setItem('ghilaf.phone', id) } catch { /* ignore */ } }
+  const [vzoom, setVzoom] = useState(1)
+  useEffect(() => { if (!viewer) return; setVzoom(1); const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setViewer(false) }; window.addEventListener('keydown', k); document.body.style.overflow = 'hidden'; return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' } }, [viewer])
   const [sheet, setSheet] = useState<number | null>(null)
   const prevSheet = useRef<number | null>(null)
   useEffect(() => { if (prevSheet.current === null && sheet !== null) popSound(true); else if (prevSheet.current !== null && sheet === null) popSound(false); else if (prevSheet.current !== null && sheet !== null && prevSheet.current !== sheet) tickSound(1); prevSheet.current = sheet }, [sheet])
@@ -505,6 +527,7 @@ export function BuildPage() {
                     {si === 1 ? (
             <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { if (swipedRef.current) return; const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
               {color && <img key={color.id} className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
+              <PhoneTint hex={phone.hex} />
               <div className="bld2-layer">
               {items.map((it) => (
                 <div
@@ -526,6 +549,7 @@ export function BuildPage() {
                     ) : (
                       <div className="bld2-stage ghost" aria-hidden>
                         <img className="bld2-case" src={casePhotos[c.id]} alt="" draggable={false} />
+                        <PhoneTint hex={phone.hex} />
                         <div className="bld2-layer">
                           {items.map((it) => (
                             <div key={it.id} className="bld2-it" style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg) scale(${it.sc})` }}>
@@ -542,11 +566,11 @@ export function BuildPage() {
             {pick && (
               <div className="bld2-pop">
                 <div className="bld2-pop-row">
-                  {s.colors.map((c) => (
-                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); tickSound(1) }} aria-label={lang === 'ar' ? c.name : c.latin} />
+                  {PHONE_COLORS.map((c) => (
+                    <button key={c.id} className={c.id === phoneId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setPhone(c.id); tickSound(1) }} aria-label={lang === 'ar' ? c.ar : c.en} />
                   ))}
                 </div>
-                <span className="bld2-pop-name">{color ? (lang === 'ar' ? color.name : color.latin[0].toUpperCase() + color.latin.slice(1)) : ''}</span>
+                <span className="bld2-pop-name">{lang === 'ar' ? phone.ar : phone.en}</span>
               </div>
             )}
             {fly && color && <img className="bld2-fly" src={casePhotos[color.id]} alt="" />}
@@ -554,7 +578,7 @@ export function BuildPage() {
         </div>
 
         <div className="bld2-actions">
-          <button className="bld2-round" aria-label="تكبير" onClick={() => setViewer(true)}><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.5 3.5H16.5V7.5M7.5 16.5H3.5V12.5M16.5 3.5l-5 5M3.5 16.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
+          <button type="button" className="bld2-round" aria-label="تكبير" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); setViewer(true) }}><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M12.5 3.5H16.5V7.5M7.5 16.5H3.5V12.5M16.5 3.5l-5 5M3.5 16.5l5-5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
           <button className="bld2-round" aria-label="السلة" onClick={addToBag}>
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 6.4h14l-1.1 11.2H4.1zM7 6.4V4.9a3 3 0 0 1 6 0v1.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
           </button>
@@ -632,10 +656,11 @@ export function BuildPage() {
         </div>
       )}
 
-      {viewer && color && (
-        <div className="bld2-viewer">
-          <div className="bld2-viewer-stage" style={{ position: 'relative', height: 'min(86dvh, 127vw)', aspectRatio: '0.72', margin: '0 auto' }}>
-            <img src={casePhotos[color.id]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+      {viewer && color && createPortal(
+        <div className="bld2-viewer" role="dialog" aria-modal="true" aria-label={t('معاينة الكفر', lang)} onClick={() => setViewer(false)}>
+          <div className="bld2-viewer-stage" style={{ transform: `scale(${vzoom})` }} onClick={(e) => e.stopPropagation()} onDoubleClick={() => setVzoom((z) => (z > 1 ? 1 : 1.8))}>
+            <img src={casePhotos[color.id]} alt="" />
+            <PhoneTint hex={phone.hex} />
             {items.map((it) => (
               <img
                 key={it.id}
@@ -643,17 +668,20 @@ export function BuildPage() {
                 src={it.src}
                 alt=""
                 style={{
-                  left: `${it.x}%`,
-                  top: `${it.y}%`,
-                  width: `${26 * it.sc}%`,
+                  left: `${10 + it.x * 0.8}%`,
+                  top: `${4 + it.y * 0.92}%`,
+                  width: `${20 * it.sc}%`,
                   transform: `translate(-50%, -50%) rotate(${it.r}deg)`,
                 }}
               />
             ))}
           </div>
-          <button className="bld2-viewer-x" onClick={() => setViewer(false)} aria-label={t('إغلاق', lang)}>×</button>
-        </div>
-      )}
+          <div className="bld2-viewer-bar" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={() => setVzoom((z) => Math.max(1, +(z - 0.4).toFixed(2)))} aria-label={t('تصغير', lang)}>−</button>
+            <button type="button" onClick={() => setVzoom((z) => Math.min(2.6, +(z + 0.4).toFixed(2)))} aria-label={t('تكبير', lang)}>+</button>
+            <button type="button" className="bld2-viewer-x" onClick={() => setViewer(false)} aria-label={t('إغلاق', lang)}>×</button>
+          </div>
+        </div>, document.body)}
 
       {ghost && (
         <img className="bld2-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y }} />
