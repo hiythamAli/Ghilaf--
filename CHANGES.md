@@ -1,5 +1,18 @@
 # Changes — parity pass 2026-12-30 (evening)
 
+## Builder color + drag-drop + spacing (هيثم voice note, 2026-12-30 night)
+- Color popover now lists the CASE colors (burgundy/charcoal/sand/olive/navy/
+  cream) and picking one recolors the case itself everywhere (stage, carousel
+  prev/next slides, viewer, bag line, tint). Removed phone-color plateau tint
+  that only recolored the camera area.
+- Drag-and-drop regression fixed: drop box was measured against the previous
+  side-slide case (first .bld2-case in DOM), so drops landed wrong/were
+  rejected. Now measured against the current slide; drop position honored.
+  Tray drag uses pointer capture so the gesture is not stolen mid-drag.
+  Tap-to-place unchanged.
+- Balanced spacing: meta/add-case/actions symmetric 18px insets, stage
+  padding 16/18, body/stacks/hint rhythm 20-22px, carousel centered.
+
 ## Builder carousel + shared stickers (هيثم voice note, 2026-12-30 night)
 - Top stage is a real 3-slide swipe carousel (prev/current/next case colors,
   side cases peeking blurred, finger-follow drag, velocity momentum, snap
