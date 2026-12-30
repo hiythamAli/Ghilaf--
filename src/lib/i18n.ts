@@ -18,6 +18,28 @@ export function t(ar: string, lang: Lang): string {
   return DICT[ar] ?? ar
 }
 
+// أسماء منتجات مركّبة بتنبنى بالعربي وقت الإضافة («كفر زيتي — iPhone 17 Pro Max»)
+// فالترجمة لازم تفكّكها، مش بحث حرفي بالقاموس
+export function translateName(name: string, lang: Lang): string {
+  if (!name) return name
+  if (lang === 'ar') {
+    const m = name.match(/^(.+?) case( — .+)?$/)
+    if (m) {
+      const ar = Object.keys(DICT).find((k) => DICT[k] === m[1])
+      if (ar) return `كفر ${ar}${m[2] || ''}`
+    }
+    return name
+  }
+  let out = DICT[name] ?? name
+  out = out.replace(/الكفر (.+?) \+ باتشات (.+)$/, (_, c, p) => `Case ${DICT[c] ?? c} + patches ${DICT[p] ?? p}`)
+  out = out.replace(/^كفر (.+?)(?= —| ·| \+|$)/, (_, c) => `Case ${DICT[c] ?? c}`)
+  out = out.replace(/^باتش (.+?)(?= —| ·| \+|$)/, (_, p) => `Patch ${DICT[p] ?? p}`)
+  out = out.replace(/(\d+) باتش/g, '$1 patches').replace(/(\d+) كفر/g, '$1 cases')
+  // أي كلمة عربية باقية معروفة بالقاموس (أسماء باتشات/ألوان)
+  out = out.replace(/[\u0600-\u06FF]+/g, (w) => DICT[w] ?? w)
+  return out
+}
+
 export function setLang(l: Lang) {
   try { localStorage.setItem(KEY, l) } catch { /* ignore */ }
   applyDom(l)
