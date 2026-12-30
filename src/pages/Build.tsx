@@ -98,6 +98,14 @@ export function BuildPage() {
     }
     if (Math.abs(vx) + Math.abs(vy) > 1) inertia.current = requestAnimationFrame(step)
   }
+  const PHONE_COLORS = [
+    { id: 'orange', name: 'Orange', hex: '#C96A33' },
+    { id: 'white', name: 'White', hex: '#EDE9E2' },
+    { id: 'navy', name: 'Navy', hex: '#243043' },
+    { id: 'black', name: 'Black', hex: '#1A1A1C' },
+  ]
+  const [phoneId, setPhoneId] = useState('black')
+  const phone = PHONE_COLORS.find((c) => c.id === phoneId) || PHONE_COLORS[3]
   const [pick, setPick] = useState(false)
   const [mag, setMag] = useState(false)
   const [acc, setAcc] = useState<null | 'd' | 'r'>(null)
@@ -145,13 +153,24 @@ export function BuildPage() {
   const itemPinch = useRef<{ id: string; d: number; a: number; sc: number; r: number } | null>(null)
   const lastTick = useRef(0)
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  const [slideX, setSlideX] = useState(0)
+  const [sliding, setSliding] = useState(false)
   useEffect(() => {
     const down = (e: PointerEvent) => {
       const el = e.target as HTMLElement | null
-      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-it') && !el.closest('.bld2-addcase') && !el.closest('button') && !el.closest('.bld2-pop')) swipe.current = { x: e.clientX, y: e.clientY }
+      if (el && el.closest('.bld2-tray') && !el.closest('.bld2-it') && !el.closest('.bld2-addcase') && !el.closest('button') && !el.closest('.bld2-pop')) { swipe.current = { x: e.clientX, y: e.clientY }; setSliding(true) }
+    }
+    const move = (e: PointerEvent) => {
+      const st = swipe.current
+      if (!st) return
+      const dx = e.clientX - st.x, dy = e.clientY - st.y
+      if (Math.abs(dx) < Math.abs(dy) * 1.2) return
+      setSlideX(Math.max(-110, Math.min(110, dx * 0.55)))
     }
     const up = (e: PointerEvent) => {
       const st = swipe.current; swipe.current = null
+      setSliding(false)
+      setSlideX(0)
       if (!st) return
       const dx = e.clientX - st.x, dy = e.clientY - st.y
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return
@@ -161,9 +180,10 @@ export function BuildPage() {
       swipeSound(); setColorId(next.id)
     }
     document.addEventListener('pointerdown', down)
+    document.addEventListener('pointermove', move)
     document.addEventListener('pointerup', up)
     document.addEventListener('pointercancel', up)
-    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up) }
+    return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [colorId, s.colors])
 
@@ -460,8 +480,9 @@ export function BuildPage() {
             {others.map((c, i) => (
               <img key={c.id} className={`bld2-side ${i === 0 ? 'l' : 'r'}`} src={casePhotos[c.id]} alt="" />
             ))}
-            <div className="bld2-stage" ref={stage} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
+            <div className="bld2-stage" ref={stage} style={{ transform: `translateX(${slideX}px)`, transition: sliding ? 'none' : 'transform .3s cubic-bezier(.32,.72,0,1)' }} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClick={(e) => { const t = e.target as HTMLElement; if (t.closest('.bld2-it') || t.closest('.bld2-pop')) return; setSel(null); setPick((v) => !v) }}>
               {color && <img key={color.id} className="bld2-case" src={casePhotos[color.id]} alt={`كفر ${color.name}`} draggable={false} />}
+              <span className="bld2-phone" style={{ background: phone.hex }} aria-hidden />
               <div className="bld2-layer">
               {items.map((it) => (
                 <div
@@ -483,11 +504,11 @@ export function BuildPage() {
             {pick && (
               <div className="bld2-pop">
                 <div className="bld2-pop-row">
-                  {s.colors.slice(0, 4).map((c) => (
-                    <button key={c.id} className={c.id === colorId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setColorId(c.id); tickSound(1) }} aria-label={c.name} />
+                  {PHONE_COLORS.map((c) => (
+                    <button key={c.id} className={c.id === phoneId ? 'on' : ''} style={{ background: c.hex }} onClick={() => { setPhoneId(c.id); tickSound(1) }} aria-label={c.name} />
                   ))}
                 </div>
-                <span className="bld2-pop-name">{color ? t(color.name, lang) : ''}</span>
+                <span className="bld2-pop-name">{phone.name}</span>
               </div>
             )}
             {fly && color && <img className="bld2-fly" src={casePhotos[color.id]} alt="" />}
@@ -516,7 +537,7 @@ export function BuildPage() {
           {stacks.map((st) => (
             <span key={st.src} className={`bld2-stack${st.left === 0 ? ' done' : ''}`}>
               <i className="bld2-stack-pile" aria-hidden="true">
-                <img src={st.src} alt="" /><img src={st.src} alt="" /><img src={st.src} alt="" />
+                <img src={st.src} alt="" />
               </i>
               <img className="bld2-stack-top" src={st.src} alt="" draggable={false} onPointerDown={(e) => ghostDown(e, st.src)} />
               <b className="bld2-stack-count">{st.left === 0 ? '✓' : st.left}</b>

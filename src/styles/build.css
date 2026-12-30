@@ -278,9 +278,9 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 /* الستاكس: كومة نسخ متراكبة + عدّاد تحت-يسار + × فوق-يمين */
 .bld2-stack { position: relative; width: 78px; height: 88px; touch-action: none; }
 .bld2-stack-pile img { position: absolute; width: 58px; left: 8px; top: 10px; border-radius: 3px; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-.bld2-stack-pile img:nth-child(1) { transform: rotate(-10deg) translate(-5px, 4px); opacity: .85; }
-.bld2-stack-pile img:nth-child(2) { transform: rotate(6deg) translate(6px, 2px); opacity: .92; }
-.bld2-stack-pile img:nth-child(3) { transform: rotate(-2deg); }
+.bld2-stack-pile img:nth-child(1) { transform: rotate(-4deg); opacity: 1; }
+
+
 .bld2-stack-top { position: absolute; width: 58px; left: 8px; top: 10px; cursor: grab; }
 .bld2-stack .bld2-stack-count { position: absolute; top: auto; inset-inline-end: auto; bottom: 0; inset-inline-start: 0; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; background: #14110F; color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
 .bld2-stack.done .bld2-stack-count { background: #2F7D4F; }
@@ -371,13 +371,18 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
   .bld2-addcase { width: 46px; min-height: 60px; padding: 8px 4px 6px; gap: 4px; font-size: 8.5px; border-radius: 9px; }
   .bld2-addcase span { font-size: 18px; }
   .bld2-stack { width: 82px; height: 92px; }
+  .bld2-stacks { gap: 6px; }
+  .bld2-stack:nth-child(2n) { transform: rotate(-5deg) translateY(6px); }
+  .bld2-stack:nth-child(3n) { transform: rotate(4deg) translateY(-4px); }
   .bld2-stack-pile img { width: 62px; left: 10px; top: 12px; }
   .bld2-stack-top { width: 62px; }
   .bld2-round { width: 38px; height: 38px; }
   .bld2-head h1 { font-size: 27px; }
   .bld2-pill { height: 26px; font-size: 11px; padding: 0 10px; }
   .bld2-hint { font-size: 11px; }
-  .bld2-side { display: none; }
+  .bld2-side { display: block; width: 132px; opacity: .5; filter: blur(1.2px); }
+  .bld2-side.l { left: -74px; }
+  .bld2-side.r { right: -74px; }
 }
 
 /* تبديل الكفر بالسحب: بينزلق بنعومة متل الفيديو */
@@ -385,3 +390,6 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 @keyframes bld2-slide { from { opacity: .25; transform: translateX(9%) scale(.97); } to { opacity: 1; transform: none; } }
 
 .bld2-viewer .bld2-viewer-stage > img:not(.bld2-viewer-patch) { width: 100% !important; height: 100% !important; max-height: 100% !important; object-fit: contain !important; }
+
+/* لون الجوال: الطبقة بتمسك منطقة الكاميرا وجسم الجوال الظاهر من الكفر */
+.bld2-phone { position: absolute; left: 7%; top: 5%; width: 42%; height: 19%; border-radius: 16% 16% 10% 10%; mix-blend-mode: color; opacity: .9; pointer-events: none; z-index: 2; }
