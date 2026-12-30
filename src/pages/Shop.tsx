@@ -442,3 +442,70 @@ export function ProductPage({ id }: { id: string }) {
     </main>
   )
 }
+
+// صفحة نتائج البحث — نسخة الأصل: عنوان كبير بالوسط، حقل دائري، شريط فلتر أسود، شبكة منتجات
+export function SearchResultsPage() {
+  const [lang] = useLang()
+  const s = useStore()
+  const [q, setQ] = useState('')
+  const model = findModel(s, s.modelId)
+  const nq = norm(q)
+  const cases = nq ? s.colors.filter((c) => norm(c.name).includes(nq)) : []
+  const patches = nq ? s.patches.filter((p) => norm(p.name).includes(nq)).slice(0, 12) : []
+  const total = cases.length + patches.length
+  return (
+    <main className="srch">
+      <h1 className="srch-title">{t('نتائج البحث', lang)}</h1>
+      <form className="srch-form" onSubmit={(e) => e.preventDefault()}>
+        <span className="srch-ico">
+          <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><circle cx="7.8" cy="7.8" r="5.3" fill="none" stroke="currentColor" strokeWidth="1.5" /><path d="m11.8 11.8 4.2 4.2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+        </span>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ابحث', lang)} aria-label={t('ابحث', lang)} />
+        <span className="srch-mic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M6 11a6 6 0 0 0 12 0M12 17v4" /></svg>
+        </span>
+      </form>
+      <div className="coll-bar srch-bar">
+        <span className="srch-bar-t">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg>
+          {t('تصفية وترتيب', lang)}
+        </span>
+      </div>
+      <p className="srch-count">
+        {nq ? `${total} ${t(total === 1 ? 'نتيجة' : 'نتائج', lang).toLowerCase()} ${t('عن', lang)} “${q}”` : t('اكتب شي تدوّر عليه', lang)}
+      </p>
+      {total > 0 && (
+        <ul className="cg-grid srch-grid">
+          {cases.map((c) => (
+            <li key={c.id} className="cg-card">
+              <div className="cg-media">
+                <a href={`#/p/${c.id}`} className="cg-media-link" aria-label={`كفر ${c.name}`}>
+                  <CasePhoto color={c} layout={model?.layout || 'applePro'} patches={s.patches} />
+                </a>
+              </div>
+              <div className="cg-info">
+                <span className="cg-vendor">{t('غلاف', lang)}</span>
+                <a className="cg-name" href={`#/p/${c.id}`}>كفر {c.name}</a>
+                <div className="cg-price">{money(c.price)}</div>
+              </div>
+            </li>
+          ))}
+          {patches.map((pt) => (
+            <li key={pt.id} className="cg-card">
+              <div className="cg-media">
+                <a href="#/collections/shop-patches" className="cg-media-link" aria-label={pt.name}>
+                  <img src={coverOf(pt.category)} alt="" loading="lazy" />
+                </a>
+              </div>
+              <div className="cg-info">
+                <span className="cg-vendor">{t('غلاف', lang)}</span>
+                <a className="cg-name" href="#/collections/shop-patches">{pt.name}</a>
+                <div className="cg-price">{money(pt.price)}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  )
+}

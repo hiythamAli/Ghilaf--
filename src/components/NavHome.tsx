@@ -18,7 +18,7 @@ export function NavHome(_props: { onMenu?: () => void }) {
           <a className="nav-hide-s" href="#/collections/shop-patches">{t('الباتشات', lang)}</a>
           <a className="nav-hide-s" href="#/collections/f">{t('الكفرات', lang)}</a>
           <button onClick={() => setMenu(true)}>{t('القائمة', lang)}</button>
-          <a href="#/cart">{n > 0 ? `${t('السلة', lang)} (${n})` : t('السلة', lang)}</a>
+          <a href="#/cart">{`${t('السلة', lang)} (${n})`}</a>
           <button onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
         </div>
       </header>

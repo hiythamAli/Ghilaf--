@@ -554,7 +554,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 
 /* ── صفحة الباتشات ── */
 .patches-head { padding: clamp(38px, 5vw, 60px) clamp(16px, 4vw, 56px) clamp(34px, 3vw, 40px); background: #fff; }
-.patches-title { font-family: var(--latin); font-weight: 800; text-transform: uppercase; font-size: clamp(44px, 5vw, 68px); letter-spacing: -.02em; line-height: 1; color: #0D0D0D; }
+.patches-title { font-family: var(--latin); font-weight: 800; text-transform: uppercase; font-size: clamp(46px, 5vw, 68px); letter-spacing: -.02em; line-height: 1; color: #0D0D0D; }
 .patches-sub { margin-block-start: 12px; color: var(--muted); font-size: 15px; max-width: 52ch; }
 .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(18px, 1.6vw, 22px); padding: 0 clamp(16px, 4vw, 56px) clamp(20px, 3vw, 40px); }
 .cat-tile { position: relative; aspect-ratio: .8 / 1; border: 0; padding: 0; overflow: hidden; background: linear-gradient(180deg, #B9B9B9 0%, #8E8E8E 100%); color: #2A2A2A; display: block; }
@@ -562,7 +562,7 @@ p, .hero-sub, .hero-note, .card p, .prose p { unicode-bidi: plaintext; }
 .cat-art { position: absolute; inset: 0; display: grid; place-items: center; }
 .cat-art svg { width: 72%; height: 72%; }
 .cat-art img { width: 74%; height: 74%; object-fit: contain; mix-blend-mode: multiply; }
-.cat-label { position: absolute; inset-block-end: 14px; inset-inline-start: 14px; color: #fff; font-size: clamp(14px, 1.1vw, 16px); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.cat-label { position: absolute; inset-block-end: 14px; inset-inline-start: 14px; color: #fff; font-size: clamp(15px, 1.1vw, 17px); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
 @media (max-width: 720px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
 .case-grid { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 1100px) { .case-grid { grid-template-columns: repeat(3, 1fr); } }
@@ -931,3 +931,18 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
   .nav-compact .nav-logo-mid { margin-inline: auto; }
   .nav-logo-full, .nav .nav-right { display: none; }
 }
+
+/* صفحة نتائج البحث — متل الأصل */
+.srch { background: #fff; padding: 0 0 30px; min-height: 70vh; }
+.srch-title { margin: 0; padding: 40px 16px 26px; text-align: center; font-family: var(--latin); font-weight: 800; text-transform: uppercase; font-size: 26px; letter-spacing: -.01em; color: #0D0D0D; }
+.srch-form { position: relative; display: flex; align-items: center; margin: 0 16px 22px; }
+.srch-form input { width: 100%; height: 50px; border: 0; border-radius: 8px; background: #F1F1F1; padding: 0 44px 0 44px; font-size: 15px; color: #14110F; }
+.srch-ico, .srch-mic { position: absolute; display: grid; place-items: center; color: #6B6B6B; }
+.srch-ico { inset-inline-start: 15px; }
+.srch-mic { inset-inline-end: 15px; }
+.srch-bar { margin: 0 16px; display: flex; align-items: center; justify-content: center; height: 44px; background: #0D0D0D; }
+.srch-bar-t { display: inline-flex; align-items: center; gap: 10px; color: #C8F02E; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.srch-count { margin: 16px 16px 18px; font-size: 13px; color: rgba(0,0,0,.6); }
+.srch-grid { padding: 0 16px; }
+
+.cart-back, .cart-empty-btn { text-transform: uppercase; letter-spacing: .12em; }

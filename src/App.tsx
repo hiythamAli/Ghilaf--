@@ -3,12 +3,12 @@ import { Nav } from './components/Nav'
 import { NavHome } from './components/NavHome'
 import { Home } from './pages/Home'
 import { ArtDefs } from './components/PatchArt'
-import { CasesPage, PatchesPage, ProductPage } from './pages/Shop'
+import { CasesPage, PatchesPage, ProductPage, SearchResultsPage } from './pages/Shop'
 import { CartPage, CheckoutPage, OrderPage } from './pages/Cart'
 import { SearchPage } from './pages/Search'
 import { ModelsPage } from './pages/Models'
 import { BuildPage } from './pages/Build'
-import { PatchShopPage, SearchDark } from './pages/PatchShop'
+import { PatchShopPage } from './pages/PatchShop'
 import { StagePage } from './pages/Stage'
 import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
@@ -114,7 +114,7 @@ export default function App() {
   }
   else if (first === 'patches') view = <PatchShopPage />
   else if (first === 'p' && second) view = <ProductPage id={second} />
-  else if (first === 'search') view = <SearchDark />
+  else if (first === 'search') view = <SearchResultsPage />
   else if (first === 'cart') view = <CartPage />
   else if (first === 'checkout') view = <CheckoutPage />
   else if (first === 'order' && second) view = <OrderPage id={second} />

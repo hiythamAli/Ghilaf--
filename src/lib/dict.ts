@@ -140,7 +140,7 @@ export const DICT: Record<string,string> = {
   "السعر: من الأرخص": "Price: low to high",
   "السعر: من الأغلى": "Price: high to low",
   "السلة": "Bag",
-  "السلة فاضية": "Your bag is empty",
+  "السلة فاضية": "Your bag is currently empty",
   "السلة فاضية.": "Your bag is empty.",
   "السياسات": "Policies",
   "السياسة": "Policy",
@@ -453,4 +453,9 @@ export const DICT: Record<string,string> = {
   "← كل التصنيفات": "← All categories",
   "كفر مخملي بقصّة مظبوطة على موبايلك، فتحات كاميرا نضيفة، وحدود مخيطة بتعيش معك. بتقدر تبدّل شكله في أي وقت بباتش واحد — نفس الكفر، شكل جديد كل يوم. بيجي بستة ألوان، وبنركّبه لك على أي موديل، وبتختار الباتش اللي بيعجبك من قسم الباتشات. الدفع عند الاستلام، والتوصيل لكل مناطق غزة.": "A velvet case cut exactly for your phone: clean camera openings, stitched edges that last. Change its look any time with one patch - same case, a new look every day. Six colours, fitted to any model, and you pick the patches you like from the patches section. Cash on delivery, and we deliver to every area in Gaza.",
   "كفر": "Case",
-}
+  "نتائج البحث": "Search results",
+  "اكتب شي تدوّر عليه": "Type something to search",
+  "نتيجة": "result",
+  "نتائج": "results",
+  "عن": "for",
+  }
