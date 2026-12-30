@@ -161,7 +161,7 @@ export function PatchArt({ art }: { art: Art }) {
 }
 
 export function PatchSVG({ art, className }: { art: Art; className?: string }) {
-  if (art.kind === 'img') return <img src={art.src} alt="" className={className} style={{ display: 'block', width: '100%', height: 'auto' }} />
+  if (art.kind === 'img') return <img src={art.src} alt="" loading="lazy" decoding="async" className={className} style={{ display: 'block', width: '100%', height: 'auto' }} />
   return (
     <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">
       <PatchArt art={art} />

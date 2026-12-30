@@ -20,7 +20,7 @@ export function CasePhoto({
   if (!src) return <CaseArt color={color} layout={layout as never} placed={placed} patches={patches} showLogo={showLogo} />
   return (
     <div className="casephoto">
-      <img src={src} alt={`كفر ${color.name}`} loading="lazy" draggable={false} />
+      <img src={src} alt={`كفر ${color.name}`} loading="lazy" decoding="async" draggable={false} />
       {placed.map((p) => {
         const patch = patches.find((x) => x.id === p.patchId)
         if (!patch) return null
