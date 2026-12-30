@@ -1,0 +1,7 @@
+# Cache headers — ملاحظة: GitHub Pages ما بيقرأ _headers (هاد لنتليفاي/كلاودفلير).
+# على Pages الكاش الافتراضي 10 دقايق، وأسماء الأصول فيها hash فالتحديث بيوصل فورًا.
+# لو انتقلنا لاستضافة بتدعم الهيدرز، هاي القواعد جاهزة:
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/*.html
+  Cache-Control: no-cache
