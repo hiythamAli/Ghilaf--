@@ -48,7 +48,7 @@ function CollectionHero({ title, sub, img, wide }: { title: string; sub: string;
 }
 
 function FacetsAside({
-  f, open, setOpen, groups, count, onClear,
+  f, open, setOpen, groups, count, onClear, sort, setSort,
 }: {
   f: FacetState
   open: boolean
@@ -56,6 +56,8 @@ function FacetsAside({
   groups: { title: string; active: boolean; onReset: () => void; body: ReactNode }[]
   count?: number
   onClear?: () => void
+  sort?: string
+  setSort?: (v: string) => void
 }) {
   return (
     <>
@@ -76,6 +78,12 @@ function FacetsAside({
             </FacetSection>
           ))}
         </div>
+        {sort !== undefined && setSort && (
+          <div className="facets-sort">
+            <span>ترتيب</span>
+            <SortSelect value={sort} onChange={setSort} />
+          </div>
+        )}
         <footer className="facets-foot">
           <button className="facets-apply" onClick={() => setOpen(false)}>تطبيق</button>
           <button className="facets-clear" onClick={() => { onClear?.(); groups.forEach((g) => g.onReset()) }}>مسح</button>
@@ -173,7 +181,7 @@ export function CasesPage() {
         </ul>
       </section>
 
-      <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)}
+      <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)} sort={sort} setSort={setSort}
         groups={[
           {
             title: 'التوفر', active: f.inStock || f.outStock,
@@ -255,7 +263,7 @@ export function PatchesPage() {
         {cat && <button className="chip on" onClick={() => setCat('')}>← كل التصنيفات</button>}
       </div>
       <div className="coll-layout">
-        <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)}
+        <FacetsAside f={f} open={open} setOpen={setOpen} count={list.length} onClear={() => setF(emptyFacets)} sort={sort} setSort={setSort}
           groups={[
             {
               title: 'التصنيف', active: f.picks.length > 0,
@@ -443,17 +451,23 @@ export function ProductPage({ id }: { id: string }) {
           <PatchSVG art={patch.art} />
         </div>
         <div className="product-copy">
-          <p className="eyebrow">باتش</p>
-          <h1>{patch.name}</h1>
-          <p className="price big">{money(patch.price)}</p>
-          <p className="lede">{patch.desc || 'باتش قماش مخملي بحدود مخيطة، بيلزق على أي كفر وبيتحمل الماء.'}</p>
-          <div className="hero-actions">
+          <nav className="pp-crumbs">
+            <a href="#/">الرئيسية</a><span>/</span><a href="#/collections/shop-patches">الباتشات</a><span>/</span>
+          </nav>
+          <h1 className="pp-title pp-title-up">{patch.name}</h1>
+          <div className="pp-price">{money(patch.price)}</div>
+          <p className="pp-tax">شامل الضريبة. <a href="#/shipping">التوصيل</a> بينحسب عند الدفع.</p>
+          <div className="pp-stack">
             <button
-              className="btn primary"
+              className="pp-add"
               onClick={() => { addLine({ kind: 'patch', refId: patch.id, name: `باتش ${patch.name}`, price: patch.price, qty: 1 }); setAdded(true); setTimeout(() => setAdded(false), 1800) }}
             >{added ? 'انضاف ✓' : 'أضف للسلة'}</button>
-            <button className="btn ghost" onClick={() => navigate('/patches')}>كل الباتشات</button>
+            <button
+              className="pp-buy"
+              onClick={() => { addLine({ kind: 'patch', refId: patch.id, name: `باتش ${patch.name}`, price: patch.price, qty: 1 }); navigate('/cart') }}
+            >اشتري هلق</button>
           </div>
+          <p className="lede">{patch.desc || 'باتش قماش مخملي بحدود مخيطة، بيلزق على أي كفر.'}</p>
           <dl className="specs">
             <div><dt>المقاس</dt><dd>{patch.size === 's' ? 'صغير ٤ سم' : patch.size === 'm' ? 'وسط ٦ سم' : 'كبير ٨ سم'}</dd></div>
             <div><dt>التركيب</dt><dd>لاصق من ورا + خياطة اختيارية</dd></div>

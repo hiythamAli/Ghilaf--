@@ -121,3 +121,8 @@
 .pp-how { margin: 26px 0 6px; }
 .pp-how h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
 .pp-how ol { margin: 0; padding-inline-start: 18px; display: grid; gap: 7px; font-size: 14px; line-height: 1.5; color: #333; }
+
+.pp-title-up { text-transform: uppercase; font-size: 22px; line-height: 1.15; letter-spacing: -.01em; }
+.pp-stack { display: grid; gap: 10px; margin: 16px 0 18px; }
+.pp-add { height: 46px; border: 1px solid #111; background: #fff; color: #111; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.pp-buy { height: 46px; border: 0; background: #111; color: #DFFF4F; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }

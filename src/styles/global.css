@@ -985,3 +985,9 @@ body[data-route="models"] .nav button { color: #F3EFE7 !important; }
 }
 .facets-head > div { text-align: start; }
 .facets-head h2 { letter-spacing: .1em; }
+.facets-sort { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-block-start: 1px solid var(--line); }
+.facets-sort > span { font-size: 15px; }
+@media (max-width: 900px) { .coll-bar .sort-select { display: none; } }
+.facets-sort .sort-select { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.facets-sort .sort-label { display: none; }
+.facets-sort select { border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--muted); padding: 0 4px 0 0; }

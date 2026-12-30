@@ -1,0 +1,17 @@
+import pp from 'puppeteer-core'
+const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']})
+const p=await b.newPage()
+await p.setUserAgent('Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true,deviceScaleFactor:2})
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+await p.goto('https://hiythamali.github.io/Ghilaf--/?v=live23#/p/burgundy',{waitUntil:'networkidle2'}); await wait(2200)
+const price=await p.evaluate(()=>document.querySelector('.pp-price')?.innerText)
+// pick model then toggle magsafe
+await p.evaluate(()=>{const c=document.querySelector('.pp-chip'); c&&c.click()}); await wait(600)
+const before=await p.evaluate(()=>document.querySelector('.pp-price')?.innerText)
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.pp-chip')].find(x=>x.innerText.trim()==='MagSafe'); b&&b.click()}); await wait(600)
+const after=await p.evaluate(()=>document.querySelector('.pp-price')?.innerText)
+console.log(JSON.stringify({price,before,after}))
+await p.evaluate(()=>window.scrollTo(0,400)); await wait(500)
+await p.screenshot({path:'/downloads/AA-prod.png'})
+await b.close()
