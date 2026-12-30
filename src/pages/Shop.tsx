@@ -30,7 +30,6 @@ import { navigate } from '../lib/router'
 import type { ReactNode } from 'react'
 import { FacetSection, Check, PriceRange, SortSelect, filterBy, sortBy, activeCount, emptyFacets } from '../components/Facets'
 import type { FacetState } from '../components/Facets'
-const MAGSAFE_EXTRA = 10
 
 import casesHero from '../assets/cases-band.webp'
 import patchesHero from '../assets/landing-patches.webp'
@@ -331,7 +330,7 @@ export function ProductPage({ id }: { id: string }) {
   if (color) {
     const apple = s.models.filter((m) => m.brand === 'apple')
     const quick = apple.slice(0, 4)
-    const total = color.price + (magsafe ? MAGSAFE_EXTRA : 0)
+    const total = color.price
     const cta = () => {
       if (!model) { setPicker(true); return }
       addLine({
@@ -404,7 +403,6 @@ export function ProductPage({ id }: { id: string }) {
             <ul>
               <li>فتحات كاميرا وأزرار مضبوطة على كل موديل، مش مقاس عام.</li>
               <li>قماش مخملي ما بيلمّع ولا بيترك بصمات.</li>
-              <li>بيشتغل مع الشاحن اللاسلكي، ونسخة MagSafe بتمسك أقوى.</li>
               <li>بتقدر تركّب عليه باتشات وتغيّرها وقت ما بدك.</li>
             </ul>
           </div>

@@ -219,7 +219,6 @@ export const DICT: Record<string,string> = {
   "بوكو": "Poco",
   "بومة": "Owl",
   "بيتزا": "Pizza",
-  "بيشتغل مع الشاحن اللاسلكي، ونسخة MagSafe بتمسك أقوى.": "Works with wireless charging, and the MagSafe version holds stronger.",
   "بيكسل": "Pixel",
   "بينحسب عند الدفع.": "Calculated at checkout.",
   "تأكيد": "Confirm",
