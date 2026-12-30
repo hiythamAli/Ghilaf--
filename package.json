@@ -10,6 +10,7 @@
     "serve": "node server/index.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "puppeteer-core": "^26.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

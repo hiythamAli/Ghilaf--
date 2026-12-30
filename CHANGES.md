@@ -181,3 +181,18 @@ merchant admin, lightweight build).
 - Preview shows current case color with placed stickers mapped to their exact positions; backdrop tap / × / Escape closes; +/− buttons and double-tap zoom.
 - Color semantics corrected to reference: carousel swipe changes the case color (shared stickers stay), color-dot popover changes the iPhone body/camera-plateau color (Silver/Black/Deep Blue/Cosmic Orange) across all cases and in preview; persisted.
 - Builder price/meta pinned fixed top-right (physical right in both languages), stable during carousel swipe, fully inside viewport.
+
+## Stickers diversified + accounts (Supabase-ready) — 2026-12-30 night
+- Catalog: 80 image stickers re-categorized (animals/food/nature/music/gaming
+  split out of "life") + 66 new SVG die-cut patches (quotes, gaming, music,
+  food, nature, animals, plus top-ups for palestine/arabic/coffee/sport/gym/
+  travel/cars). 14 categories total, same price bands (12/15/18).
+  New patches are data-URI SVGs so builder/shop/board/cart all render them.
+- Store load merges new seed patches into existing localStorage (admin edits kept).
+- Accounts: #/account page (sign up/in/out, my design, my orders, merchant
+  note). @supabase/supabase-js via src/lib/supabase.ts reading
+  VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY; without keys it falls back to
+  local-only accounts and the site keeps working on GitHub Pages.
+- SUPABASE.md: full setup (profiles/designs/orders tables, RLS SQL, auth
+  settings, merchant role). Nav account icon/menu now point to #/account
+  (admin stays at #/admin).
