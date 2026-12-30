@@ -131,3 +131,29 @@ body[data-route="home"] { overflow: hidden; }
   .picker-name h2 { font-size: 30px; }
   .picker-case { inset-inline-end: -90px; width: 330px; height: 318px; }
 }
+
+/* ── motion polish: mobile home scroll-snap full-screen boards (reference) ── */
+@media (max-width: 899px) {
+  .fd {
+    display: block !important;
+    height: calc(100dvh - 52px);
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .fd::-webkit-scrollbar { display: none; }
+  .fd-card {
+    height: calc(100dvh - 52px) !important;
+    min-height: calc(100dvh - 52px) !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .fd-card--cases { padding-top: 56px; }
+  .fd-card--patches { padding-top: 56px !important; }
+  .fd-patches { margin-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fd { scroll-behavior: auto; }
+}
