@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
-import { cartCount, useStore } from '../lib/store'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { cartCount, cartTotal, setQty, useStore } from '../lib/store'
 import { Sheet } from './Sheet'
 import { t, useLang } from '../lib/i18n'
 import { useRoute } from '../lib/router'
+import { money } from '../lib/format'
+import { PatchSVG } from './PatchArt'
 
 export const MENU_BIG: [string, string][] = [
   ['#/patches', 'الباتشات'],
@@ -23,33 +25,84 @@ export const MENU_SMALL: [string, string][] = [
   ['#/admin', 'حسابي'],
 ]
 
-// هيدر متل الأصل: اللوجو يسار، ويمين: Menu / Bag (n) / العربية — نص بدون أيقونات
+const NAV_ROW: [string, string, string][] = [
+  ['#/', 'الرئيسية', 'home'],
+  ['#/collections/shop-patches', 'الباتشات', 'collections'],
+  ['#/cases', 'الكفرات', 'cases'],
+  ['#/pages/contact-us', 'تواصل معنا', 'contact'],
+  ['#/pages/about-us-1', 'من نحن', 'about'],
+]
+
+const Ico = {
+  menu: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
+  search: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>,
+  account: <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c1.4-3.2 4-4.6 7-4.6s5.6 1.4 7 4.6" /></svg>,
+  bag: <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16l-1.3 13H5.3z" /><path d="M8.5 7V5.4a3.5 3.5 0 0 1 7 0V7" /></svg>,
+  x: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" /></svg>,
+}
+
+// هيدر الصفحات الداخلية مثل الأصل: همبرغر يسار، لوجو بالنص، بحث/حساب/سلة يمين،
+// وتحته صف تنقّل بخط مموج تحت النشط. بحث فوري وسلة جانبية وتنبيه إضافة.
 export function Nav() {
   const s = useStore()
   const [menu, setMenu] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [bagOpen, setBagOpen] = useState(false)
+  const [toast, setToast] = useState('')
+  const [q, setQ] = useState('')
   const [lang, changeLang] = useLang()
   const n = cartCount(s)
   const { segments } = useRoute()
   const route = segments[0] || 'home'
+  const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { document.body.dataset.route = route }, [route])
+  useEffect(() => { if (searchOpen) setTimeout(() => inputRef.current?.focus(), 60) }, [searchOpen])
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout>
+    const onAdded = (e: Event) => {
+      setToast((e as CustomEvent).detail as string)
+      clearTimeout(id)
+      id = setTimeout(() => setToast(''), 3200)
+    }
+    window.addEventListener('gh-added', onAdded)
+    return () => { window.removeEventListener('gh-added', onAdded); clearTimeout(id) }
+  }, [])
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setSearchOpen(false); setBagOpen(false); setMenu(false) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  const results = useMemo(() => {
+    const nq = q.trim().toLowerCase()
+    if (!nq) return []
+    const patches = s.patches.filter((p) => 'patch'.includes(nq) || 'باتش'.includes(nq) || p.name.toLowerCase().includes(nq) || t(p.name, 'en').toLowerCase().includes(nq))
+      .slice(0, 6).map((p) => ({ id: p.id, name: p.name, price: p.price, art: p.art }))
+    const cases = s.colors.filter((c) => c.name.toLowerCase().includes(nq) || 'case'.includes(nq))
+      .slice(0, 3).map((c) => ({ id: c.id, name: `كفر ${c.name}`, price: c.price, art: null }))
+    return [...cases, ...patches].slice(0, 8)
+  }, [q, s.patches, s.colors])
+
+  const activeKey = route === 'cases' || route === 'p' ? 'cases'
+    : route === 'collections' || route === 'patches' ? 'collections'
+    : segments[1] === 'contact-us' ? 'contact'
+    : segments[1] === 'about-us-1' ? 'about' : ''
 
   const drawer = (
     <Sheet open={menu} onClose={() => setMenu(false)} side>
       <div className="menu-sheet" style={{ direction: lang === 'ar' ? 'rtl' : 'ltr' }}>
-        <button className="menu-x" onClick={() => setMenu(false)} aria-label="إغلاق">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" fill="none" /></svg>
-        </button>
-        <form className="menu-search" onSubmit={(e) => { e.preventDefault(); setMenu(false); location.hash = '#/search' }}>
-          <input placeholder={t('ابحث', lang)} aria-label="ابحث" />
+        <button className="menu-x" onClick={() => setMenu(false)} aria-label="إغلاق">{Ico.x}</button>
+        <form className="menu-search" onSubmit={(e) => { e.preventDefault(); setMenu(false); setSearchOpen(true) }}>
+          <input placeholder={t('ابحث', lang)} aria-label="ابحث" readOnly onFocus={() => { setMenu(false); setSearchOpen(true) }} />
           <button type="submit">{t('ابحث', lang)}</button>
         </form>
-        <ul className="menu-big" style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: lang === 'ar' ? 'right' : 'left' }}>
+        <ul className="menu-big" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {MENU_BIG.map(([href, label]) => (
             <li key={href + label}><a href={href} onClick={() => setMenu(false)}>{t(label, lang)}</a></li>
           ))}
         </ul>
-        <ul className="menu-small" style={{ listStyle: 'none', padding: 0, margin: 0, textAlign: lang === 'ar' ? 'right' : 'left' }}>
+        <ul className="menu-small" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {MENU_SMALL.map(([href, label]) => (
             <li key={href + label}><a href={href} onClick={() => setMenu(false)}>{t(label, lang)}</a></li>
           ))}
@@ -58,59 +111,118 @@ export function Nav() {
     </Sheet>
   )
 
-  if (route === 'cart') {
-    return (
-      <>
-        <header className="nav nav-icons">
-          <button className="nav-ico" onClick={() => setMenu(true)} aria-label={t('القائمة', lang)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          </button>
-          <button className="nav-ico" onClick={() => (location.hash = '#/search')} aria-label={t('بحث', lang)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>
-          </button>
-          <a className="nav-logo nav-logo-mid" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
-          <a className="nav-ico nav-ico-bag" href="#/cart" aria-label={t('السلة', lang)}>
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16l-1.3 13H5.3z" /><path d="M8.5 7V5.4a3.5 3.5 0 0 1 7 0V7" /></svg>
-            {n > 0 && <span className="nav-badge">{n}</span>}
-          </a>
-        </header>
-        {drawer}
-      </>
-    )
-  }
-
   return (
     <>
-      <header className={"nav" + (route === 'models' ? ' nav-over' : '')}>
-        <div className="nav-compact">
-          <button className="nav-ico" onClick={() => setMenu(true)} aria-label={t('القائمة', lang)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-          </button>
-          <button className="nav-ico" onClick={() => (location.hash = '#/search')} aria-label={t('بحث', lang)}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></svg>
-          </button>
-          <a className="nav-logo nav-logo-mid" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
-          <a className="nav-ico nav-ico-bag" href="#/cart" aria-label={t('السلة', lang)}>
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 7h16l-1.3 13H5.3z" /><path d="M8.5 7V5.4a3.5 3.5 0 0 1 7 0V7" /></svg>
-            {n > 0 && <span className="nav-badge">{n}</span>}
-          </a>
+      <header className="nav nav-theme">
+        <div className="nav-theme-bar">
+          <div className="nav-theme-side">
+            <button className="nav-ico" onClick={() => setMenu(true)} aria-label={t('القائمة', lang)}>{Ico.menu}</button>
+            <button className="nav-lang nav-lang-side" onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
+          </div>
+          <a className="nav-logo" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
+          <div className="nav-theme-side nav-theme-end">
+            <button className="nav-ico" onClick={() => setSearchOpen(true)} aria-label={t('بحث', lang)}>{Ico.search}</button>
+            <a className="nav-ico" href="#/admin" aria-label={t('حسابي', lang)}>{Ico.account}</a>
+            <button className="nav-ico nav-ico-bag" onClick={() => setBagOpen(true)} aria-label={t('السلة', lang)}>
+              {Ico.bag}
+              {n > 0 && <span className="nav-badge">{n}</span>}
+            </button>
+          </div>
         </div>
-        <a className="nav-logo nav-logo-full" href="#/" aria-label="غلاف — الرئيسية">{t('غلاف', lang)}</a>
-        <div className="nav-right">
-          {route === 'build'
-            ? <button className="nav-link" onClick={() => window.dispatchEvent(new Event('gh-which'))}>{t('كل الآيفونات', lang)}</button>
-            : (
-              <>
-                <a className="nav-link" href="#/patches">{t('الباتشات', lang)}</a>
-                <a className="nav-link" href="#/cases">{t('الكفرات', lang)}</a>
-              </>
-            )}
-          <button className="nav-link" onClick={() => setMenu(true)}>{t('القائمة', lang)}</button>
-          <a className="nav-link" href="#/cart">{t('السلة', lang)} ({n})</a>
-          <button className="nav-link nav-lang" onClick={() => changeLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
-        </div>
+        <nav className="nav-row" aria-label="التنقل">
+          {NAV_ROW.map(([href, label, key]) => (
+            <a key={key} href={href} className={activeKey === key ? 'on' : ''}>{t(label, lang)}</a>
+          ))}
+        </nav>
       </header>
       {drawer}
+
+      {searchOpen && (
+        <div className="search-overlay" role="dialog" aria-label={t('ابحث في المتجر', lang)}>
+          <button className="search-scrim" aria-label="إغلاق" onClick={() => setSearchOpen(false)} />
+          <div className="search-panel">
+            <form className="search-form" onSubmit={(e) => { e.preventDefault(); setSearchOpen(false); location.hash = `#/search?q=${encodeURIComponent(q)}` }}>
+              <span className="search-ico">{Ico.search}</span>
+              <input ref={inputRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('ابحث في المتجر', lang)} aria-label={t('ابحث في المتجر', lang)} />
+              <button type="button" className="search-x" onClick={() => setSearchOpen(false)} aria-label="إغلاق">{Ico.x}</button>
+            </form>
+            {!q && (
+              <div className="search-popular">
+                <p>{t('شائع الآن', lang)}</p>
+                <div>
+                  {['كفر', 'صقر', 'قهوة', 'فلسطين', 'باتش'].map((w) => (
+                    <button key={w} onClick={() => setQ(w)}>{t(w, lang)}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {q && (
+              <div className="search-results">
+                <p>{t('نتائج سريعة', lang)}</p>
+                {results.length === 0 && <p className="search-none">{t('ما لقينا شي بهالاسم.', lang)}</p>}
+                {results.map((r) => (
+                  <a key={r.id} href={`#/p/${r.id}`} onClick={() => setSearchOpen(false)}>
+                    <span className="search-thumb">{r.art ? <PatchSVG art={r.art} /> : <span className="search-case" />}</span>
+                    <span className="search-name">{t(r.name, lang)}</span>
+                    <span className="search-price">{money(r.price)}</span>
+                  </a>
+                ))}
+                <button className="search-all" onClick={() => { setSearchOpen(false); location.hash = `#/search?q=${encodeURIComponent(q)}` }}>
+                  {t('عرض كل النتائج', lang)}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {bagOpen && (
+        <div className="bag-overlay" role="dialog" aria-label={t('سلة التسوق', lang)}>
+          <button className="search-scrim" aria-label="إغلاق" onClick={() => setBagOpen(false)} />
+          <aside className="bag-drawer">
+            <div className="bag-head">
+              <h2>{t('سلة التسوق', lang)} ({n})</h2>
+              <button className="search-x" onClick={() => setBagOpen(false)} aria-label="إغلاق">{Ico.x}</button>
+            </div>
+            {s.cart.length === 0 ? (
+              <div className="bag-empty">
+                <p>{t('سلتك فاضية.', lang)}</p>
+                <a className="btn" href="#/cases" onClick={() => setBagOpen(false)}>{t('رجوع للتسوق', lang)}</a>
+              </div>
+            ) : (
+              <>
+                <ul className="bag-lines">
+                  {s.cart.map((l) => (
+                    <li key={l.id}>
+                      <div>
+                        <strong>{lang === 'en' ? s.colors.reduce((acc, c) => acc.split(c.name).join(t(c.name, 'en')), t(l.name, lang)) : l.name}</strong>
+                        <span>{money(l.price)}</span>
+                      </div>
+                      <div className="bag-qty">
+                        <button onClick={() => setQty(l.id, l.qty - 1)} aria-label="-">−</button>
+                        <span>{l.qty}</span>
+                        <button onClick={() => setQty(l.id, l.qty + 1)} aria-label="+">+</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="bag-foot">
+                  <div className="bag-total"><span>{t('المجموع', lang)}</span><strong>{money(cartTotal(s))}</strong></div>
+                  <a className="btn bag-checkout" href="#/checkout" onClick={() => setBagOpen(false)}>{t('إتمام الشراء', lang)}</a>
+                  <a className="bag-view" href="#/cart" onClick={() => setBagOpen(false)}>{t('عرض السلة', lang)}</a>
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {toast && (
+        <div className="toast" role="status">
+          <span>✓ {t('انضاف للسلة', lang)}{toast ? ` — ${t(toast, lang)}` : ''}</span>
+          <button onClick={() => { setToast(''); setBagOpen(true) }}>{t('عرض السلة', lang)}</button>
+        </div>
+      )}
     </>
   )
 }
