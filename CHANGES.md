@@ -40,3 +40,18 @@ merchant admin, lightweight build).
 - Push to GitHub (auth pending password reset) — after push, Pages serves new docs/.
 - Download link after push: https://github.com/hiythamali/Ghilaf--/raw/main/hithmstudio-motion-skill.zip
 - Open decision from PARITY-NOTES: MagSafe +₪10 vs same price.
+
+## Deep parity pass 2026-12-30 (evening, user: everything must match)
+- Board was blank (fixed inset inside transformed page-enter wrapper) — bare routes skip the wrapper.
+- Home: panels fit the viewport (no scroll/footer like reference); desktop side-by-side full width.
+- Models: desktop 4 colour panels side by side like reference.
+- Inner pages: theme header (hamburger left, logo centre, search/account/bag right)
+  + nav row HOME/PATCHES/CASES/CONTACT US/ABOUT US with hand-drawn squiggle on active.
+- Search icon opens predictive search overlay (popular chips + quick results).
+- Bag icon opens cart drawer (qty steppers, total, checkout); add-to-cart toast with View bag.
+- Announcement bar only on inner theme pages (not home/models/stage).
+- Patches collection: 8 category tiles (added Travel + Cars), matching reference count.
+- Product: 5-star row, Similar products section; cases hero word only (no extra mark).
+- Footer: white text like reference (lime removed).
+- Card hover zoom, button press motion, drawer/overlay/toast animations, reduced-motion safe.
+- docs/ refreshed from production build.
