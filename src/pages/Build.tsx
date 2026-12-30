@@ -124,9 +124,12 @@ export function BuildPage() {
     .filter((p) => !!p.src)
   const available = pickedSrcs
   const pickedCount = pickedSrcs.reduce<Record<string, number>>((m, p) => { m[p.src] = (m[p.src] || 0) + 1; return m }, {})
-  const stacks = Object.keys(pickedCount)
-    .map((src) => ({ src, left: Math.max(0, pickedCount[src] - items.filter((i) => i.src === src).length) }))
-    .filter((st) => st.left > 0)
+  // كل باتش مختار إله سطر ثابت تحت الكفر — بيضل موجود بعد ما ينلزق (✓)، والـ× بيشيله من الاتنين
+  const stacks = Object.keys(pickedCount).map((src) => ({
+    src,
+    total: pickedCount[src],
+    left: Math.max(0, pickedCount[src] - items.filter((i) => i.src === src).length),
+  }))
 
   useEffect(() => {
     try { if (sessionStorage.getItem('ghilaf.pickcolor')) { sessionStorage.removeItem('ghilaf.pickcolor'); window.setTimeout(() => setPick(true), 520) } } catch { /* ignore */ }
@@ -137,7 +140,7 @@ export function BuildPage() {
     window.addEventListener('gh-which', h)
     return () => window.removeEventListener('gh-which', h)
   }, [])
-  const drag = useRef<Drag | null>(null)
+  const drag = useRef<(Drag & { sx?: number; sy?: number }) | null>(null)
   const itemPts = useRef(new Map<number, { x: number; y: number }>())
   const itemPinch = useRef<{ id: string; d: number; a: number; sc: number; r: number } | null>(null)
   const lastTick = useRef(0)
@@ -204,7 +207,7 @@ export function BuildPage() {
       drag.current = null
       return
     }
-    drag.current = { id, mode, dx: e.clientX - (box.left + (it.x / 100) * box.width), dy: e.clientY - (box.top + (it.y / 100) * box.height) }
+    drag.current = { id, mode, dx: e.clientX - (box.left + (it.x / 100) * box.width), dy: e.clientY - (box.top + (it.y / 100) * box.height), sx: it.x, sy: it.y }
     try { (e.target as Element).setPointerCapture(e.pointerId) } catch { /* ignore */ }
   }
 
@@ -246,7 +249,10 @@ export function BuildPage() {
 
   const up = (e?: React.PointerEvent) => {
     if (e) itemPts.current.delete(e.pointerId)
-    if (itemPts.current.size < 2) itemPinch.current = null
+    if (itemPts.current.size < 2) {
+      itemPinch.current = null
+      setItems((v) => resolveOverlap(v) || v)
+    }
     const d = drag.current
     drag.current = null
     if (!d || !e) return
@@ -255,7 +261,14 @@ export function BuildPage() {
     // تسامح بسيط عند الحواف: الباتش الملزوق عالحد ما بينشال لما ترفع إيدك قريب منه
     const tw = (box.right - box.left) * 0.06, th = (box.bottom - box.top) * 0.06
     const inside = e.clientX >= box.left - tw && e.clientX <= box.right + tw && e.clientY >= box.top - th && e.clientY <= box.bottom + th && !(e.clientX < box.camR && e.clientY < box.camB)
-    if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0) }
+    if (!inside) { setItems((v) => v.filter((i) => i.id !== d.id)); tickSound(0); return }
+    // ما في باتشين فوق بعض — ندفش برفق
+    setItems((v) => {
+      const r = resolveOverlap(v)
+      if (r) return r
+      // ما في مكان: منرجّع اللي سحبته لمكانه
+      return v.map((i) => (i.id === d.id ? { ...i, x: d.sx ?? i.x, y: d.sy ?? i.y } : i))
+    })
   }
 
   // حدود الكفر نفسه: الباتش ما بينزل إلا جوّا شكل الكفر
@@ -269,6 +282,45 @@ export function BuildPage() {
     if (nx - hw < 46 && ny - hh < 22) ny = 22 + hh
     return { x: nx, y: ny }
   }
+  // ما في باتشين فوق بعض: ندفشهم بعيد عن بعض وبنفس الحدود
+  const resolveOverlap = (list: Item[]) => {
+    const cur = list.map((i) => ({ ...i }))
+    const half = (it: Item) => ({ x: 13 * it.sc * 1.16, y: 9.4 * it.sc * 1.16 })
+    for (let k = 0; k < 30; k++) {
+      let hit = false
+      for (let i = 0; i < cur.length; i++) {
+        for (let j = i + 1; j < cur.length; j++) {
+          const a = cur[i], b = cur[j]
+          const ha = half(a), hb = half(b)
+          const dx = b.x - a.x, dy = b.y - a.y
+          const ox = ha.x + hb.x - Math.abs(dx)
+          const oy = ha.y + hb.y - Math.abs(dy)
+          if (ox > 0 && oy > 0) {
+            hit = true
+            if (ox < oy) {
+              const push = (dx >= 0 ? 1 : -1) * (ox / 2 + 0.4)
+              a.x -= push; b.x += push
+            } else {
+              const push = (dy >= 0 ? 1 : -1) * (oy / 2 + 0.4)
+              a.y -= push; b.y += push
+            }
+            const ca = clampTo(a.x, a.y, a.sc), cb = clampTo(b.x, b.y, b.sc)
+            a.x = ca.x; a.y = ca.y; b.x = cb.x; b.y = cb.y
+          }
+        }
+      }
+      if (!hit) return cur
+    }
+    return null
+  }
+  // بترجّع false إذا ما في مكان (وقتها منرجّع الباتش لمكانه أو منشيله)
+  const settle = (list: Item[]) => {
+    const r = resolveOverlap(list)
+    if (!r) return false
+    setItems(r)
+    return true
+  }
+
   const caseBox = () => {
     const el = document.querySelector('.bld2-case') as HTMLElement | null
     const r = el?.getBoundingClientRect()
@@ -299,7 +351,10 @@ export function BuildPage() {
     frictionSound()
     const id = 'p' + Math.random().toString(36).slice(2, 7)
     const c = clampTo(x, y, 1)
-    setItems((v) => [...v, { id, src: g.src, x: c.x, y: c.y, r: 0, sc: 1, ci: active }])
+    const next = [...items, { id, src: g.src, x: c.x, y: c.y, r: 0, sc: 1, ci: active }]
+    const r = resolveOverlap(next)
+    if (!r) { tickSound(0); return } // ما في مكان، ما بنكدّس
+    setItems(r)
     setSel(id)
   }
 
@@ -333,25 +388,38 @@ export function BuildPage() {
   const addToBag = () => {
     if (!color) return
     bagSound()
-    // كل كفر بسطر مستقل، ومعه الباتشات اللي ملزوقة عليه هو بس
+    // الكفر بس بينزل عالسلة (لونه وموديله)، وكل باتش سطر لحاله — الكفر بالباتشات بس معاينة
     caseList.forEach((cid, i) => {
       const c = findColor(s, cid) || color
-      const mine = items.filter((it) => it.ci === i)
-      const srcs = mine.map((it) => it.src)
-      const names = srcs.map((src) => { const k = STICKERS.indexOf(src); return k >= 0 ? t(NAMES[k], lang) : t('باتش', lang) })
-      const extra = mine.reduce((n, it) => n + priceOfSrc(it.src), 0)
       addLine({
         kind: 'case',
         refId: `${c.id}#${i}`,
         name: lang === 'ar' ? `كفر ${c.name}` : `${t(c.name, lang)} case`,
-        price: c.price + extra,
+        price: c.price,
         qty: 1,
         modelId: s.modelId || fallbackModel?.id,
         modelName: modelName,
         colorHex: c.hex,
-        patchNames: names,
-        patchSrcs: srcs,
-        patchPlace: placeOnCase(mine),
+        patchNames: [],
+        patchSrcs: [],
+      })
+    })
+    // كل باتش (بأي كفر انحط) سطر مستقل، والكمية بتزيد إذا تكرر
+    const counts = new Map<string, number>()
+    items.forEach((it) => counts.set(it.src, (counts.get(it.src) || 0) + 1))
+    counts.forEach((qty, src) => {
+      const k = STICKERS.indexOf(src)
+      const nm = k >= 0 ? t(NAMES[k], lang) : t('باتش', lang)
+      addLine({
+        kind: 'patch',
+        refId: src,
+        name: nm,
+        price: priceOfSrc(src),
+        qty,
+        modelId: s.modelId || fallbackModel?.id,
+        modelName: modelName,
+        patchNames: [nm],
+        patchSrcs: [src],
       })
     })
     setFly(true)
@@ -397,7 +465,7 @@ export function BuildPage() {
               {items.filter((i) => i.ci === active).map((it) => (
                 <div
                   key={it.id}
-                  className={`bld2-it${sel === it.id ? ' sel' : ''}`}
+                  className={`bld2-it${sel === it.id ? ' sel' : ''}${drag.current?.id === it.id ? ' drag' : ''}`}
                   data-id={it.id}
                   style={{ left: `${it.x}%`, top: `${it.y}%`, transform: `translate(-50%, -50%) rotate(${it.r}deg) scale(${it.sc})` }}
                   onPointerDown={(e) => down(e, it.id, 'move')}
@@ -523,7 +591,23 @@ export function BuildPage() {
 
       {viewer && color && (
         <div className="bld2-viewer">
-          <img src={casePhotos[color.id]} alt="" />
+          <div className="bld2-viewer-stage">
+            <img src={casePhotos[color.id]} alt="" />
+            {items.filter((i) => i.ci === active).map((it) => (
+              <img
+                key={it.id}
+                className="bld2-viewer-patch"
+                src={it.src}
+                alt=""
+                style={{
+                  left: `${it.x}%`,
+                  top: `${it.y}%`,
+                  width: `${26 * it.sc}%`,
+                  transform: `translate(-50%, -50%) rotate(${it.r}deg)`,
+                }}
+              />
+            ))}
+          </div>
           <button className="bld2-viewer-x" onClick={() => setViewer(false)} aria-label={t('إغلاق', lang)}>×</button>
         </div>
       )}

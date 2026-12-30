@@ -48,8 +48,10 @@ function LineArt({ kind, refId }: { kind: 'case' | 'patch'; refId: string }) {
     return <CasePhoto color={c} patches={s.patches} showLogo={false} />
   }
   const p = s.patches.find((x) => x.id === refId)
-  if (!p) return null
-  return <PatchSVG art={p.art} />
+  if (p) return <PatchSVG art={p.art} />
+  // سطر باتش من المتجر: الـrefId هو رابط الصورة
+  if (/^(https?:|\/|data:)/.test(refId)) return <img className="cart-line-patchimg" src={refId} alt="" />
+  return null
 }
 
 function countAr(n: number) {

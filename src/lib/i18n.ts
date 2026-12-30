@@ -68,9 +68,11 @@ const RULES: [RegExp, string][] = [
 ]
 
 function rule(s: string): string | undefined {
-  // «كفر خمري» ← اسم اللون عربي، فبنترجمه من القاموس
+  // قواعد الأنماط للعناوين القصيرة بس — الفقرات ما بتنلمس
+  if (s.length > 42) return undefined
+  // «كفر خمري» ← اسم اللون لازم يكون معروف بالقاموس
   const c = s.match(/^كفر (.+)$/)
-  if (c) return 'Case ' + (DICT[c[1]] ?? c[1])
+  if (c && DICT[c[1]]) return 'Case ' + DICT[c[1]]
   for (const [re, to] of RULES) {
     if (re.test(s)) return s.replace(re, to)
   }

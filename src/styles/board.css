@@ -179,3 +179,8 @@
 
 .cart-trash { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(0, 0, 0, .16); background: transparent; color: var(--ink); cursor: pointer; }
 .cart-trash:hover { background: rgba(0, 0, 0, .04); }
+
+.board-title { transition: opacity .45s ease; }
+.board-title.gone { opacity: 0; pointer-events: none; }
+
+.cart-line-patchimg { width: 100%; height: 100%; object-fit: contain; display: block; }

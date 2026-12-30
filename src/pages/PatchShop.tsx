@@ -3,6 +3,7 @@ import { t, useLang } from '../lib/i18n'
 import { money } from '../lib/format'
 import { STICKERS, NAMES, CATS, catOf, catName, priceOf } from '../data/stickers'
 import { getPicked, setPicked } from '../lib/picked'
+import { addLine } from '../lib/store'
 
 const PRICE = 15
 
@@ -110,7 +111,23 @@ export function PatchShopPage() {
 
       <div className="ps-bar">
         <span className="ps-count">{picked.length ? (lang === 'ar' ? `${picked.length} باتش، ${money(picked.reduce((n, i) => n + priceOf(i), 0))}` : `${picked.length} ${picked.length === 1 ? 'patch' : 'patches'}, ${money(picked.reduce((n, i) => n + priceOf(i), 0))}`) : (lang === 'ar' ? 'ما في باتشات، ٠ ₪' : 'No patches yet, ₪0')}</span>
-        <button className="ps-done" onClick={() => { location.hash = '#/build' }}>{t('تم', lang)}</button>
+        <button
+          className="ps-done"
+          onClick={() => {
+            // متجر الباتشات: «تم» بتحط الباتشات بالسلة، كل باتش سطر لحاله
+            const ids = getPicked()
+            const counts = new Map<string, number>()
+            ids.forEach((id) => { const k = Number(String(id).replace('p-', '')) - 1; const src = STICKERS[k]; if (src) counts.set(src, (counts.get(src) || 0) + 1) })
+            counts.forEach((qty, src) => {
+              const k = STICKERS.indexOf(src)
+              const nm = k >= 0 ? t(NAMES[k], lang) : t('باتش', lang)
+              addLine({ kind: 'patch', refId: src, name: nm, price: k >= 0 ? priceOf(k) : PRICE, qty, patchNames: [nm], patchSrcs: [src] })
+            })
+            setPicked([])
+            setPickedLocal([])
+            location.hash = '#/cart'
+          }}
+        >{t('تم', lang)}</button>
       </div>
 
       {open !== null && (

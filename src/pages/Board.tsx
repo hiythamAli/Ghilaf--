@@ -12,8 +12,8 @@ import { CATS } from '../data/stickers'
 // الضغط على باتش يفتح شيت تفاصيل كامل (صورة كبيرة، سهمين، نقاط، اسم، سعر، وصف، إضافة، شريط صور).
 
 const COLS = 9
-const CW = 82
-const CH = 80
+const CW = 108
+const CH = 104
 
 const rnd = (i: number, k: number) => {
   const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453
@@ -26,7 +26,7 @@ const spot = (i: number) => {
   return {
     x: 24 + col * CW + rnd(i, 1) * 22 - 11,
     y: 86 + row * CH + rnd(i, 2) * 22 - 11,
-    s: 48 + rnd(i, 3) * 20,
+    s: 78 + rnd(i, 3) * 26,
     r: rnd(i, 4) * 26 - 13,
   }
 }
@@ -49,7 +49,8 @@ export function BoardPage() {
   const [open, setOpen] = useState<string | null>(null)
   const [pan, setPan] = useState(() => ({ x: -18, y: -8 }))
   const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 560 ? 0.82 : 1))
-  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean; t: number; vx: number; vy: number; lx: number; ly: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; px: number; py: number; moved: boolean; t: number; vx: number; vy: number; lx: number; ly: number; hist: { t: number; x: number; y: number }[] } | null>(null)
+  const [intro, setIntro] = useState(true)
   const pts = useRef(new Map<number, { x: number; y: number }>())
   const pinch = useRef<{ d: number; z: number; mid: { x: number; y: number }; pan: { x: number; y: number } } | null>(null)
   const inertia = useRef<number | null>(null)
@@ -100,7 +101,7 @@ export function BoardPage() {
       drag.current = null
       return
     }
-    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false, t: performance.now(), vx: 0, vy: 0, lx: e.clientX, ly: e.clientY }
+    drag.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false, t: performance.now(), vx: 0, vy: 0, lx: e.clientX, ly: e.clientY, hist: [{ t: performance.now(), x: e.clientX, y: e.clientY }] }
   }
   const onMove = (e: React.PointerEvent) => {
     if (pts.current.has(e.pointerId)) pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
@@ -114,6 +115,7 @@ export function BoardPage() {
       setPan({ x: pc.mid.x - (pc.mid.x - pc.pan.x) * k, y: pc.mid.y - (pc.mid.y - pc.pan.y) * k })
       setZoom(nz)
       moved.current = true
+      if (intro) setIntro(false)
       return
     }
     const d = drag.current
@@ -122,11 +124,16 @@ export function BoardPage() {
     if (Math.abs(dx) + Math.abs(dy) > 6) { d.moved = true; moved.current = true }
     if (!d.moved) return
     const now = performance.now()
-    const dt = Math.max(8, now - d.t)
-    const cap = (v: number) => Math.max(-36, Math.min(36, v))
-    d.vx = cap(((e.clientX - d.lx) / dt) * 16)
-    d.vy = cap(((e.clientY - d.ly) / dt) * 16)
+    // سرعة من آخر ٨٠ مللي: المتوسط مش آخر حركة، حتى الموميمتم يطلع ناعم
+    d.hist.push({ t: now, x: e.clientX, y: e.clientY })
+    while (d.hist.length > 2 && now - d.hist[0].t > 80) d.hist.shift()
+    const h0 = d.hist[0]
+    const dt = Math.max(16, now - h0.t)
+    const cap = (v: number) => Math.max(-60, Math.min(60, v))
+    d.vx = cap(((e.clientX - h0.x) / dt) * 16)
+    d.vy = cap(((e.clientY - h0.y) / dt) * 16)
     d.lx = e.clientX; d.ly = e.clientY; d.t = now
+    if (intro) setIntro(false)
     setPan({ x: d.px + dx, y: d.py + dy })
   }
   const onUp = (e: React.PointerEvent) => {
@@ -137,12 +144,12 @@ export function BoardPage() {
     if (d && d.moved) {
       let vx = d.vx, vy = d.vy
       const step = () => {
-        vx *= 0.94; vy *= 0.94
-        if (Math.abs(vx) < 0.4 && Math.abs(vy) < 0.4) { inertia.current = null; return }
+        vx *= 0.965; vy *= 0.965
+        if (Math.abs(vx) < 0.25 && Math.abs(vy) < 0.25) { inertia.current = null; return }
         setPan((v) => ({ x: v.x + vx, y: v.y + vy }))
         inertia.current = requestAnimationFrame(step)
       }
-      if (Math.abs(vx) + Math.abs(vy) > 1.5) inertia.current = requestAnimationFrame(step)
+      if (Math.abs(vx) + Math.abs(vy) > 0.8) inertia.current = requestAnimationFrame(step)
     }
     return d
   }
@@ -161,7 +168,7 @@ export function BoardPage() {
 
   return (
     <section className={`board${light ? ' light' : ''}`}>
-      <div className="board-title" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
+      <div className={`board-title${intro ? '' : ' gone'}`} style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}>
         {t('الباتشات', lang)}
       </div>
 
