@@ -506,3 +506,13 @@ body[data-route="build"] .nav a, body[data-route="build"] .nav button { color: v
 .bld2-traychips button { flex: 0 0 auto; height: 30px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
 .bld2-traychips button.on { background: #fff; color: #14110F; }
 .bld2-pin-store { display: block; margin-top: 2px; font-size: 10px; color: rgba(255,255,255,.85); text-align: center; }
+
+/* ==== طاري بلا بلاطات بيضاء: ستيكرات شفافة بمسافة واضحة، شارات داخل الخلية ==== */
+.bld2-stacks { gap: 22px 18px !important; padding: 8px 4px 4px; }
+.bld2-stack { background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+.bld2-stack-top { width: 74% !important; height: 74%; background: transparent; }
+.bld2-stack .bld2-stack-x { top: 0 !important; inset-inline-end: 0 !important; }
+.bld2-stack .bld2-stack-count { bottom: 0 !important; inset-inline-start: 0 !important; }
+.bld2-stack-add { background: transparent !important; border: 1.5px dashed rgba(0,0,0,.28) !important; box-shadow: none !important; }
+/* ستيكر ملزوق أكبر: ~٢٩٪ من عرض الكفر (الطبقة ٨٠٪ من العرض) */
+.bld2-it { width: 36%; }
