@@ -16,6 +16,7 @@ import { BoardPage } from './pages/Board'
 import { AdminPage } from './pages/Admin'
 import { AccountPage } from './pages/Account'
 import { MerchantPage } from './pages/Merchant'
+import { PlansPage } from './pages/Plans'
 import { StoresPage, StoreBoardPage } from './pages/Stores'
 import { setActiveStore } from './lib/store'
 import { AboutPage, ContactPage, FaqPage, ReturnsPage, ShippingPage, PolicyPage } from './pages/Static'
@@ -142,6 +143,7 @@ export default function App() {
   else if (first === 'admin') view = <AdminPage />
   else if (first === 'account') view = <AccountPage />
   else if (first === 'merchant') view = <MerchantPage />
+  else if (first === 'plans') view = <PlansPage />
   else if (first === 'stores') view = second ? <StoreBoardPage slug={second} /> : <StoresPage />
   else if (first === 'pages') {
     view = second === 'about' || second === 'about-us-1' ? <AboutPage />
