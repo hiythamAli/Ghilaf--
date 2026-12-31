@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { t, useLang } from '../lib/i18n'
@@ -39,9 +39,16 @@ export function BoardPage() {
   const [coll, setColl] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [q, setQ] = useState('')
-  const [storeSel, setStoreSel] = useState<string[]>([]) // متاجر مختارة (فاضي = الكل)
+  const [storeSel, setStoreSel] = useState<string[]>([]) // متاجر مفضلة مختارة (فاضي = الكل)
   const [storeOpen, setStoreOpen] = useState(false)
+  const [storeView, setStoreView] = useState<'main' | 'fav'>('main')
   const toggleStore = (id: string) => setStoreSel((v) => (v.includes(id) ? v.filter((x) => x !== id) : [...v, id]))
+  const favKeys = s.favStores || []
+  useEffect(() => { setStoreSel((v) => v.filter((id) => favKeys.includes(id))) }, [favKeys.join(',')]) // eslint-disable-line react-hooks/exhaustive-deps
+  const favStores = favKeys.map((key) => key === 'ghilaf'
+    ? { key, name: 'غلاف', loc: 'فلسطين · غزة', count: s.patches.filter((x) => !x.merchantId).length }
+    : (() => { const m = s.merchants.find((x) => x.id === key); return m ? { key, name: m.storeName, loc: merchantLocation(m), count: s.patches.filter((x) => x.merchantId === m.id).length } : null })(),
+  ).filter(Boolean) as { key: string; name: string; loc: string; count: number }[]
   const [light, setLight] = useState(false)
   const priceMin = useMemo(() => Math.min(...s.patches.map((p) => p.price)), [s.patches])
   const priceMax = useMemo(() => Math.max(...s.patches.map((p) => p.price)), [s.patches])
@@ -209,7 +216,7 @@ export function BoardPage() {
             <circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" />
           </svg>
         </button>
-        <button className="board-circle board-filterbtn" onClick={() => setStoreOpen(true)} aria-label={t('فلتر المتاجر', lang)}>
+        <button className="board-circle board-filterbtn" onClick={() => { setStoreView('main'); setStoreOpen(true) }} aria-label={t('فلتر المتاجر', lang)}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9">
             <path d="M4 5h16l-6.2 7.2V19l-3.6-2v-4.8L4 5z" />
           </svg>
@@ -277,14 +284,14 @@ export function BoardPage() {
                 </button>
               ))}
             </div>
-            {s.merchants.length > 0 && (
-              <div className="store-chips" aria-label="فلتر المتجر">
-                <button className={`chip ${storeSel.length === 0 ? 'on' : ''}`} onClick={() => setStoreSel([])}>كل المتاجر</button>
-                <button className={`chip ${storeSel.length > 0 && storeSel.every((id) => (s.favStores || []).includes(id)) && storeSel.length === (s.favStores || []).length ? 'on' : ''}`} disabled={!(s.favStores || []).length} onClick={() => setStoreSel([...(s.favStores || [])])}>♥ المفضلة</button>
-                <button className={`chip ${storeSel.includes('ghilaf') ? 'on' : ''}`} onClick={() => toggleStore('ghilaf')}>غلاف</button>
-                {s.merchants.map((m) => <button key={m.id} className={`chip ${storeSel.includes(m.id) ? 'on' : ''}`} onClick={() => toggleStore(m.id)}>{m.storeName}</button>)}
-              </div>
-            )}
+            <div className="board-store-actions">
+              <a className="board-store-action" href="#/stores">
+                <span>{lang === 'ar' ? 'تصفح المتاجر' : 'Browse stores'}</span><b>←</b>
+              </a>
+              <button className="board-store-action" onClick={() => { setColl(false); setStoreView('fav'); setStoreOpen(true) }}>
+                <span>{lang === 'ar' ? 'المتاجر المفضلة' : 'Favorite stores'}{storeSel.length ? ` (${storeSel.length})` : ''}</span><b>♥</b>
+              </button>
+            </div>
             <div className="coll-price">
               <input type="range" min={priceMin} max={priceMax} value={range[0]} onChange={(e) => setRange([Math.min(Number(e.target.value), range[1]), range[1]])} aria-label={t('أقل سعر', lang)} />
               <input type="range" min={priceMin} max={priceMax} value={range[1]} onChange={(e) => setRange([range[0], Math.max(Number(e.target.value), range[0])])} aria-label={t('أعلى سعر', lang)} />
@@ -298,32 +305,38 @@ export function BoardPage() {
         <div className="coll" onClick={() => setStoreOpen(false)}>
           <div className="coll-card" onClick={(e) => e.stopPropagation()}>
             <div className="coll-head">
-              <b>{t('فلتر المتاجر', lang)}</b>
+              <b>{storeView === 'fav' ? (lang === 'ar' ? 'المتاجر المفضلة' : 'Favorite stores') : (lang === 'ar' ? 'المتاجر' : 'Stores')}</b>
               <button onClick={() => setStoreOpen(false)} aria-label={t('سكّر', lang)}>×</button>
             </div>
-            <div className="coll-grid">
-              <button className={storeSel.length === 0 ? 'on' : ''} onClick={() => setStoreSel([])}>
-                <i /><span>كل المتاجر</span><b>{s.patches.length}</b>
-              </button>
-              <button
-                className={storeSel.length > 0 && storeSel.length === (s.favStores || []).length && storeSel.every((id) => (s.favStores || []).includes(id)) ? 'on' : ''}
-                disabled={!(s.favStores || []).length}
-                onClick={() => setStoreSel([...(s.favStores || [])])}
-              >
-                <i /><span>♥ المفضلة{(s.favStores || []).length ? '' : ' — ما عندك مفضلة بعد'}</span><b>{s.patches.filter((p) => (s.favStores || []).includes(p.merchantId || 'ghilaf')).length}</b>
-              </button>
-              <button className={storeSel.includes('ghilaf') ? 'on' : ''} onClick={() => toggleStore('ghilaf')}>
-                <i /><span>غلاف · فلسطين · غزة</span><b>{s.patches.filter((p) => !p.merchantId).length}</b>
-              </button>
-              {s.merchants.map((m) => (
-                <button key={m.id} className={storeSel.includes(m.id) ? 'on' : ''} onClick={() => toggleStore(m.id)}>
-                  <i /><span>{m.storeName} · {merchantLocation(m)}</span><b>{s.patches.filter((p) => p.merchantId === m.id).length}</b>
+            {storeView === 'main' ? (
+              <div className="board-store-actions">
+                <a className="board-store-action" href="#/stores">
+                  <span>{lang === 'ar' ? 'تصفح المتاجر' : 'Browse stores'}</span><b>←</b>
+                </a>
+                <button className="board-store-action" onClick={() => setStoreView('fav')}>
+                  <span>{lang === 'ar' ? 'المتاجر المفضلة' : 'Favorite stores'}{storeSel.length ? ` (${storeSel.length})` : ''}</span><b>♥</b>
                 </button>
-              ))}
-            </div>
-            <button className="pd-add" onClick={() => setStoreOpen(false)}>
-              <span>{lang === 'ar' ? `عرض ${shown.length} ستيكر` : `Show ${shown.length} stickers`}</span>
-            </button>
+              </div>
+            ) : favStores.length === 0 ? (
+              <>
+                <p className="board-store-empty">{lang === 'ar' ? 'ما عندك متاجر مفضلة بعد — تصفح المتاجر واضغط القلب على اللي يعجبك، وبعدها اختر منهم هون.' : 'No favorite stores yet — browse stores and heart the ones you like, then pick from them here.'}</p>
+                <a className="pd-add board-store-browse" href="#/stores"><span>{lang === 'ar' ? 'تصفح المتاجر' : 'Browse stores'}</span></a>
+              </>
+            ) : (
+              <>
+                <p className="board-store-empty">{lang === 'ar' ? 'اختر متجر أو أكثر من مفضلتك عشان تظهر ستيكراتهم على اللوحة.' : 'Pick one or more of your favorite stores to show their stickers on the board.'}</p>
+                <div className="coll-grid board-fav-grid">
+                  {favStores.map((f) => (
+                    <button key={f.key} className={storeSel.includes(f.key) ? 'on' : ''} onClick={() => toggleStore(f.key)} aria-pressed={storeSel.includes(f.key)}>
+                      <i /><span>{f.name} · {f.loc}</span><b>{f.count}</b>
+                    </button>
+                  ))}
+                </div>
+                <button className="pd-add" onClick={() => setStoreOpen(false)}>
+                  <span>{lang === 'ar' ? `عرض ${shown.length} ستيكر` : `Show ${shown.length} stickers`}</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

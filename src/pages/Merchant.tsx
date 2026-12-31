@@ -8,28 +8,34 @@ import { money } from '../lib/format'
 import { currentAccount, type Account } from '../lib/supabase'
 import { WalletSection } from './Wallet'
 
-// صفحة البائع #/merchant — حساب واحد: انضم لقائمة البائعين، بعدين ضيف منتجاتك وشوفها
-export function MerchantPage() {
+export type MerchantSection = 'overview' | 'products' | 'wallet' | 'orders'
+
+// صفحة البائع — كل قسم بصفحة مستقلة عشان ما تختلط الأمور:
+// #/merchant نظرة عامة + بيانات المتجر · #/merchant/products منتجاتي
+// #/merchant/wallet محفظتي · #/merchant/orders طلبات متجري
+export function MerchantPage({ section = 'overview' }: { section?: MerchantSection }) {
+  const s = useStore()
   const [acc, setAcc] = useState<Account | null>(null)
-  const [tab, setTab] = useState('overview')
   useEffect(() => { currentAccount().then(setAcc) }, [])
   if (!acc) return <main className="account-page"><h1>انضم لقائمة البائعين</h1><section className="account-card"><p>سجّل دخولك أولًا بحسابك نفسه عشان تنضم لقائمة البائعين.</p><a className="btn account-submit" href="#/account">تسجيل الدخول</a></section></main>
-  const go = (id: string) => { setTab(id); document.getElementById('m-' + id)?.scrollIntoView({ behavior: 'smooth' }) }
+  const merchant = merchantOf(acc.email)
+  void s
+  const title = section === 'products' ? 'منتجاتي' : section === 'wallet' ? 'محفظتي' : section === 'orders' ? 'طلبات متجري' : 'صفحة البائع'
   return (
     <main className="merchant-page">
-      <header className="merchant-head"><div><h1>صفحة البائع</h1><p>{acc.email}</p></div><a className="btn ghost" href="#/stores">قسم المتاجر</a></header>
-      <nav className="merchant-tabs">
-        {[['overview','نظرة عامة'],['profile','بيانات المتجر'],['products','منتجاتي'],['orders','طلباتي'],['wallet','محفظتي']].map(([id,label]) =>
-          <button key={id} className={tab===id?'on':''} onClick={() => go(id)}>{label}</button>)}
+      <header className="merchant-head"><div><h1>{title}</h1><p>{merchant ? `${merchant.storeName} · ` : ''}{acc.email}</p></div><a className="btn ghost" href="#/account">حسابي</a></header>
+      <nav className="merchant-tabs" aria-label="أقسام البائع">
+        {([['overview', 'نظرة عامة', '#/merchant'], ['products', 'منتجاتي', '#/merchant/products'], ['wallet', 'محفظتي', '#/merchant/wallet'], ['orders', 'طلباتي', '#/merchant/orders']] as [MerchantSection, string, string][]).map(([id, label, href]) =>
+          <a key={id} className={section === id ? 'on' : ''} href={href} aria-current={section === id ? 'page' : undefined}>{label}</a>)}
       </nav>
-      <MerchantPanel owner={acc.email} />
+      <MerchantPanel owner={acc.email} section={section} />
     </main>
   )
 }
 
 // ── التاجر هو العميل نفسه: حساب واحد بصلاحيات كاملة ──
 // بيضيف ستيكراته (PNG) وكفراته وجوالاته، وبيشارك رابط واجهته، وطلبات زباينه بتوصله واتساب.
-function MerchantPanel({ owner }: { owner: string }) {
+function MerchantPanel({ owner, section }: { owner: string; section: MerchantSection }) {
   const s = useStore()
   const raw = getState()
   const merchant: Merchant | undefined = merchantOf(owner)
@@ -103,12 +109,20 @@ function MerchantPanel({ owner }: { owner: string }) {
 
   return (
     <>
+      {section === 'overview' && (<>
       <section className="merchant-stats" id="m-overview">
         <div><b>{myPatches.length}</b><span>ستيكر</span></div>
         <div><b>{myColors.length}</b><span>كفر</span></div>
         <div><b>{myModels.length}</b><span>جوال</span></div>
         <div><b>{myOrders.length}</b><span>طلب</span></div>
       </section>
+      {merchant && (
+        <nav className="seller-nav" aria-label="روابط البائع">
+          <a href="#/merchant/products"><b>منتجاتي</b><span>{myPatches.length} ستيكر · {myColors.length} كفر</span></a>
+          <a href="#/merchant/wallet"><b>محفظتي</b><span>الرصيد والسحب</span></a>
+          <a href="#/merchant/orders"><b>طلبات متجري</b><span>{myOrders.length} طلب</span></a>
+        </nav>
+      )}
       {!merchant && !pendingPlan() ? (
         <section className="account-card" id="m-profile">
           <h2>أهلًا فيك بقائمة البائعين 👋</h2>
@@ -157,8 +171,17 @@ function MerchantPanel({ owner }: { owner: string }) {
         )}
       </section>
       )}
+      </>)}
 
-      {merchant && (
+      {!merchant && section !== 'overview' && (
+        <section className="account-card">
+          <h2>لسا ما انضميت لقائمة البائعين</h2>
+          <p className="account-note">سجّل متجرك أولًا، وبعدها بتظهر هون منتجاتك ومحفظتك وطلباتك.</p>
+          <a className="btn account-submit" href="#/plans">انضم لقائمة البائعين</a>
+        </section>
+      )}
+
+      {merchant && section === 'products' && (
         <>
           <section className="account-card" id="m-products">
             <h2>ستيكراتي ({myPatches.length}{planOf(merchant).stickerLimit ? `/${planOf(merchant).stickerLimit}` : ''})</h2>
@@ -238,7 +261,14 @@ function MerchantPanel({ owner }: { owner: string }) {
             </ul>
           </section>
 
-          <WalletSection wallet={merchant.id} merchantId={merchant.id} title="محفظة متجري" />
+        </>
+      )}
+
+      {merchant && section === 'wallet' && (
+        <WalletSection wallet={merchant.id} merchantId={merchant.id} title="محفظة متجري" />
+      )}
+
+      {merchant && section === 'orders' && (
           <section className="account-card" id="m-orders">
             <h2>طلبات متجري ({myOrders.length})</h2>
             {myOrders.length === 0 ? <p>لسا ما وصلك طلبات من رابطك.</p> : (
@@ -249,7 +279,6 @@ function MerchantPanel({ owner }: { owner: string }) {
               </ul>
             )}
           </section>
-        </>
       )}
     </>
   )

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { merchantLocation, merchantOf, toggleFavStore, useStore, walletTxnsOf } from '../lib/store'
-import { WalletSection } from './Wallet'
+import { merchantLocation, merchantOf, planOf, toggleFavStore, useStore, walletBalance, walletTxnsOf } from '../lib/store'
 import { money } from '../lib/format'
 import { currentAccount, signIn, signInWithProvider, signOut, signUp, supabaseReady, type Account } from '../lib/supabase'
 
@@ -66,6 +65,40 @@ export function AccountPage() {
             <button className="btn account-submit" onClick={async () => { await signOut(); setAcc(null) }}>تسجيل الخروج</button>
           </section>
 
+          {(() => {
+            const m = merchantOf(acc.email)
+            if (!m) return null
+            const bal = walletBalance(s, m.id)
+            const stickers = s.patches.filter((x) => x.merchantId === m.id).length
+            const cases = s.colors.filter((x) => x.merchantId === m.id).length
+            const phones = s.models.filter((x) => x.merchantId === m.id).length
+            const orders = s.orders.filter((x) => x.merchantId === m.id).length
+            return (
+              <section className="account-card seller-summary">
+                <div className="seller-summary-head">
+                  {m.photo ? <img className="seller-summary-photo" src={m.photo} alt="" loading="lazy" /> : <span className="seller-summary-initial" aria-hidden="true">{m.storeName.charAt(0)}</span>}
+                  <div>
+                    <h2>{m.storeName}</h2>
+                    <p className="account-note">📍 {merchantLocation(m)} · باقة {planOf(m).name}</p>
+                  </div>
+                </div>
+                <div className="merchant-stats seller-summary-stats">
+                  <div><b>{stickers}</b><span>ستيكر</span></div>
+                  <div><b>{cases}</b><span>كفر</span></div>
+                  <div><b>{phones}</b><span>جوال</span></div>
+                  <div><b>{orders}</b><span>طلب</span></div>
+                </div>
+                <p className="seller-wallet-line"><span>محفظتي</span><b>{money(bal.available)}</b><small>متاح{bal.pending ? ` · ${money(bal.pending)} معلّق` : ''}</small></p>
+                <nav className="seller-nav" aria-label="روابط البائع">
+                  <a href="#/merchant/products"><b>منتجاتي</b><span>عرض وتعديل</span></a>
+                  <a href="#/merchant/wallet"><b>محفظتي</b><span>الرصيد والسحب</span></a>
+                  <a href="#/merchant/orders"><b>طلبات متجري</b><span>{orders} طلب</span></a>
+                  <a href="#/merchant"><b>بيانات المتجر</b><span>تعديل</span></a>
+                </nav>
+              </section>
+            )
+          })()}
+
           <section className="account-card">
             <h2>تصميمي</h2>
             {hasDesign ? (
@@ -121,7 +154,6 @@ export function AccountPage() {
             )}
             <a className="btn account-submit" href="#/stores">تصفح المتاجر</a>
           </section>
-          {(() => { const m = merchantOf(acc.email); return m ? <WalletSection wallet={m.id} merchantId={m.id} /> : null })()}
           <section className="account-card">
             <h2>مدفوعاتي</h2>
             {walletTxnsOf(s, s.orders[0]?.phone || '').length === 0 && s.orders.length === 0 ? <p>ما في مدفوعات بعد — دفعاتك عند الاستلام بتظهر هون.</p> : (
@@ -132,7 +164,7 @@ export function AccountPage() {
               </ul>
             )}
           </section>
-          <section className="account-card"><h2>انضم لقائمة البائعين</h2><p className="account-note">حسابك واحد للكل: اختر باقتك وسجّل بياناتك وبيانات متجرك، وبعدها من صفحة البائع بتضيف ستيكراتك وكفراتك وجوالاتك وبتشوف كل شي أضفته وطلباتك.</p><a className="btn account-submit" href="#/plans">انضم لقائمة البائعين</a></section>
+          {!merchantOf(acc.email) && <section className="account-card"><h2>انضم لقائمة البائعين</h2><p className="account-note">حسابك واحد للكل: اختر باقتك وسجّل بياناتك وبيانات متجرك، وبعدها من صفحة البائع بتضيف ستيكراتك وكفراتك وجوالاتك وبتشوف كل شي أضفته وطلباتك.</p><a className="btn account-submit" href="#/plans">انضم لقائمة البائعين</a></section>}
         </>
       )}
     </main>
