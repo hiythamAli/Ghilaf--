@@ -272,3 +272,8 @@ merchant admin, lightweight build).
   store picker (name + location + count); board shows selected stores'
   stickers to drag freely. Collection sheet chips and patches page filter
   are the same multi-select. Design unchanged.
+
+## لوحة التاجر + دخول اجتماعي
+- صفحة تاجر مستقلة #/merchant (نظرة عامة/بيانات/منتجات/طلبات)، والحساب صار للدخول والتصميم والطلبات بس.
+- أزرار Google/Apple بـ Supabase OAuth جاهزة + مزامنة تاجر/منتجات/طلبات، والمحلي fallback.
+- إصلاح فلتر اللوحة: نص الشريحة المختارة/البيضاء صار واضح.

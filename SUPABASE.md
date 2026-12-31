@@ -151,3 +151,12 @@ create policy "merchant own orders" on public.orders
 
 صور الستيكرات: ارفعها على Storage bucket عام `stickers` وحط الرابط
 بـ `data.art.src` (محليًا بتنحفظ Data-URI مصغّرة 512px).
+
+## خطوات المالك البسيطة (٥ دقائق)
+1. supabase.com → مشروع جديد → Project Settings → API: انسخ Project URL و anon public.
+2. حطهم بملف `.env`: `VITE_SUPABASE_URL=...` و `VITE_SUPABASE_ANON_KEY=...` ثم ابنِ وانشر.
+3. SQL Editor: شغّل SQL الجداول فوق + جداول `merchants` و`merchant_items` من MERCHANT.md.
+4. Authentication → Providers → Google: فعّله والصق Client ID/Secret من Google Cloud، وحط Redirect URL اللي بيظهر لك.
+5. Authentication → URL Configuration: ضيف رابط الموقع `https://hiythamali.github.io/Ghilaf--/`.
+6. Apple: نفس المكان Providers → Apple (يحتاج حساب Apple Developer) — الزر موجود وجاهز.
+بدون هالخطوات الموقع شغال محليًا بالكامل.
