@@ -87,3 +87,28 @@ export async function syncOrder(order: unknown): Promise<void> {
   const { data } = await sb.auth.getUser(); if (!data?.user) return
   await sb.from('orders').insert({ user_id: data.user.id, data: order })
 }
+
+// دخول اجتماعي: Google مفعّل من Supabase Auth > Providers، وApple placeholder لحد ما يتفعّل
+export async function signInWithProvider(provider: 'google' | 'apple'): Promise<{ error?: string }> {
+  const sb = supabase()
+  if (!sb) return { error: 'الدخول بـ ' + (provider === 'google' ? 'Google' : 'Apple') + ' بيشتغل بعد ربط Supabase — حاليًا استخدم البريد وكلمة السر.' }
+  const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: location.origin + location.pathname + '#/account' } })
+  return error ? { error: error.message } : {}
+}
+// مزامنة التاجر ومنتجاته وطلباته (تشتغل بس لما Supabase مربوط، وإلا no-op والمحلي هو الأساس)
+export async function syncMerchant(merchant: unknown): Promise<void> {
+  const sb = supabase(); if (!sb) return
+  const { data } = await sb.auth.getUser(); if (!data?.user) return
+  await sb.from('merchants').upsert({ owner_id: data.user.id, data: merchant })
+}
+export async function syncMerchantItem(item: unknown): Promise<void> {
+  const sb = supabase(); if (!sb) return
+  const { data } = await sb.auth.getUser(); if (!data?.user) return
+  await sb.from('merchant_items').insert({ owner_id: data.user.id, data: item })
+}
+export async function fetchMerchantOrders(): Promise<unknown[]> {
+  const sb = supabase(); if (!sb) return []
+  const { data } = await sb.auth.getUser(); if (!data?.user) return []
+  const { data: rows } = await sb.from('orders').select('*').eq('merchant_owner_id', data.user.id)
+  return rows || []
+}
