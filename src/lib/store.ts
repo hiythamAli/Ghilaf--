@@ -48,7 +48,26 @@ export type Order = {
   merchantName?: string
   merchantWhatsapp?: string
   groupId?: string
+  plan?: PlanId // باقة البائع وقت الطلب
+  commissionRate?: number // نسبة عمولة غلاف (0.08 = ٨٪)
+  commission?: number // مبلغ العمولة المخصوم من محفظة البائع
 }
+
+// ── باقات البائعين ──
+export type PlanId = 'free' | 'pro' | 'business'
+export type Plan = { id: PlanId; name: string; latin: string; price: number; commission: number; stickerLimit: number | null; tagline: string; features: string[] }
+export const PLANS: Plan[] = [
+  { id: 'free', name: 'المجانية', latin: 'Free', price: 0, commission: 0.08, stickerLimit: 15,
+    tagline: 'ابدأ بيعك اليوم، بدون ما تدفع شي.',
+    features: ['حتى ١٥ ستيكر بمتجرك', 'كفرات وجوالات بلا حد', 'عمولة ٨٪ على المبيعات بس', 'محفظة وطلبات واتساب', 'رابط متجر خاص فيك'] },
+  { id: 'pro', name: 'برو', latin: 'Pro', price: 15, commission: 0.04, stickerLimit: null,
+    tagline: 'للبائع اللي بدّه يكبر بسرعة.',
+    features: ['ستيكرات غير محدودة', 'عمولة ٤٪ بس — النص', 'أول شهر مجانًا', 'ظهور أول بقسم المتاجر', 'كل مزايا المجانية'] },
+  { id: 'business', name: 'بزنس', latin: 'Business', price: 39, commission: 0, stickerLimit: null,
+    tagline: 'كل ربحك إلك، بدون عمولة نهائيًا.',
+    features: ['بدون عمولة — ٠٪', 'ستيكرات غير محدودة', 'صفحة متجر مميزة بشارة ذهبية', 'تقارير مبيعات ومحفظة', 'أولوية بالظهور والدعم'] },
+]
+export const planById = (id?: PlanId | null): Plan => PLANS.find((x) => x.id === id) || PLANS[0]
 
 export type Merchant = {
   id: string
@@ -62,8 +81,21 @@ export type Merchant = {
   area?: string // المنطقة/الحي
   createdAt: string
   demo?: boolean
+  plan?: PlanId // باقة الاشتراك — الافتراضي مجانية
+  planSince?: string
+  photo?: string // صورة/شعار المتجر (data URL مصغّرة) — بتظهر ببطاقة المتجر
 }
+export const planOf = (m?: Merchant): Plan => planById(m?.plan)
 
+export type WalletTxn = {
+  id: string; at: string
+  wallet: string // merchantId أو 'ghilaf' أو بريد/هاتف المشتري
+  merchantId?: string; orderId?: string
+  kind: 'sale' | 'payment' | 'withdraw_request' | 'commission'
+  amount: number // موجب = إضافة للمحفظة، سالب = خصم/دفع/سحب
+  status: 'pending' | 'confirmed' | 'requested'
+  note: string
+}
 export type Settings = { whatsapp: string; pickupNote: string; announcement: string; freeOver: number }
 
 export type DesignItem = { id: string; src: string; x: number; y: number; r: number; sc?: number; ci: number }
@@ -81,6 +113,8 @@ type Persisted = {
   adminPin: string
   merchants: Merchant[]
   activeStoreSlug: string | null
+  walletTxns: WalletTxn[]
+  favStores: string[] // مفاتيح المتاجر المفضلة: 'ghilaf' أو merchantId
 }
 
 const KEY = 'ghilaf.v1'
@@ -107,6 +141,8 @@ const initial: Persisted = {
   adminPin: '1234',
   merchants: demoMerchants,
   activeStoreSlug: null,
+  walletTxns: [],
+  favStores: [],
 }
 
 function load(): Persisted {
@@ -126,6 +162,7 @@ function load(): Persisted {
       settings: { ...initial.settings, ...(parsed.settings || {}) },
       // دمج: المتاجر التجريبية بتظهر عند الزبون القديم بدون ما تمس تجاره
       merchants: [...(parsed.merchants || []), ...demoMerchants.filter((d) => !(parsed.merchants || []).some((m: Merchant) => m.id === d.id))],
+      favStores: Array.isArray(parsed.favStores) ? parsed.favStores : [],
     }
   } catch {
     return { ...initial }
@@ -225,7 +262,14 @@ export function clearCart() { commit({ ...state, cart: [] }) }
 export function saveDesign(d: Design) { commit({ ...state, design: d }) }
 export function selectModel(id: string | null) { commit({ ...state, modelId: id }) }
 
-export async function placeOrder(input: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>): Promise<Order> {
+function stampCommission<T extends Omit<Order, 'id' | 'at' | 'status' | 'unsent'>>(input: T): T {
+  const m = input.merchantId ? state.merchants.find((x) => x.id === input.merchantId) : undefined
+  if (!m) return input
+  const plan = planOf(m)
+  return { ...input, plan: plan.id, commissionRate: plan.commission, commission: Math.round(input.subtotal * plan.commission * 100) / 100 }
+}
+export async function placeOrder(raw: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>): Promise<Order> {
+  const input = stampCommission(raw)
   const order: Order = { ...input, id: 'G-' + Date.now().toString(36).toUpperCase().slice(-6), at: new Date().toISOString(), status: 'new' }
   let unsent = false
   try {
@@ -239,14 +283,15 @@ export async function placeOrder(input: Omit<Order, 'id' | 'at' | 'status' | 'un
     unsent = true // النت قطع — الطلب بينحفظ عند الزبون وبينبعت لما يرجع
   }
   const saved: Order = { ...order, unsent }
-  commit({ ...state, orders: [saved, ...state.orders], cart: [] })
+  commit({ ...state, orders: [saved, ...state.orders], cart: [], walletTxns: [...orderTxns(saved), ...state.walletTxns] })
   return saved
 }
 
 export async function placeOrders(inputs: Omit<Order, 'id' | 'at' | 'status' | 'unsent'>[]): Promise<Order[]> {
   const groupId = 'grp-' + Date.now().toString(36)
   const saved: Order[] = []
-  for (const input of inputs) {
+  for (const raw of inputs) {
+    const input = stampCommission(raw)
     const order: Order = { ...input, groupId, id: 'G-' + Date.now().toString(36).toUpperCase().slice(-6) + saved.length, at: new Date().toISOString(), status: 'new' }
     let unsent = false
     try {
@@ -255,12 +300,47 @@ export async function placeOrders(inputs: Omit<Order, 'id' | 'at' | 'status' | '
     } catch { unsent = true }
     saved.push({ ...order, unsent })
   }
-  commit({ ...state, orders: [...saved, ...state.orders], cart: [] })
+  commit({ ...state, orders: [...saved, ...state.orders], cart: [], walletTxns: [...saved.flatMap(orderTxns), ...state.walletTxns] })
   return saved
 }
 
 export function setOrderStatus(id: string, status: Order['status']) {
-  commit({ ...state, orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)) })
+  // تأكيد الطلب/التسليم = الدفع عند الاستلام تأكد، فبينضاف المبلغ لمحفظة البائع
+  commit({
+    ...state,
+    orders: state.orders.map((o) => (o.id === id ? { ...o, status } : o)),
+    walletTxns: state.walletTxns.map((t) => t.orderId === id && (t.kind === 'sale' || t.kind === 'commission')
+      ? { ...t, status: status === 'new' ? 'pending' as const : 'confirmed' as const } : t),
+  })
+}
+
+// ── المحفظة: لكل حساب/بائع رصيد وسجل معاملات ──
+function orderTxns(o: Order): WalletTxn[] {
+  const at = o.at
+  const commission = o.commission ?? 0
+  return [
+    { id: uid('tx'), at, wallet: o.merchantId || 'ghilaf', merchantId: o.merchantId, orderId: o.id,
+      kind: 'sale', amount: o.total, status: 'pending', note: `مبيعات طلب ${o.id} — بانتظار تأكيد الدفع عند الاستلام` },
+    ...(commission > 0 ? [{ id: uid('tx'), at, wallet: o.merchantId || 'ghilaf', merchantId: o.merchantId, orderId: o.id,
+      kind: 'commission' as const, amount: -commission, status: 'pending' as const,
+      note: `عمولة غلاف ${Math.round((o.commissionRate ?? 0) * 100)}٪ (باقة ${planById(o.plan).name}) — طلب ${o.id}` }] : []),
+    { id: uid('tx'), at, wallet: o.phone || o.name, merchantId: o.merchantId, orderId: o.id,
+      kind: 'payment', amount: -o.total, status: 'pending', note: `دفع عند الاستلام لطلب ${o.id} (${o.merchantName || 'غلاف'})` },
+  ]
+}
+export const walletTxnsOf = (s: Persisted, wallet: string) => s.walletTxns.filter((t) => t.wallet === wallet)
+export function walletBalance(s: Persisted, wallet: string) {
+  const tx = walletTxnsOf(s, wallet)
+  const confirmed = tx.filter((t) => t.status === 'confirmed').reduce((n, t) => n + t.amount, 0)
+  const held = tx.filter((t) => t.kind === 'withdraw_request' && t.status === 'requested').reduce((n, t) => n - t.amount, 0)
+  const pending = tx.filter((t) => (t.kind === 'sale' || t.kind === 'commission') && t.status === 'pending').reduce((n, t) => n + t.amount, 0)
+  return { available: confirmed - held, pending, held }
+}
+export function requestWithdraw(wallet: string, amount: number, merchantId?: string) {
+  if (!(amount > 0) || amount > walletBalance(state, wallet).available) return false
+  commit({ ...state, walletTxns: [{ id: uid('tx'), at: new Date().toISOString(), wallet, merchantId,
+    kind: 'withdraw_request', amount: -amount, status: 'requested', note: 'طلب سحب — بانتظار التحويل' }, ...state.walletTxns] })
+  return true
 }
 
 export function addModel(m: Omit<PhoneModel, 'id'>) {
@@ -271,7 +351,12 @@ export function addModel(m: Omit<PhoneModel, 'id'>) {
   return true
 }
 
-export function addPatchProduct(p: Omit<Patch, 'id'>) {
+export function addPatchProduct(p: Omit<Patch, 'id'>): string | null {
+  if (p.merchantId) {
+    const m = state.merchants.find((x) => x.id === p.merchantId)
+    const limit = planOf(m).stickerLimit
+    if (limit != null && state.patches.filter((x) => x.merchantId === p.merchantId).length >= limit) return null
+  }
   const id = uid('p')
   commit({ ...state, patches: [{ ...p, id }, ...state.patches] })
   return id
@@ -313,18 +398,18 @@ export function slugify(name: string): string {
   return slug
 }
 
-export function upsertMerchant(owner: string, input: { storeName: string; slug?: string; whatsapp: string; zone: string; country?: string; city?: string; area?: string }): Merchant {
+export function upsertMerchant(owner: string, input: { storeName: string; slug?: string; whatsapp: string; zone: string; country?: string; city?: string; area?: string; plan?: PlanId; photo?: string }): Merchant {
   const key = owner.toLowerCase()
   const existing = merchantOf(key)
   if (existing) {
-    const next = { ...existing, storeName: input.storeName, whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area }
+    const next = { ...existing, storeName: input.storeName, whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area, photo: input.photo ?? existing.photo, ...(input.plan ? { plan: input.plan, planSince: new Date().toISOString() } : {}) }
     commit({ ...state, merchants: state.merchants.map((m) => (m.id === existing.id ? next : m)) })
     return next
   }
   const merchant: Merchant = {
     id: uid('mer'), owner: key, storeName: input.storeName,
     slug: input.slug ? slugify(input.slug) : slugify(input.storeName),
-    whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area, createdAt: new Date().toISOString(),
+    whatsapp: input.whatsapp, zone: input.zone, country: input.country, city: input.city, area: input.area, photo: input.photo, createdAt: new Date().toISOString(), plan: input.plan || 'free', planSince: new Date().toISOString(),
   }
   commit({ ...state, merchants: [...state.merchants, merchant] })
   return merchant
@@ -343,3 +428,25 @@ export function addMerchantColor(c: Omit<CaseColor, 'id'>) {
 export function removePatch(id: string) { commit({ ...state, patches: state.patches.filter((p) => p.id !== id) }) }
 export function removeColor(id: string) { commit({ ...state, colors: state.colors.filter((c) => c.id !== id) }) }
 export function removeModel(id: string) { commit({ ...state, models: state.models.filter((m) => m.id !== id) }) }
+
+export function setMerchantPlan(owner: string, plan: PlanId): Merchant | undefined {
+  const m = merchantOf(owner)
+  if (!m) return undefined
+  const next = { ...m, plan, planSince: new Date().toISOString() }
+  commit({ ...state, merchants: state.merchants.map((x) => (x.id === m.id ? next : x)) })
+  return next
+}
+export const PENDING_PLAN_KEY = 'gh.pendingPlan'
+export function pendingPlan(): PlanId | null {
+  try { const v = LS()?.getItem(PENDING_PLAN_KEY); return v === 'free' || v === 'pro' || v === 'business' ? v : null } catch { return null }
+}
+export function setPendingPlan(plan: PlanId | null) {
+  try { if (plan) LS()?.setItem(PENDING_PLAN_KEY, plan); else LS()?.removeItem(PENDING_PLAN_KEY) } catch { /* ignore */ }
+}
+
+// ── المتاجر المفضلة (قلب) — محفوظة محليًا مع الحساب على الجهاز ──
+export const isFavStore = (key: string, s: Persisted = state) => (s.favStores || []).includes(key)
+export function toggleFavStore(key: string) {
+  const cur = state.favStores || []
+  commit({ ...state, favStores: cur.includes(key) ? cur.filter((x) => x !== key) : [...cur, key] })
+}
