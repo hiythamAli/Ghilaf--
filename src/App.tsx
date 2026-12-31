@@ -142,7 +142,7 @@ export default function App() {
   else if (first === 'order' && second) view = <OrderPage id={second} />
   else if (first === 'admin') view = <AdminPage />
   else if (first === 'account') view = <AccountPage />
-  else if (first === 'merchant') view = <MerchantPage />
+  else if (first === 'merchant') view = <MerchantPage section={second === 'products' || second === 'wallet' || second === 'orders' ? second : 'overview'} />
   else if (first === 'plans') view = <PlansPage />
   else if (first === 'stores') view = second ? <StoreBoardPage slug={second} /> : <StoresPage />
   else if (first === 'pages') {
