@@ -1,3 +1,58 @@
+# Changes — store browsing + favorites (2026-12-31)
+
+- Store cards now have a cover (merchant-uploaded photo/logo, or
+  branded initial fallback), name, location, sticker/case counts;
+  tapping cover/name/button opens that store's products. Search by
+  store name + «♥ المفضلة» filter on the stores page.
+- Favorite stores (heart) on store cards and store page, saved in
+  the store (`favStores`, local per account/device).
+- Board store filter includes «♥ المفضلة» (sheet + chips) showing
+  favorite stores' stickers only; disabled with a note when empty.
+- Account page: «متاجري المفضلة» section with photo, location,
+  counts, link to store, and remove-heart.
+- Seller page: upload store photo/logo (downscaled to 800px WebP)
+  in store profile, with preview/remove; saved on the merchant.
+
+# Changes — seller plans flow (2026-12-31)
+
+- New welcome + plans page `#/plans` (premium, site style): Free
+  (15 stickers, 8% commission), Pro ₪15/mo (unlimited, 4%, first
+  month free), Business ₪39/mo (0% commission, gold «الأكثر طلبًا»
+  ribbon). «انضم لقائمة البائعين» now opens plans first.
+- Selecting a plan stores it as pending and proceeds to seller
+  registration (login first if needed); plan is saved on the merchant.
+  Existing sellers switch plans from the same page; seller page shows
+  current plan/commission and an upgrade link. Registration without a
+  chosen plan redirects to plans.
+- Commission applied in wallet/order math: orders stamp plan/rate/
+  amount; wallet gets sale credit minus a separate commission entry
+  (pending until COD confirmation), split orders per merchant.
+- Free-plan sticker limit (15) enforced in store + seller UI with
+  upgrade prompt.
+
+# Changes — wallet per account/merchant (2026-12-31)
+
+- Wallet ledger in store: sale (pending) + buyer payment entries per
+  order; split orders credit each merchant separately. Confirming/
+  delivering an order (COD paid) confirms the sale credit.
+- Seller page: «محفظتي» tab/section — available balance, pending,
+  withdraw holds, transactions, withdraw-request button (recorded,
+  held from available). Account page: wallet (if seller) + «مدفوعاتي».
+- SUPABASE.md: wallets + wallet_transactions schema with RLS.
+
+# Changes — tray stickers + seller wording + bigger placed stickers (2026-12-31)
+
+- Builder tray: white tile backgrounds removed (transparent), clear
+  22px/18px gaps, stickers at 74% of cell so nothing touches/overlaps;
+  ×/✓/count badges sit inside each cell corner, never over neighbors.
+  Add (+) tile is now a transparent dashed outline.
+- Placed sticker on case is notably bigger: ~29% of case width
+  (36% of the 80%-wide layer, was 20%); viewer/export/clamp/separation
+  math updated to match; pinch cap lowered 1.6× → 1.35× for quality.
+- One-account seller model wording: account entry is now
+  «انضم لقائمة البائعين», page title «صفحة البائع», join form/button
+  «انضم لقائمة البائعين» / «انضم كبائع». Same design otherwise.
+
 # Changes — stores section + merchant location (هيثم voice notes, 2026-12-30 night)
 
 ## قسم المتاجر
