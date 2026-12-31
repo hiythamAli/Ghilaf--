@@ -96,3 +96,22 @@
   padding:6px 13px;border-radius:999px;font-size:13px;font-weight:700}
 .plan-chip b{color:#7A2433}
 @media(max-width:860px){.plans-grid,.plans-faq{grid-template-columns:1fr}.plan-pro{order:-1}}
+
+/* ── بروفايل البائع: ملخص + روابط صفحات مستقلة ── */
+.merchant-tabs a{flex:1;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;color:#6B6257;text-align:center;text-decoration:none}
+.merchant-tabs a.on{background:#14110F;color:#fff}
+.seller-summary-head{display:flex;align-items:center;gap:14px}
+.seller-summary-head h2{margin:0}
+.seller-summary-photo{width:56px;height:56px;border-radius:16px;object-fit:cover;flex:none}
+.seller-summary-initial{width:56px;height:56px;border-radius:16px;flex:none;display:grid;place-items:center;background:#6E2231;color:#FFF0D6;font-size:26px;font-weight:800}
+.seller-summary-stats div{padding:12px 6px}
+.seller-summary-stats b{font-size:22px}
+.seller-wallet-line{display:flex;align-items:baseline;gap:10px;margin:0;background:#F1ECE2;border-radius:12px;padding:12px 14px}
+.seller-wallet-line span{font-weight:700}
+.seller-wallet-line b{font-size:22px;color:#6E2231}
+.seller-wallet-line small{color:#6B6257}
+.seller-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seller-nav a{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid rgba(20,17,15,.12);border-radius:14px;padding:14px;text-decoration:none;color:#14110F;box-shadow:0 6px 18px rgba(20,17,15,.05)}
+.seller-nav a:active{transform:scale(.98)}
+.seller-nav b{font-size:15.5px}
+.seller-nav span{color:#6B6257;font-size:13px}

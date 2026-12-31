@@ -191,3 +191,12 @@
 /* فلتر اللوحة: نص الشريحة لازم يبين على الخلفية البيضاء داخل الشيت الغامق */
 .coll .chip { color: #14110F; }
 .coll .chip.on { background: #E7A6A6; color: #14110F; border-color: #E7A6A6; }
+
+/* فلتر اللوحة: فعلان فقط — تصفح المتاجر / المتاجر المفضلة */
+.board-store-actions{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.board-store-action{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16.5px;font-weight:700;text-align:start;text-decoration:none;cursor:pointer}
+.board-store-action b{color:#E7A6A6;font-size:18px}
+.board-store-action:active{background:rgba(255,255,255,.12)}
+.board-store-empty{margin:4px 0 10px;color:rgba(255,255,255,.68);font-size:14.5px;line-height:1.65}
+.board-store-browse{text-decoration:none}
+.board-fav-grid{grid-template-columns:1fr}
