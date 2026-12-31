@@ -264,7 +264,7 @@ export function BuildPage() {
       const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
       setItems((v) => v.map((i) => {
         if (i.id !== g.id) return i
-        const sc = Math.max(0.45, Math.min(1.6, g.sc * (dist / (g.d || dist))))
+        const sc = Math.max(0.45, Math.min(1.35, g.sc * (dist / (g.d || dist))))
         const c = clampTo(i.x, i.y, sc)
         return { ...i, sc, x: c.x, y: c.y, r: Math.round(g.r + (ang - g.a)) }
       }))
@@ -318,8 +318,8 @@ export function BuildPage() {
   // حدود الكفر نفسه: الباتش ما بينزل إلا جوّا شكل الكفر
   // الباتش ما بيطلع عن حد الكفر: الهامش بيكبر مع الحجم واللف
   const clampTo = (x: number, y: number, sc: number) => {
-    const hw = 13 * sc * 1.18
-    const hh = 9.4 * sc * 1.18
+    const hw = 18 * sc * 1.1
+    const hh = 13 * sc * 1.1
     const nx = Math.max(hw, Math.min(100 - hw, x))
     let ny = Math.max(hh, Math.min(100 - hh, y))
     // فوق جنب الكاميرا: الباتش ما بيركب على الكاميرا
@@ -329,7 +329,7 @@ export function BuildPage() {
   // ما في باتشين فوق بعض: ندفشهم بعيد عن بعض وبنفس الحدود
   const resolveOverlap = (list: Item[]) => {
     const cur = list.map((i) => ({ ...i }))
-    const half = (it: Item) => ({ x: 13 * it.sc * 1.16, y: 9.4 * it.sc * 1.16 })
+    const half = (it: Item) => ({ x: 18 * it.sc * 1.08, y: 13 * it.sc * 1.08 })
     for (let k = 0; k < 30; k++) {
       let hit = false
       for (let i = 0; i < cur.length; i++) {
@@ -419,7 +419,7 @@ export function BuildPage() {
     const st = stage.current?.getBoundingClientRect()
     const img = document.querySelector('.bld2-slide.cur .bld2-case') as HTMLImageElement | null
     if (!st || !img || !img.naturalWidth) {
-      return mine.map((it) => ({ src: it.src, x: it.x, y: it.y, w: 26 * it.sc, r: it.r }))
+      return mine.map((it) => ({ src: it.src, x: it.x, y: it.y, w: 36 * it.sc, r: it.r }))
     }
     const k = Math.min(st.width / img.naturalWidth, st.height / img.naturalHeight)
     const cw = img.naturalWidth * k, ch = img.naturalHeight * k
@@ -427,7 +427,7 @@ export function BuildPage() {
     return mine.map((it) => {
       const el = document.querySelector(`.bld2-it[data-id="${it.id}"]`) as HTMLElement | null
       const r = el?.getBoundingClientRect()
-      if (!r) return { src: it.src, x: it.x, y: it.y, w: 26 * it.sc, r: it.r }
+      if (!r) return { src: it.src, x: it.x, y: it.y, w: 36 * it.sc, r: it.r }
       const w = (r.width / cw) * 100
       const x = ((r.x + r.width / 2 - ox) / cw) * 100
       const y = ((r.y + r.height / 2 - oy) / ch) * 100
@@ -650,7 +650,7 @@ export function BuildPage() {
                 style={{
                   left: `${10 + it.x * 0.8}%`,
                   top: `${4 + it.y * 0.92}%`,
-                  width: `${20 * it.sc}%`,
+                  width: `${29 * it.sc}%`,
                   transform: `translate(-50%, -50%) rotate(${it.r}deg)`,
                 }}
               />

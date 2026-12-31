@@ -1,24 +1,25 @@
 import { useEffect, useState } from 'react'
 import {
-  addMerchantColor, addModel, addPatchProduct, getState, merchantOf, removeColor, removeModel,
-  removePatch, upsertMerchant, useStore, type Merchant,
+  addMerchantColor, addModel, addPatchProduct, getState, merchantOf, pendingPlan, planById, planOf,
+  removeColor, removeModel, removePatch, setPendingPlan, upsertMerchant, useStore, type Merchant,
 } from '../lib/store'
 import { patchCategories, zones, type CameraLayout } from '../data/catalog'
 import { money } from '../lib/format'
 import { currentAccount, type Account } from '../lib/supabase'
+import { WalletSection } from './Wallet'
 
-// لوحة التاجر المستقلة #/merchant — SaaS: نظرة عامة/بيانات/منتجات/طلبات
+// صفحة البائع #/merchant — حساب واحد: انضم لقائمة البائعين، بعدين ضيف منتجاتك وشوفها
 export function MerchantPage() {
   const [acc, setAcc] = useState<Account | null>(null)
   const [tab, setTab] = useState('overview')
   useEffect(() => { currentAccount().then(setAcc) }, [])
-  if (!acc) return <main className="account-page"><h1>لوحة التاجر</h1><section className="account-card"><p>سجّل دخولك أولًا عشان تفتح متجرك.</p><a className="btn account-submit" href="#/account">تسجيل الدخول</a></section></main>
+  if (!acc) return <main className="account-page"><h1>انضم لقائمة البائعين</h1><section className="account-card"><p>سجّل دخولك أولًا بحسابك نفسه عشان تنضم لقائمة البائعين.</p><a className="btn account-submit" href="#/account">تسجيل الدخول</a></section></main>
   const go = (id: string) => { setTab(id); document.getElementById('m-' + id)?.scrollIntoView({ behavior: 'smooth' }) }
   return (
     <main className="merchant-page">
-      <header className="merchant-head"><div><h1>لوحة التاجر</h1><p>{acc.email}</p></div><a className="btn ghost" href="#/stores">قسم المتاجر</a></header>
+      <header className="merchant-head"><div><h1>صفحة البائع</h1><p>{acc.email}</p></div><a className="btn ghost" href="#/stores">قسم المتاجر</a></header>
       <nav className="merchant-tabs">
-        {[['overview','نظرة عامة'],['profile','بيانات المتجر'],['products','منتجاتي'],['orders','طلباتي']].map(([id,label]) =>
+        {[['overview','نظرة عامة'],['profile','بيانات المتجر'],['products','منتجاتي'],['orders','طلباتي'],['wallet','محفظتي']].map(([id,label]) =>
           <button key={id} className={tab===id?'on':''} onClick={() => go(id)}>{label}</button>)}
       </nav>
       <MerchantPanel owner={acc.email} />
@@ -55,8 +56,10 @@ function MerchantPanel({ owner }: { owner: string }) {
     if (storeName.trim().length < 2) { setMsg('اكتب اسم المتجر.'); return }
     if (whatsapp.replace(/\D/g, '').length < 9) { setMsg('رقم واتساب المتجر مش مظبوط — مع رمز الدولة، مثال 97059xxxxxxx.'); return }
     if (!country.trim() || !city.trim()) { setMsg('اكتب الدولة والمدينة — الزبون لازم يعرف موقع متجرك قبل ما يشتري.'); return }
-    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone, country: country.trim(), city: city.trim(), area: area.trim() })
-    setSlug(m.slug); setMsg('تمام، متجرك جاهز ✓ شارك الرابط مع زباينك.')
+    const chosen = pendingPlan() || undefined
+    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone, country: country.trim(), city: city.trim(), area: area.trim(), plan: chosen })
+    if (chosen) setPendingPlan(null)
+    setSlug(m.slug); setMsg(`تمام، متجرك جاهز بباقة ${planOf(m).name} ✓ شارك الرابط مع زباينك.`)
   }
 
   const pickPng = (file: File | undefined) => {
@@ -90,8 +93,18 @@ function MerchantPanel({ owner }: { owner: string }) {
         <div><b>{myModels.length}</b><span>جوال</span></div>
         <div><b>{myOrders.length}</b><span>طلب</span></div>
       </section>
+      {!merchant && !pendingPlan() ? (
+        <section className="account-card" id="m-profile">
+          <h2>أهلًا فيك بقائمة البائعين 👋</h2>
+          <p className="account-note">قبل ما تسجّل متجرك، اختر الباقة المناسبة إلك — في باقة مجانية للبداية، وأول شهر برو مجانًا.</p>
+          <a className="btn account-submit" href="#/plans">شوف الباقات واختر</a>
+        </section>
+      ) : (
       <section className="account-card" id="m-profile">
-        <h2>{merchant ? 'متجري' : 'افتح متجرك على غلاف'}</h2>
+        <h2>{merchant ? 'بيانات متجري' : 'انضم لقائمة البائعين'}</h2>
+        {merchant
+          ? <p><span className="plan-chip">باقتك: <b>{planOf(merchant).name}</b> · عمولة {Math.round(planOf(merchant).commission * 100)}٪{planOf(merchant).stickerLimit ? ` · حتى ${planOf(merchant).stickerLimit} ستيكر` : ' · ستيكرات غير محدودة'}</span>{' '}<a className="link-btn" href="#/plans">بدّل باقتك</a></p>
+          : <p><span className="plan-chip">الباقة المختارة: <b>{planById(pendingPlan()).name}</b>{planById(pendingPlan()).price ? ` · ₪${planById(pendingPlan()).price}/شهر` : ' · مجانًا'} · عمولة {Math.round(planById(pendingPlan()).commission * 100)}٪</span>{' '}<a className="link-btn" href="#/plans">غيّر الباقة</a></p>}
         <p className="account-note">نفس حسابك، بصلاحيات كاملة: ضيف ستيكراتك وكفراتك وجوالاتك، وشارك رابط متجرك — طلبات زباينك بتوصلك على واتسابك.</p>
         <form className="merchant-form" onSubmit={saveStore}>
           <label>اسم المتجر<input value={storeName} onChange={(e) => setStoreName(e.target.value)} required placeholder="مثال: متجر النور للكفرات" /></label>
@@ -106,7 +119,7 @@ function MerchantPanel({ owner }: { owner: string }) {
             </select>
           </label>
           {msg && <p className="account-msg" role="alert">{msg}</p>}
-          <button className="btn account-submit">{merchant ? 'حفظ بيانات المتجر' : 'إنشاء المتجر'}</button>
+          <button className="btn account-submit">{merchant ? 'حفظ بيانات المتجر' : 'انضم كبائع'}</button>
         </form>
         {merchant && (
           <div className="merchant-link">
@@ -118,11 +131,15 @@ function MerchantPanel({ owner }: { owner: string }) {
           </div>
         )}
       </section>
+      )}
 
       {merchant && (
         <>
           <section className="account-card" id="m-products">
-            <h2>ستيكراتي ({myPatches.length})</h2>
+            <h2>ستيكراتي ({myPatches.length}{planOf(merchant).stickerLimit ? `/${planOf(merchant).stickerLimit}` : ''})</h2>
+            {planOf(merchant).stickerLimit != null && myPatches.length >= (planOf(merchant).stickerLimit as number) && (
+              <p className="account-msg">وصلت حد باقة {planOf(merchant).name} ({planOf(merchant).stickerLimit} ستيكر). <a className="link-btn" href="#/plans">رقّي باقتك</a> عشان تضيف أكثر.</p>
+            )}
             <div className="merchant-form">
               <label>صورة الستيكر PNG<input type="file" accept="image/png,image/webp,image/jpeg" onChange={(e) => pickPng(e.target.files?.[0])} /></label>
               {stSrc && <img className="merchant-preview" src={stSrc} alt="معاينة الستيكر" decoding="async" />}
@@ -133,8 +150,9 @@ function MerchantPanel({ owner }: { owner: string }) {
                   {patchCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </label>
-              <button className="btn account-submit" disabled={!stSrc || !stName.trim()} onClick={() => {
-                addPatchProduct({ name: stName.trim(), category: stCat, price: Number(stPrice) || 15, stock: 99, size: 'm', art: { kind: 'img', src: stSrc }, merchantId: merchant.id })
+              <button className="btn account-submit" disabled={!stSrc || !stName.trim() || (planOf(merchant).stickerLimit != null && myPatches.length >= (planOf(merchant).stickerLimit as number))} onClick={() => {
+                const id = addPatchProduct({ name: stName.trim(), category: stCat, price: Number(stPrice) || 15, stock: 99, size: 'm', art: { kind: 'img', src: stSrc }, merchantId: merchant.id })
+                if (!id) { setMsg('وصلت حد ستيكرات باقتك — رقّيها من صفحة الباقات.'); return }
                 setStName(''); setStSrc('')
               }}>ضيف الستيكر للوحة</button>
             </div>
@@ -195,6 +213,7 @@ function MerchantPanel({ owner }: { owner: string }) {
             </ul>
           </section>
 
+          <WalletSection wallet={merchant.id} merchantId={merchant.id} title="محفظة متجري" />
           <section className="account-card" id="m-orders">
             <h2>طلبات متجري ({myOrders.length})</h2>
             {myOrders.length === 0 ? <p>لسا ما وصلك طلبات من رابطك.</p> : (

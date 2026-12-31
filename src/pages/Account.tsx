@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useStore } from '../lib/store'
+import { merchantOf, useStore, walletTxnsOf } from '../lib/store'
+import { WalletSection } from './Wallet'
 import { money } from '../lib/format'
 import { currentAccount, signIn, signInWithProvider, signOut, signUp, supabaseReady, type Account } from '../lib/supabase'
 
@@ -95,7 +96,18 @@ export function AccountPage() {
             )}
           </section>
 
-          <section className="account-card"><h2>متجري</h2><p className="account-note">لوحة التاجر بصفحة مستقلة: بياناتك ومنتجاتك وطلباتك.</p><a className="btn account-submit" href="#/merchant">افتح لوحة التاجر</a></section>
+          {(() => { const m = merchantOf(acc.email); return m ? <WalletSection wallet={m.id} merchantId={m.id} /> : null })()}
+          <section className="account-card">
+            <h2>مدفوعاتي</h2>
+            {walletTxnsOf(s, s.orders[0]?.phone || '').length === 0 && s.orders.length === 0 ? <p>ما في مدفوعات بعد — دفعاتك عند الاستلام بتظهر هون.</p> : (
+              <ul className="account-orders">
+                {s.walletTxns.filter((t) => t.kind === 'payment').map((t) => (
+                  <li key={t.id}><span>{t.note}</span><span>{money(t.amount)}</span></li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="account-card"><h2>انضم لقائمة البائعين</h2><p className="account-note">حسابك واحد للكل: اختر باقتك وسجّل بياناتك وبيانات متجرك، وبعدها من صفحة البائع بتضيف ستيكراتك وكفراتك وجوالاتك وبتشوف كل شي أضفته وطلباتك.</p><a className="btn account-submit" href="#/plans">انضم لقائمة البائعين</a></section>
         </>
       )}
     </main>
