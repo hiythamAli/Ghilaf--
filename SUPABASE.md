@@ -160,3 +160,36 @@ create policy "merchant own orders" on public.orders
 5. Authentication → URL Configuration: ضيف رابط الموقع `https://hiythamali.github.io/Ghilaf--/`.
 6. Apple: نفس المكان Providers → Apple (يحتاج حساب Apple Developer) — الزر موجود وجاهز.
 بدون هالخطوات الموقع شغال محليًا بالكامل.
+
+## المحفظة (wallets / wallet_transactions)
+```sql
+create table public.wallets (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid references auth.users,        -- حساب البائع/المشتري
+  merchant_id uuid references public.merchants,
+  currency text default 'ILS',
+  created_at timestamptz default now(),
+  unique (owner_id, merchant_id)
+);
+create table public.wallet_transactions (
+  id uuid primary key default gen_random_uuid(),
+  wallet_id uuid references public.wallets not null,
+  order_id text, kind text check (kind in ('sale','payment','withdraw_request')),
+  amount numeric not null,                    -- موجب إضافة، سالب خصم/سحب
+  status text check (status in ('pending','confirmed','requested','paid')),
+  note text, created_at timestamptz default now()
+);
+alter table public.wallets enable row level security;
+alter table public.wallet_transactions enable row level security;
+create policy "own wallet" on public.wallets
+  for all using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+create policy "own txns read" on public.wallet_transactions
+  for select using (exists (select 1 from public.wallets w
+    where w.id = wallet_id and w.owner_id = auth.uid()));
+-- الإضافة/التأكيد من السيرفر فقط (service_role) عند تأكيد الطلب،
+-- وطلب السحب بينشئه صاحب المحفظة:
+create policy "own withdraw insert" on public.wallet_transactions
+  for insert with check (kind = 'withdraw_request' and exists
+    (select 1 from public.wallets w where w.id = wallet_id and w.owner_id = auth.uid()));
+```
+الرصيد = مجموع `confirmed` ناقص طلبات السحب `requested` (نفس حساب الواجهة).
