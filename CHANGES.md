@@ -1,3 +1,21 @@
+# Changes — merchant/stores UX reorganization (2026-12-31)
+
+- Profile (`#/account`): seller summary card — store photo/name,
+  location, plan, counts (stickers/cases/phones/orders), wallet
+  summary (available + pending), and nav links. Full wallet removed
+  from profile; join-sellers card hidden once a seller.
+- Dedicated seller pages, same design: `#/merchant` overview +
+  store data, `#/merchant/products` products display/edit
+  (stickers/cases/phones), `#/merchant/wallet` wallet,
+  `#/merchant/orders` store orders. Tabs are route links with
+  active state; non-sellers on sub-pages get a join prompt.
+- Board free filter no longer lists all stores (scales to 100+
+  stores): only two actions — «تصفح المتاجر» → `#/stores`, and
+  «المتاجر المفضلة» → picker of favorite stores only, multi-select
+  (e.g. pick 3) to show their stickers on the board. Same two
+  actions in the collection sheet; selection pruned to favorites;
+  empty-favorites state links to browse stores.
+
 # Changes — store browsing + favorites (2026-12-31)
 
 - Store cards now have a cover (merchant-uploaded photo/logo, or
