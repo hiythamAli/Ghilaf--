@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { addLine, getState, merchantCity, merchantCountry, merchantLocation, useStore, type Merchant } from '../lib/store'
+import { addLine, getState, isFavStore, merchantCity, merchantCountry, merchantLocation, toggleFavStore, useStore, type Merchant } from '../lib/store'
 import { PatchSVG } from '../components/PatchArt'
 import { money } from '../lib/format'
 import { useChunked } from '../lib/useChunked'
@@ -15,6 +15,7 @@ type StoreCard = {
   location: string
   stickers: number
   cases: number
+  photo?: string
   merchant?: Merchant
 }
 
@@ -31,6 +32,7 @@ function cards(): StoreCard[] {
     country: merchantCountry(m), city: merchantCity(m), location: merchantLocation(m),
     stickers: raw.patches.filter((p) => p.merchantId === m.id).length,
     cases: raw.colors.filter((c) => c.merchantId === m.id).length,
+    photo: m.photo,
     merchant: m,
   }))
   return [ghilaf, ...rest]
@@ -40,16 +42,24 @@ export function StoresPage() {
   useStore() // إعادة رسم عند تغيّر التجار/المنتجات
   const [country, setCountry] = useState('')
   const [city, setCity] = useState('')
+  const [q, setQ] = useState('')
+  const [favOnly, setFavOnly] = useState(false)
   const all = cards()
   const countries = [...new Set(all.map((c) => c.country))]
   const cities = [...new Set(all.filter((c) => !country || c.country === country).map((c) => c.city))]
-  const list = all.filter((c) => (!country || c.country === country) && (!city || c.city === city))
+  const list = all.filter((c) => (!country || c.country === country) && (!city || c.city === city) && (!q || c.name.includes(q)) && (!favOnly || isFavStore(c.key)))
 
   return (
     <main className="collection stores-page">
       <div className="patches-head">
         <h1 className="patches-title">المتاجر</h1>
         <p className="stores-sub">اختار متجر وشوف ستيكراته لحالها — وموقعه واضح قبل ما تشتري.</p>
+      </div>
+      <div className="patches-search">
+        <div className="field">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر باسم المتجر" aria-label="ابحث عن متجر" />
+        </div>
+        <button className={`chip ${favOnly ? 'on' : ''}`} onClick={() => setFavOnly(!favOnly)} aria-pressed={favOnly}>♥ المفضلة</button>
       </div>
       <div className="store-chips" aria-label="فلتر الدولة">
         <button className={`chip ${country === '' ? 'on' : ''}`} onClick={() => { setCountry(''); setCity('') }}>كل الدول</button>
@@ -66,14 +76,25 @@ export function StoresPage() {
       <div className="stores-grid">
         {list.map((c) => (
           <article key={c.key} className="store-card">
-            <h2>{c.name}</h2>
+            <a className="store-cover" href={`#/stores/${c.slug}`} aria-label={`منتجات ${c.name}`}>
+              {c.photo
+                ? <img src={c.photo} alt="" loading="lazy" decoding="async" />
+                : <span className="store-cover-initial" aria-hidden="true">{c.name.replace(/^متجر\s*/, '').charAt(0) || 'غ'}</span>}
+            </a>
+            <button
+              className={`store-fav ${isFavStore(c.key) ? 'on' : ''}`}
+              onClick={() => toggleFavStore(c.key)}
+              aria-pressed={isFavStore(c.key)}
+              aria-label={isFavStore(c.key) ? `شيل ${c.name} من المفضلة` : `ضيف ${c.name} للمفضلة`}
+            >{isFavStore(c.key) ? '♥' : '♡'}</button>
+            <h2><a href={`#/stores/${c.slug}`}>{c.name}</a></h2>
             <p className="store-loc">📍 {c.location}</p>
             <p className="store-counts">عارض {c.stickers} ستيكر · {c.cases} كفر</p>
-            <a className="btn" href={`#/stores/${c.slug}`}>عرض الستيكرات</a>
+            <a className="btn" href={`#/stores/${c.slug}`}>عرض المنتجات</a>
           </article>
         ))}
       </div>
-      {list.length === 0 && <p className="coll-empty">ما في متاجر بهالموقع بعد.</p>}
+      {list.length === 0 && <p className="coll-empty">{favOnly ? 'ما عندك متاجر مفضلة بعد — اضغط القلب على أي متجر.' : 'ما في متاجر بهالموقع بعد.'}</p>}
       <p className="stores-sub"><a href="#/collections/shop-patches">أو شوف ستيكرات كل المتاجر مع بعض ←</a></p>
     </main>
   )
@@ -104,6 +125,11 @@ export function StoreBoardPage({ slug }: { slug: string }) {
       <div className="patches-head">
         <h1 className="patches-title">{name}</h1>
         <p className="stores-sub">📍 {merchantLocation(merchant)} · {list.length} ستيكر — طلبك بيروح لهالمتجر.</p>
+        <button
+          className={`chip store-fav-chip ${isFavStore(merchant?.id || 'ghilaf') ? 'on' : ''}`}
+          onClick={() => toggleFavStore(merchant?.id || 'ghilaf')}
+          aria-pressed={isFavStore(merchant?.id || 'ghilaf')}
+        >{isFavStore(merchant?.id || 'ghilaf') ? '♥ بالمفضلة' : '♡ ضيفه للمفضلة'}</button>
       </div>
       <div className="patches-search">
         <div className="field">

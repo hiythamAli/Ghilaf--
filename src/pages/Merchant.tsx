@@ -40,6 +40,7 @@ function MerchantPanel({ owner }: { owner: string }) {
   const [country, setCountry] = useState(merchant?.country || 'فلسطين')
   const [city, setCity] = useState(merchant?.city || 'غزة')
   const [area, setArea] = useState(merchant?.area || '')
+  const [photo, setPhoto] = useState(merchant?.photo || '')
   const [msg, setMsg] = useState('')
   const [copied, setCopied] = useState(false)
   // ستيكر جديد
@@ -57,7 +58,7 @@ function MerchantPanel({ owner }: { owner: string }) {
     if (whatsapp.replace(/\D/g, '').length < 9) { setMsg('رقم واتساب المتجر مش مظبوط — مع رمز الدولة، مثال 97059xxxxxxx.'); return }
     if (!country.trim() || !city.trim()) { setMsg('اكتب الدولة والمدينة — الزبون لازم يعرف موقع متجرك قبل ما يشتري.'); return }
     const chosen = pendingPlan() || undefined
-    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone, country: country.trim(), city: city.trim(), area: area.trim(), plan: chosen })
+    const m = upsertMerchant(owner, { storeName: storeName.trim(), slug: slug.trim() || undefined, whatsapp: whatsapp.trim(), zone, country: country.trim(), city: city.trim(), area: area.trim(), plan: chosen, photo: photo || undefined })
     if (chosen) setPendingPlan(null)
     setSlug(m.slug); setMsg(`تمام، متجرك جاهز بباقة ${planOf(m).name} ✓ شارك الرابط مع زباينك.`)
   }
@@ -73,6 +74,21 @@ function MerchantPanel({ owner }: { owner: string }) {
       // WebP أخف بكثير من PNG وبيحافظ على الشفافية؛ لو المتصفح ما دعمه بنرجع PNG
       const webp = cv.toDataURL('image/webp', 0.85)
       setStSrc(webp.startsWith('data:image/webp') ? webp : cv.toDataURL('image/png'))
+      URL.revokeObjectURL(img.src)
+    }
+    img.src = URL.createObjectURL(file)
+  }
+
+  const pickPhoto = (file: File | undefined) => {
+    if (!file) return
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height))
+      const cv = document.createElement('canvas')
+      cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale)
+      cv.getContext('2d')?.drawImage(img, 0, 0, cv.width, cv.height)
+      const webp = cv.toDataURL('image/webp', 0.85)
+      setPhoto(webp.startsWith('data:image/webp') ? webp : cv.toDataURL('image/jpeg', 0.85))
       URL.revokeObjectURL(img.src)
     }
     img.src = URL.createObjectURL(file)
@@ -113,6 +129,15 @@ function MerchantPanel({ owner }: { owner: string }) {
           <label>الدولة<input value={country} onChange={(e) => setCountry(e.target.value)} required placeholder="مثال: فلسطين" /></label>
           <label>المدينة<input value={city} onChange={(e) => setCity(e.target.value)} required placeholder="مثال: غزة" /></label>
           <label>المنطقة / الحي<input value={area} onChange={(e) => setArea(e.target.value)} placeholder="مثال: الرمال، شارع عمر المختار" /></label>
+          <label>صورة / شعار المتجر
+            <input type="file" accept="image/png,image/webp,image/jpeg" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+          </label>
+          {photo && (
+            <div className="store-photo-preview">
+              <img src={photo} alt="صورة المتجر" />
+              <button type="button" className="link-btn" onClick={() => setPhoto('')}>شيل الصورة</button>
+            </div>
+          )}
           <label>منطقة التوصيل
             <select value={zone} onChange={(e) => setZone(e.target.value)}>
               {zones.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}

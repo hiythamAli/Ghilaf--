@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { merchantOf, useStore, walletTxnsOf } from '../lib/store'
+import { merchantLocation, merchantOf, toggleFavStore, useStore, walletTxnsOf } from '../lib/store'
 import { WalletSection } from './Wallet'
 import { money } from '../lib/format'
 import { currentAccount, signIn, signInWithProvider, signOut, signUp, supabaseReady, type Account } from '../lib/supabase'
@@ -96,6 +96,31 @@ export function AccountPage() {
             )}
           </section>
 
+
+          <section className="account-card">
+            <h2>♥ متاجري المفضلة</h2>
+            {(s.favStores || []).length === 0 ? (
+              <p>ما عندك متاجر مفضلة بعد. <a href="#/stores">تصفح المتاجر</a> واضغط القلب على اللي يعجبك.</p>
+            ) : (
+              <ul className="account-orders fav-stores">
+                {(s.favStores || []).map((key) => {
+                  const m = key === 'ghilaf' ? undefined : s.merchants.find((x) => x.id === key)
+                  if (key !== 'ghilaf' && !m) return null
+                  const name = m ? m.storeName : 'غلاف'
+                  const slug = m ? m.slug : 'ghilaf'
+                  const count = s.patches.filter((p) => (m ? p.merchantId === m.id : !p.merchantId)).length
+                  return (
+                    <li key={key}>
+                      {m?.photo ? <img className="fav-store-photo" src={m.photo} alt="" loading="lazy" /> : <span className="fav-store-initial" aria-hidden="true">{name.charAt(0)}</span>}
+                      <span><a href={`#/stores/${slug}`}><b>{name}</b></a> · 📍 {merchantLocation(m)} · {count} ستيكر</span>
+                      <button className="link-btn" onClick={() => toggleFavStore(key)} aria-label={`شيل ${name} من المفضلة`}>♥</button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <a className="btn account-submit" href="#/stores">تصفح المتاجر</a>
+          </section>
           {(() => { const m = merchantOf(acc.email); return m ? <WalletSection wallet={m.id} merchantId={m.id} /> : null })()}
           <section className="account-card">
             <h2>مدفوعاتي</h2>

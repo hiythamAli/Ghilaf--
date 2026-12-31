@@ -280,6 +280,7 @@ export function BoardPage() {
             {s.merchants.length > 0 && (
               <div className="store-chips" aria-label="فلتر المتجر">
                 <button className={`chip ${storeSel.length === 0 ? 'on' : ''}`} onClick={() => setStoreSel([])}>كل المتاجر</button>
+                <button className={`chip ${storeSel.length > 0 && storeSel.every((id) => (s.favStores || []).includes(id)) && storeSel.length === (s.favStores || []).length ? 'on' : ''}`} disabled={!(s.favStores || []).length} onClick={() => setStoreSel([...(s.favStores || [])])}>♥ المفضلة</button>
                 <button className={`chip ${storeSel.includes('ghilaf') ? 'on' : ''}`} onClick={() => toggleStore('ghilaf')}>غلاف</button>
                 {s.merchants.map((m) => <button key={m.id} className={`chip ${storeSel.includes(m.id) ? 'on' : ''}`} onClick={() => toggleStore(m.id)}>{m.storeName}</button>)}
               </div>
@@ -303,6 +304,13 @@ export function BoardPage() {
             <div className="coll-grid">
               <button className={storeSel.length === 0 ? 'on' : ''} onClick={() => setStoreSel([])}>
                 <i /><span>كل المتاجر</span><b>{s.patches.length}</b>
+              </button>
+              <button
+                className={storeSel.length > 0 && storeSel.length === (s.favStores || []).length && storeSel.every((id) => (s.favStores || []).includes(id)) ? 'on' : ''}
+                disabled={!(s.favStores || []).length}
+                onClick={() => setStoreSel([...(s.favStores || [])])}
+              >
+                <i /><span>♥ المفضلة{(s.favStores || []).length ? '' : ' — ما عندك مفضلة بعد'}</span><b>{s.patches.filter((p) => (s.favStores || []).includes(p.merchantId || 'ghilaf')).length}</b>
               </button>
               <button className={storeSel.includes('ghilaf') ? 'on' : ''} onClick={() => toggleStore('ghilaf')}>
                 <i /><span>غلاف · فلسطين · غزة</span><b>{s.patches.filter((p) => !p.merchantId).length}</b>
