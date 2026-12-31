@@ -29,3 +29,16 @@
 .merchant-items li span{flex:1}
 .merchant-items img{width:40px;height:40px;object-fit:contain}
 .merchant-swatch{width:28px;height:28px;border-radius:50%;flex:none!important;border:1px solid rgba(20,17,15,.15)}
+
+.oauth-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oauth-btn{padding:12px;border-radius:12px;border:1px solid rgba(20,17,15,.18);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.merchant-page{max-width:860px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:16px}
+.merchant-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.merchant-head h1{font-size:30px;margin:0}.merchant-head p{margin:4px 0 0;color:#6B6257}
+.merchant-tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:8px;z-index:5;background:#FBF9F4;padding:6px;border-radius:14px;border:1px solid rgba(20,17,15,.1)}
+.merchant-tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;color:#6B6257}
+.merchant-tabs button.on{background:#14110F;color:#fff}
+.merchant-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.merchant-stats div{background:#fff;border:1px solid rgba(20,17,15,.1);border-radius:16px;padding:16px;text-align:center}
+.merchant-stats b{display:block;font-size:26px}.merchant-stats span{color:#6B6257;font-size:13px}
+@media(max-width:560px){.merchant-stats{grid-template-columns:repeat(2,1fr)}.oauth-row{grid-template-columns:1fr}}
